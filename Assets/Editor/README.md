@@ -49,3 +49,8 @@ usage-cost cautions.
   **Tools → Overworldly → Validate UI Playground**.
 - The sample scene does not connect to or modify authoritative player state.
   Neither generator nor validator has yet been executed in Unity.
+
+
+### TextMesh Pro resources for cloud generation
+
+The Bridge Run and UI Playground editor builders now check for TextMesh Pro's default font before creating TMP labels. If the project has not imported TMP Essential Resources, the builder locates the package through the uGUI assembly and imports `Package Resources/TMP Essential Resources.unitypackage` non-interactively before scene generation. This avoids dereferencing `TMP_Settings.defaultFontAsset` when TMP Settings are absent. Unity 6.7 cloud validation is still required to confirm the import completes in the Build Automation pre-export environment.
