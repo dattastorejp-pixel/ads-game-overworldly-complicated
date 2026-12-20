@@ -45,7 +45,7 @@ BridgeRun_Prototype
 │   │   └── ResultPanel
 │   │       ├── ResultTitle (TextMeshProUGUI)
 │   │       └── RetryButton
-│   ├── PauseButton
+│   │   └── PauseButton
 └── EventSystem
 ```
 
