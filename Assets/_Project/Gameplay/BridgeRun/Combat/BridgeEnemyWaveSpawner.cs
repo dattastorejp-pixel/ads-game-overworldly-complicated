@@ -9,6 +9,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private BridgeRunSession session;
         [SerializeField] private Transform hero;
         [SerializeField] private BridgeEnemyHealth enemyPrefab;
+        [SerializeField] private BridgeBossProjectile hostileProjectilePrefab;
         [SerializeField, Min(1)] private int enemyCount = 3;
         [SerializeField, Min(1f)] private float spawnDistance = 18f;
         [SerializeField, Min(0.5f)] private float rowSpacing = 2f;
@@ -31,7 +32,7 @@ namespace Overworldly.Gameplay.BridgeRun
         public bool SpawnWave()
         {
             if (session == null || session.Phase != RunPhase.Running ||
-                hero == null || enemyPrefab == null)
+                hero == null || enemyPrefab == null || hostileProjectilePrefab == null)
                 return false;
 
             PruneDestroyedEnemies();
@@ -54,6 +55,9 @@ namespace Overworldly.Gameplay.BridgeRun
                     Quaternion.LookRotation(-hero.forward, Vector3.up));
 
                 enemy.Died.AddListener(HandleEnemyDied);
+                BridgeEnemyRangedAttack rangedAttack = enemy.GetComponent<BridgeEnemyRangedAttack>();
+                if (rangedAttack != null)
+                    rangedAttack.Initialize(session, hero, hostileProjectilePrefab);
                 spawnedEnemies.Add(enemy);
             }
 
