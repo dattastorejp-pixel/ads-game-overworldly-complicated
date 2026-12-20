@@ -11,94 +11,90 @@ BridgeRun_Prototype
 ├── BridgeRun_Root
 │   ├── Session (BridgeRunSession)
 │   ├── EnemyWaveSpawner (BridgeEnemyWaveSpawner)
+│   ├── BossSpawner (BridgeBossSpawner)
 │   ├── PauseCommands (BridgeRunPauseCommands)
 │   ├── ReplayCommands (BridgeRunReplayCommands)
 │   ├── Hero (Capsule)
 │   │   ├── CharacterController
 │   │   ├── BridgeRunnerMotor
+│   │   ├── BridgeHeroHealth
 │   │   ├── BridgeRunMotorBinding
 │   │   ├── BridgeSquadVisuals
 │   │   ├── BridgeAutoWeapon
 │   │   └── Muzzle (Transform)
 │   ├── Bridge (Cube)
-│   ├── GateRow_01
-│   │   ├── Gate_Left_Add (Cube trigger + GateTrigger)
-│   │   └── Gate_Right_Subtract (Cube trigger + GateTrigger)
-│   ├── GateRow_02
-│   │   ├── Gate_Left_Multiply (Cube trigger + GateTrigger)
-│   │   └── Gate_Right_Add (Cube trigger + GateTrigger)
-│   ├── GateRow_03
-│   │   ├── Gate_Left_Add (Cube trigger + GateTrigger)
-│   │   └── Gate_Right_Subtract (Cube trigger + GateTrigger)
-│   ├── WaveMarker_01 (Cube trigger + BridgeEnemyWaveTrigger)
-│   ├── WaveMarker_02 (Cube trigger + BridgeEnemyWaveTrigger)
-│   └── FinishMarker (Cube trigger + BridgeRunOutcomeTrigger)
+│   ├── GateRow_01 (+5 / −3)
+│   ├── GateRow_02 (×2 / +2)
+│   ├── GateRow_03 (+10 / −1)
+│   ├── WaveMarker_01 (trigger)
+│   ├── WaveMarker_02 (trigger)
+│   ├── BossMarker (trigger + BridgeBossSpawnTrigger)
+│   └── FinishMarker (trigger + BridgeRunOutcomeTrigger)
 ├── Canvas
 │   ├── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
-│   ├── HUD (SafeAreaFitter)
-│   │   ├── SquadCount (TextMeshProUGUI)
-│   │   ├── RunStatus (TextMeshProUGUI)
-│   │   ├── Kills (TextMeshProUGUI)
-│   │   ├── Reward (TextMeshProUGUI)
-│   │   ├── SteerHint (TextMeshProUGUI)
-│   │   ├── BridgeRunHudPresenter
-│   │   ├── PausePanel
-│   │   │   └── ResumeButton
-│   │   ├── ResultPanel
-│   │   │   ├── ResultTitle (TextMeshProUGUI)
-│   │   │   └── RetryButton
-│   │   └── PauseButton
-└── EventSystem
+│   └── HUD (SafeAreaFitter + BridgeRunHudPresenter)
+│       ├── SquadCount (TextMeshProUGUI)
+│       ├── BossStatus (TextMeshProUGUI)
+│       ├── RunStatus (TextMeshProUGUI)
+│       ├── Kills (TextMeshProUGUI)
+│       ├── HeroHealth (TextMeshProUGUI)
+│       ├── Reward (TextMeshProUGUI)
+│       ├── SteerHint (TextMeshProUGUI)
+│       ├── PausePanel
+│       │   └── ResumeButton
+│       ├── ResultPanel
+│       │   ├── ResultTitle (TextMeshProUGUI)
+│       │   └── RetryButton
+│       └── PauseButton
+└── EventSystem (InputSystemUIInputModule)
 ```
 
 Prefab assets (not scene children):
 - `Assets/_Project/Prefabs/BridgeRun/Projectile.prefab`: SphereCollider (trigger), kinematic Rigidbody, BridgeProjectile.
-- `Assets/_Project/Prefabs/BridgeRun/Enemy.prefab`: CapsuleCollider and BridgeEnemyHealth.
+- `Assets/_Project/Prefabs/BridgeRun/Enemy.prefab`: CapsuleCollider and BridgeEnemyHealth (3 health).
 - `Assets/_Project/Prefabs/BridgeRun/SquadUnit.prefab`: collider-free cyan sphere used by the hero's fixed follower pool.
+- `Assets/_Project/Prefabs/BridgeRun/Boss.prefab`: scaled Capsule with BridgeEnemyHealth (12 health) and BridgeBossController.
+- `Assets/_Project/Prefabs/BridgeRun/BossProjectile.prefab`: trigger SphereCollider, kinematic Rigidbody, BridgeBossProjectile.
 
-## Build the temporary scene
+## Build the temporary scene manually
 
 1. Create a new scene at `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
-2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8 so the camera shows the bridge ahead.
-3. Create a long, narrow Cube for the bridge at position (0, −0.25, 40) with scale about (8, 0.5, 90). Its top surface is Y=0 and its length runs along positive Z.
+2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8.
+3. Create a long Cube bridge at position (0, −0.25, 52) with scale about (8, 0.5, 110). Its top surface is Y=0 and its length runs along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
-5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to `BridgeRunMotorBinding` and `BridgeSquadVisuals`, and the collider-free SquadUnit prefab to `BridgeSquadVisuals`. Leave `moveOnStart` off; use laneHalfWidth near 3 and forwardSpeed near 6.
-6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
-   - `Add +5`
-   - `Subtract −3`
-   - `Multiply ×2`
-   - `Add +2`
-   - `Subtract −1`
-   - `Add +10`
-7. Build three gate rows at Z = 12, 28, and 44. Each row has a left and right trigger lane at approximately X = −1.5 and X = +1.5. Assign the row pairs as: Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Keep each trigger about 1.5–2 units wide so the hero can choose one lane without touching both. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
-8. Create a collider-free cyan Sphere prefab for `BridgeSquadVisuals`. Create a simple enemy Capsule prefab with a CapsuleCollider and `BridgeEnemyHealth`; set starting health to 3. Create a small Sphere projectile prefab with a trigger SphereCollider, kinematic Rigidbody, and `BridgeProjectile`.
-9. Add an empty `EnemyWaveSpawner` object with `BridgeEnemyWaveSpawner`. Assign the session, hero Transform, and enemy prefab. Start with three enemies and lane offsets −2, 0, +2.
-10. Add wave marker volumes at Z = 18 and Z = 38. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Set spawnDistance near 18 so each marker creates a group ahead of the hero without overlapping the next gate row.
-11. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add `BridgeAutoWeapon` to the hero and assign the session, muzzle, and projectile prefab. Set fire interval near 0.45 seconds and projectile speed near 24.
-12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire PauseButton to `Pause()` and ResumeButton to `Resume()`.
-13. Add `BridgeRunReplayCommands` to the persistent scene root, assign the session, and wire the result-panel Retry button to `Replay()`.
-14. Add a finish-volume Cube near Z = 76 with `BridgeRunOutcomeTrigger`, assign the session, and set Outcome to Clear. Optional hazard volumes can use the same component with Outcome set to Fail.
-15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Add `SafeAreaFitter` to the full-screen HUD root and keep the PauseButton inside that root. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
-16. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
-17. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
-18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, SteerHint, ResultTitle, PausePanel, and ResultPanel references. It subscribes to session events and only controls overlay visibility/text.
-19. Save the scene and test with mouse drag in Editor, then touch drag on Android.
+5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeHeroHealth`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to the health, motor binding, and squad visuals; assign the collider-free SquadUnit prefab to BridgeSquadVisuals. Use laneHalfWidth near 3 and forwardSpeed near 6.
+6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**: Add +5, Subtract −3, Multiply ×2, Add +2, Add +10, and Subtract −1.
+7. Build gate rows at Z = 12, 28, and 44. Each row has left/right trigger lanes at X = −1.5 and X = +1.5. Assign Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Use trigger volumes about 1.6 × 2 × 1.2 units; add a kinematic Rigidbody and GateTrigger to each, then assign the GateDefinition and session.
+8. Create the collider-free cyan SquadUnit sphere prefab. Create an Enemy Capsule prefab with CapsuleCollider and BridgeEnemyHealth (3 health), and a Projectile Sphere prefab with trigger SphereCollider, kinematic Rigidbody, and BridgeProjectile.
+9. Add an `EnemyWaveSpawner` object with BridgeEnemyWaveSpawner. Assign session, hero, and enemy prefab. Use three enemies, lane offsets −2 / 0 / +2, spawn distance 18.
+10. Add wave trigger volumes at Z = 18 and Z = 38. Add BridgeEnemyWaveTrigger and assign session/spawner.
+11. Create a Boss Capsule prefab scaled to 2, with BridgeEnemyHealth set to 12 and BridgeBossController. Create a BossProjectile Sphere prefab with trigger SphereCollider, kinematic Rigidbody, and BridgeBossProjectile.
+12. Add a `BossSpawner` object with BridgeBossSpawner. Assign session, hero, boss prefab, and boss projectile prefab; set spawn distance to 24. Add a full-width trigger at Z = 60 with BridgeBossSpawnTrigger and assign session/spawner.
+13. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add BridgeAutoWeapon to the hero and assign session, muzzle, and projectile prefab. Use fire interval near 0.35 seconds, damage 2, and projectile speed 24.
+14. Add BridgeRunPauseCommands and BridgeRunReplayCommands to the persistent scene root and assign the session. Wire PauseButton to Pause(), ResumeButton to Resume(), and RetryButton to Replay().
+15. Add a finish-volume Cube near Z = 94 with BridgeRunOutcomeTrigger. Assign session, set Outcome to Clear, and assign BossSpawner as the required boss spawner. Optional hazard volumes can use Outcome = Fail.
+16. Add a Screen Space - Overlay Canvas with CanvasScaler and GraphicRaycaster. Use landscape reference resolution 1920 × 1080. Add SafeAreaFitter to the full-screen HUD root and keep PauseButton inside that root.
+17. Add a transparent Image named TouchSteeringZone as the first Canvas child, covering the lower gameplay area. Keep alpha 0 and Raycast Target enabled. Add BridgeRunTouchSteering and assign session/motor. Keep HUD controls above it.
+18. Add one EventSystem with InputSystemUIInputModule.
+19. Add BridgeRunHudPresenter to HUD and assign session, hero health, boss spawner, SquadCount, BossStatus, RunStatus, Kills, HeroHealth, Reward, SteerHint, ResultTitle, PausePanel, and ResultPanel.
+20. Save the scene and test with mouse drag in Editor, then touch drag on Android.
 
 ## Expected first-play behavior
 
-- Scene loads with the hero stationary, the session in Ready, and a visible “TOUCH & DRAG TO STEER” hint.
-- First pointer contact on the steering zone starts the run.
-- Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
-- Each gate row presents a left/right choice; steering across the bridge selects one effect in each row.
-- Crossing the +5, ×2, −3, +2, +10, or −1 gate updates the supporting squad count.
-- Wave markers spawn enemies ahead of the hero; the hero automatically fires forward while the run is active.
-- Projectiles damage enemy health and destroy defeated targets.
-- Crossing the finish marker transitions the attempt to Won and stops movement/fire; a Fail marker transitions it to Lost.
-- The result panel shows kills and prototype credits (10 per kill plus 25 for a clear; 5 per kill on failure); Retry resets the run, squad baseline, waves, and gate triggers. These credits are a temporary run result, not yet persistent currency.
-- Gate effects are one-shot per attempt, only apply during Running, and re-arm when the session resets to Ready.
-- Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
-- Supporting unit visuals grow behind the lead hero from a fixed 18-unit pool; the hero remains the movement authority and stays visually distinct.
+- Scene loads with hero and supporting squad visible, the session in Ready, and a “TOUCH & DRAG TO STEER” hint.
+- First pointer contact on the steering zone starts the run. Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
+- Gate rows present left/right choices; steering across the bridge selects one effect per row and changes supporting squad count.
+- Supporting followers grow behind the lead hero from a fixed 18-unit pool; the HUD shows the exact squad count.
+- Wave markers spawn enemies ahead of the hero; the hero automatically fires forward while Running.
+- Projectiles damage one enemy each; defeated enemies add to the run kill count.
+- The BossMarker spawns a large boss ahead of the hero. It fires a single projectile volley, then a three-shot fan pattern after dropping below half health. Steer to dodge.
+- Boss projectiles reduce hero health. At zero health the attempt transitions to Lost.
+- The finish marker only clears the run after the boss has been defeated.
+- The result panel shows kills and prototype credits (10 per defeat plus 25 for a clear; 5 per defeat on failure). These are temporary run results, not persistent currency.
+- Retry resets hero health, squad count, run stats, spawned enemies/boss/projectiles, and re-arms all gate/wave/boss/finish triggers.
+- Pause/resume freezes hero movement, auto-fire, and projectiles. Triggers remain safe to resume if the hero is overlapping them.
+- The lead hero remains the movement authority and stays visually distinct from the squad.
 
 ## Current limitations
 
-This harness includes a deliberately simple enemy wave, forward auto-fire, target health, a basic result/reward preview, and replay. It still does not include squad visuals or autonomous squad attacks, enemy attacks, pickups, a boss encounter, persistent reward saving, animation, or production pause/results screens. Projectile and enemy spawning currently use Instantiate/Destroy; replace them with pooling before increasing entity counts. Add the remaining systems as separate vertical slices after this loop is stable. Do not hide missing gameplay behind placeholder UI.
+The prototype uses primitive geometry, stationary regular enemies, and a stationary two-phase boss with simple projectile attacks. It does not yet include enemy pathfinding, boss movement, squad autonomous attacks, pickups, persistent reward saving, account progression, animations, audio, or production pause/results screens. Regular enemies, bosses, and projectiles still use Instantiate/Destroy; replace these with pooling before increasing entity counts. This is source and Editor-generation code, not a compiled or device-validated build.
