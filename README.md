@@ -4,7 +4,7 @@
 
 **Repository:** `dattastorejp-pixel/ads-game-overworldly-complicated`  
 **Project status:** design, architecture, and source foundation  
-**Implementation status:** reusable UI and first bridge-run gameplay C# source committed; Unity Editor project, scenes, compilation, and runtime/device validation pending  
+**Implementation status:** reusable UI, first bridge-run gameplay C# source, and EditMode test source committed; Unity Editor project, scenes, compilation, test execution, and runtime/device validation pending  
 **Working title:** Ads Game: Overworldly Complicated
 
 ---
@@ -31,7 +31,7 @@ Any AI agent implementing UI/UX must read `UI_UX.md` and this README before chan
 
 A Unity Editor generator at [Assets/Editor/BridgeRunPrototypeBuilder.cs](Assets/Editor/BridgeRunPrototypeBuilder.cs) creates the temporary prototype scene, gate assets/materials, squad/enemy/boss/projectile prefabs, touch controls, HUD, boss encounter, and replay flow. A companion validator checks generated scene wiring and gate arithmetic. EditMode tests cover gate math and run-session lifecycle under [Assets/Tests](Assets/Tests/README.md). See [Assets/Editor/README.md](Assets/Editor/README.md) and the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) end-to-end checklist.
 
-The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD/result binding, pooled squad followers, left/right gate choices, nearest-target auto-fire, lane-based enemy waves with aimed hostile shots, a two-phase boss encounter, hero health, temporary reward preview, and replay. It is source-only: no generated Unity scene, compiled/runtime-validated build, or persistent reward integration is claimed yet.
+The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD/result binding, pooled squad followers, left/right gate choices, nearest-target auto-fire, lane-based enemy waves with aimed hostile shots, a two-phase boss encounter, hero health, temporary reward preview, and replay. EditMode source tests cover gate arithmetic and run-session lifecycle. The gameplay remains source-only: no generated Unity scene, compiled/runtime-validated build, executed test result, or persistent reward integration is claimed yet.
 
 ## Runtime UI source foundation
 
