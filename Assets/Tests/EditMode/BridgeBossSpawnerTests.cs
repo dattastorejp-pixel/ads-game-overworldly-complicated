@@ -98,9 +98,11 @@ namespace Overworldly.Tests.EditMode
             // Invoke the death event directly: this isolates spawner lifecycle logic
             // without exercising Unity's deferred Destroy behavior in EditMode.
             boss.Health.Died.Invoke();
+            boss.Health.Died.Invoke();
             Assert.That(spawner.BossDefeated, Is.True);
             Assert.That(spawner.ActiveBoss, Is.Null);
             Assert.That(session.EnemiesDefeated, Is.EqualTo(1));
+            Assert.That(spawner.SpawnBoss(), Is.False, "A defeated boss must not respawn during the same attempt.");
 
             Assert.That(session.CompleteRun(), Is.True);
             Assert.That(session.ResetForNextRun(), Is.True);
