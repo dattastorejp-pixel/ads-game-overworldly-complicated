@@ -1,6 +1,6 @@
 # Bridge Run — temporary scene setup
 
-This guide creates a small test scene for the first bridge-run source slice. It uses Unity primitives and a Canvas touch surface; it is a prototype harness, not final art or production UI.
+This guide documents the generated scene and provides a manual fallback. After the project compiles, run **Tools → Overworldly → Build Bridge Run Prototype** to generate the scene, prefabs, gate assets, and UI. If building manually, follow the steps below. This is a prototype harness, not final art or production UI.
 
 ## Scene hierarchy
 
