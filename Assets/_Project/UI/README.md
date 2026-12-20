@@ -1,6 +1,6 @@
 # Runtime UI source foundation
 
-This is the first code foundation for the Unity 6 runtime UI. It is presentation-only. The scripts are grouped by the Overworldly.UI assembly definition, which references Unity UI (uGUI) and TextMeshPro.
+This is the first code foundation for the Unity 6 runtime UI. It is presentation-only. The scripts are grouped by the Overworldly.UI assembly definition, which references Unity UI (uGUI), TextMeshPro, and Unity Input System.
 
 ## Components
 
