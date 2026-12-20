@@ -11,7 +11,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField, Min(0f)] private float forwardSpeed = 6f;
         [SerializeField, Min(0f)] private float laneHalfWidth = 3f;
         [SerializeField, Min(0f)] private float lateralSpeed = 8f;
-        [SerializeField] private bool moveOnStart = true;
+        [SerializeField] private bool moveOnStart = false;
 
         private float steering;
         private bool isRunning;
