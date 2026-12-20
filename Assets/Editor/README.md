@@ -14,3 +14,18 @@ After the Unity 6.7 project is opened and the runtime assemblies compile:
 The generator replaces the named Bridge Run prototype scene, resets its six named gate assets to prototype defaults, and updates the named prototype materials. Existing enemy/projectile/squad-unit/boss prefabs are reused unchanged when their expected components are present. It does not delete other scenes. It is an Editor utility, not a runtime dependency.
 
 The builder and validator have not yet been run in Unity Editor in this environment. Treat its first execution as an integration test; inspect the Console and validate all references before committing the generated scene and prefabs.
+
+
+## Cloud build entry point
+
+The GameCI workflow uses
+`Overworldly.EditorTools.BridgeRunCIBuilder.BuildAndroid` as its custom build
+method. It generates the prototype scene, requires the scene validator to
+return a clean result, then builds the enabled scenes as an unsigned Android
+development APK at `build/Overworldly-Android.apk`.
+
+The validator exposes `ValidateForCI()` so automation can fail the build when
+scene wiring checks report errors. The regular menu item remains available for
+interactive validation. Neither this build method nor the workflow has been
+executed in Unity yet; see [CLOUD_BUILD_SETUP.md](../../CLOUD_BUILD_SETUP.md)
+for project and licensing prerequisites.
