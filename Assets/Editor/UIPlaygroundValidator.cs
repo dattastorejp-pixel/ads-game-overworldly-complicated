@@ -118,12 +118,22 @@ namespace Overworldly.EditorTools
                     }
                 }
 
-                if (eventSystem != null &&
-                    (eventSystem.GetComponent<UnityEngine.EventSystems.EventSystem>() == null ||
-                     eventSystem.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>() == null))
+                if (eventSystem != null)
                 {
-                    Debug.LogError("EventSystem requires EventSystem and InputSystemUIInputModule.");
-                    errors++;
+                    UnityEngine.EventSystems.EventSystem system =
+                        eventSystem.GetComponent<UnityEngine.EventSystems.EventSystem>();
+                    UnityEngine.InputSystem.UI.InputSystemUIInputModule module =
+                        eventSystem.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+                    if (system == null || module == null)
+                    {
+                        Debug.LogError("EventSystem requires EventSystem and InputSystemUIInputModule.");
+                        errors++;
+                    }
+                    else if (module.actionsAsset == null)
+                    {
+                        Debug.LogError("InputSystemUIInputModule has no actions asset.");
+                        errors++;
+                    }
                 }
 
                 if (TMP_Settings.defaultFontAsset == null)
