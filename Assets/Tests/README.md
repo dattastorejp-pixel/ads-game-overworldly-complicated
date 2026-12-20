@@ -1,0 +1,17 @@
+# Unity EditMode tests
+
+This assembly is intentionally small and tests deterministic rules without requiring a generated scene or device.
+
+## Run
+
+1. Open the project in the pinned Unity Editor.
+2. Install/verify the Unity Test Framework package in Package Manager.
+3. Open **Window → General → Test Runner**.
+4. Select **EditMode** and run all tests in `Overworldly.Tests.EditMode`.
+
+## Coverage
+
+- `GateMathTests`: additive, multiplicative, subtractive, clamping, negative inputs, non-positive operands, overflow-safe intermediates, and invalid operations.
+- `BridgeRunSessionTests`: initial state, valid/invalid phase transitions, gate application, clear/failure reward calculations, and replay reset.
+
+These tests have been committed as source but have not been executed in Unity in this environment. Passing them is necessary but not sufficient for the full Bridge Run Playtest checklist.
