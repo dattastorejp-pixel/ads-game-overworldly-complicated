@@ -9,15 +9,16 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `GateMath`: pure, bounded arithmetic with a squad range of 0–999.
 - `BridgeRunSession`: transient run state and UnityEvents for phase/squad changes.
 - `BridgeRunnerMotor`: forward auto-run and clamped lateral steering.
-- `GateTrigger`: applies one gate when the lead hero crosses its trigger.
+- `BridgeRunMotorBinding`: starts/stops the motor from the run lifecycle.
+- `GateTrigger`: applies one gate when the lead hero crosses its trigger; configures a kinematic trigger Rigidbody.
 
 ## Prototype integration
 
 1. Create a scene root named `BridgeRun` and add `BridgeRunSession`.
-2. Add a Capsule (or the temporary hero placeholder) with a Collider and `BridgeRunnerMotor`.
+2. Add a Capsule (or the temporary hero placeholder) with a Collider, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`; assign the session on the binding.
 3. Set the hero collider to interact with gate trigger colliders.
 4. Create GateDefinition assets from **Assets → Create → Overworldly → Bridge Run → Gate Definition**.
-5. Add `GateTrigger` to gate volumes, assign a GateDefinition and the active session.
+5. Add `GateTrigger` to gate volumes, assign a GateDefinition and the active session. Its Reset/OnValidate methods configure the trigger Collider and kinematic Rigidbody.
 6. Use an input adapter to call `BridgeRunnerMotor.SetSteering(-1..1)`; the motor intentionally does not bind to a specific input package.
 7. Call `BridgeRunnerMotor.SetRunning` and the session's Pause/Resume methods from the run presenter.
 8. Bind the session events to HUD presentation. Do not store persistent player progress in this component.
