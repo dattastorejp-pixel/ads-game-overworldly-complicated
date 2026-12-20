@@ -7,6 +7,7 @@ namespace Overworldly.Gameplay.BridgeRun
     [Serializable] public sealed class HeroHealthEvent : UnityEvent<int> { }
 
     /// <summary>Transient health for the lead hero. Refilled when a new attempt begins.</summary>
+    [RequireComponent(typeof(CharacterController))]
     public sealed class BridgeHeroHealth : MonoBehaviour
     {
         [SerializeField] private BridgeRunSession session;
