@@ -1,0 +1,37 @@
+# Bridge Run — first gameplay source slice
+
+This folder is the first small runtime gameplay slice for the advertised bridge loop. It is deliberately limited to run lifecycle, hero auto-movement, and data-driven squad gates.
+
+## Included
+
+- `RunPhase`: Ready, Running, Paused, Won, Lost.
+- `GateDefinition`: ScriptableObject data for additive, multiplicative, and subtractive gates.
+- `GateMath`: pure, bounded arithmetic with a squad range of 0–999.
+- `BridgeRunSession`: transient run state and UnityEvents for phase/squad changes.
+- `BridgeRunnerMotor`: forward auto-run and clamped lateral steering.
+- `GateTrigger`: applies one gate when the lead hero crosses its trigger.
+
+## Prototype integration
+
+1. Create a scene root named `BridgeRun` and add `BridgeRunSession`.
+2. Add a Capsule (or the temporary hero placeholder) with a Collider and `BridgeRunnerMotor`.
+3. Set the hero collider to interact with gate trigger colliders.
+4. Create GateDefinition assets from **Assets → Create → Overworldly → Bridge Run → Gate Definition**.
+5. Add `GateTrigger` to gate volumes, assign a GateDefinition and the active session.
+6. Use an input adapter to call `BridgeRunnerMotor.SetSteering(-1..1)`; the motor intentionally does not bind to a specific input package.
+7. Call `BridgeRunnerMotor.SetRunning` and the session's Pause/Resume methods from the run presenter.
+8. Bind the session events to HUD presentation. Do not store persistent player progress in this component.
+
+## Locked prototype rules
+
+- The lead hero is the movement/collision authority; squad count represents supporting units and never replaces the hero.
+- Gate arithmetic affects supporting squad count only in this first slice.
+- Squad count is clamped to 0–999 to protect performance and readability.
+- A run begins in Ready and only accepts gates while Running.
+- A gate trigger is consumed once after a successful application.
+- Won/Lost are terminal for the attempt. ResetForNextRun returns to Ready and restores the prototype starting squad count.
+- This session does not award currencies, write saves, calculate damage, spawn enemies, or implement boss logic. Those belong to the owning gameplay/progression services and later slices.
+
+## Validation still required
+
+This is Unity C# source, not a compiled or playable scene. Compile in the selected Unity 6 Editor, then test gate arithmetic boundaries, trigger filtering, pause/resume, terminal transitions, and steering bounds. Use pooled visuals and a performance budget before scaling squad/enemy counts.
