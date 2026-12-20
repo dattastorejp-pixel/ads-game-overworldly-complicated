@@ -59,7 +59,7 @@ Prefab assets (not scene children):
 ## Build the temporary scene manually
 
 1. Create a new scene at `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
-2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8.
+2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target and the run session, use an offset near (0, 7, −10), and set look-ahead distance near 8. The camera snaps back to the hero when Retry resets the run.
 3. Create a long Cube bridge at position (0, −0.25, 52) with scale about (8, 0.5, 110). Its top surface is Y=0 and its length runs along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
 5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeHeroHealth`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to the health, motor binding, and squad visuals; assign the collider-free SquadUnit prefab to BridgeSquadVisuals. Use laneHalfWidth near 3, forwardSpeed near 6, and lateralSpeed near 10.
