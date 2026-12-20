@@ -27,8 +27,8 @@ Run the UI Playground generator and follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUN
 2. Add a safe-area container under the Canvas and attach SafeAreaFitter.
 3. Register preloaded screen roots in NavigationCoordinator, assign stable IDs, and set an initial screen.
 4. Put ModalCoordinator and AndroidBackInput on a persistent active object.
-5. Build the shared button prefab and assign all GameButton references in the Inspector.
-6. Create Buy/Upgrade prefab variants by adding their wrapper components; do not duplicate base interaction logic.
+5. Run the UI Playground generator to create the shared base button prefab and Buy/Upgrade/Back variants under `Assets/_Project/UI/Prefabs/`.
+6. Inspect the generated prefab references; keep interaction logic in `GameButton` and domain actions in presenters.
 7. Add the shared confirmation modal. Keep its controller active while it hides/shows the panel child.
 8. Wire button click events to screen presenters/use cases. Wire confirmation events to validated commands.
 9. Run the generated UI Playground and verify safe areas, back handling, modal stacking, and touch targets.
