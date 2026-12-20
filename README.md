@@ -25,7 +25,7 @@ Any AI agent implementing UI/UX must read `UI_UX.md` and this README before chan
 
 ## First bridge-run gameplay source slice
 
-The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD binding, and gate trigger integration. It is source-only: no Unity scene, enemy combat, boss, reward persistence, compilation, or device validation is claimed yet.
+The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD binding, left/right gate choices, basic forward auto-fire, and lane-based enemy waves. It is source-only: no Unity scene, enemy combat, boss, reward persistence, compilation, or device validation is claimed yet.
 
 ## Runtime UI source foundation
 
