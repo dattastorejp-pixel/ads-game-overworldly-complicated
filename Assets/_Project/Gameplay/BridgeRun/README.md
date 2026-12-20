@@ -45,7 +45,7 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 - Prototype rewards are 10 credits per defeat plus 25 for a clear, or 5 per defeat on failure. These are tuning placeholders and are not persistent currency.
 - Retry restores hero health and starting squad count, clears run statistics/reward preview, removes remaining enemies/boss/projectiles, and re-arms gates/waves/boss/finish triggers.
 - The boss must be defeated before the finish trigger clears the run; its health threshold switches from a single shot to a three-projectile fan.
-- Hero health resets on Retry; boss projectiles stop during pause and are cleared on terminal/replay states.
+- Hero health resets on Retry; regular enemy and boss projectiles stop during pause and are cleared on terminal/replay states.
 - The session reports temporary results but does not write persistent currency or saves.
 
 ## Quick rule checks
@@ -66,6 +66,6 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 
 ## Known limitations and validation
 
-This is Unity C# source plus an Editor scene generator, not a compiled or device-validated build. Regular enemies are static targets; the boss is stationary and uses a simple two-phase projectile pattern. The slice does not include autonomous squad attacks, regular enemy AI/attacks, pickups, persistent reward saving, account progression, animation/audio, or production pause/results screens. Combat entities still use Instantiate/Destroy rather than production pooling.
+This is Unity C# source plus an Editor scene generator, not a compiled or device-validated build. Regular enemies hold their spawn lanes and fire simple aimed projectiles; the boss is stationary and uses a more demanding two-phase projectile pattern. The slice does not include autonomous squad attacks, regular enemy movement/pathfinding, pickups, persistent reward saving, account progression, animation/audio, or production pause/results screens. Combat entities still use Instantiate/Destroy rather than production pooling.
 
 Compile in the selected Unity 6 Editor, then test gate arithmetic boundaries, trigger filtering, enemy damage/death, wave re-arming, pause/resume, terminal transitions, reward calculations, replay cleanup, and touch steering. Replace temporary spawning with pooling before increasing entity counts.
