@@ -17,16 +17,10 @@ namespace Overworldly.Gameplay.BridgeRun
         private int activePointerId = int.MinValue;
         private float pointerStartX;
 
-        private void Start()
+        private void OnEnable()
         {
             if (session != null)
                 session.PhaseChanged.AddListener(HandlePhaseChanged);
-        }
-
-        private void OnDestroy()
-        {
-            if (session != null)
-                session.PhaseChanged.RemoveListener(HandlePhaseChanged);
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -60,6 +54,9 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void OnDisable()
         {
+            if (session != null)
+                session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+
             if (motor != null)
                 motor.SetSteering(0f);
 
