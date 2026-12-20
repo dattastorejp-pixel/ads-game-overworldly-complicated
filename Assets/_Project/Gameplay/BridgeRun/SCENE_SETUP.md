@@ -7,7 +7,7 @@ This guide creates a small test scene for the first bridge-run source slice. It 
 ```text
 BridgeRun_Prototype
 ├── Directional Light
-├── Main Camera
+├── Main Camera (BridgeRunCameraFollow)
 ├── BridgeRun_Root
 │   ├── Session (BridgeRunSession)
 │   ├── Hero (Capsule)
@@ -33,7 +33,7 @@ BridgeRun_Prototype
 ## Build the temporary scene
 
 1. Create a new scene at `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
-2. Add a directional light and a camera looking down the Z axis at a slight downward angle. Use a perspective camera; keep the hero and upcoming gate readable.
+2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, and tune its offset so the hero and upcoming gate remain readable.
 3. Create a long, narrow Cube for the bridge. Set its top surface at Y=0 and its length along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
 5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off. Tune forward speed and lane width to the bridge dimensions.
@@ -54,7 +54,7 @@ BridgeRun_Prototype
 - First pointer contact on the steering zone starts the run.
 - Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
 - Crossing the +5, ×2, and −3 gates updates the supporting squad count.
-- Gate effects are one-shot and only apply during Running.
+- Gate effects are one-shot per attempt, only apply during Running, and re-arm when the session resets to Ready.
 - Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
 - The lead hero remains the movement authority and stays visually distinct from the squad count.
 
