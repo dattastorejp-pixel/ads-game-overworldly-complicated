@@ -9,6 +9,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `BridgeRunSession`: transient attempt state, enemy defeats, prototype reward summary, and lifecycle events.
 - `BridgeRunnerMotor`: CharacterController-based forward auto-run and clamped lateral steering.
 - `BridgeRunMotorBinding`: synchronizes hero movement with the run phase.
+- `BridgeSquadVisuals`: shows a capped, fixed pool of supporting units following behind the hero.
 - `BridgeRunTouchSteering`: first touch starts the run; horizontal drag steers the hero.
 - `BridgeRunHudPresenter`: read-only squad, phase, kill, reward, and result presentation.
 - `BridgeRunCameraFollow`: lightweight camera follow without a Cinemachine dependency.
@@ -27,7 +28,8 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) to create the temporary Unity scene, pro
 
 ## Prototype rules
 
-- The lead hero is the movement/collision authority; squad count represents supporting units and never replaces the hero.
+- The lead hero is the movement/collision authority; supporting units follow behind and never replace or obscure the hero.
+- Up to 18 supporting units are rendered from a fixed pool; the HUD continues to show the exact count above that cap.
 - Each gate row places two effects in separate lanes so steering creates a left/right choice.
 - Gate arithmetic affects supporting squad count only in this first slice; squad count is clamped to 0–999.
 - A run begins in Ready and only accepts gates, wave triggers, and combat while Running.
