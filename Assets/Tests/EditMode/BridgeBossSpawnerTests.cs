@@ -73,6 +73,21 @@ namespace Overworldly.Tests.EditMode
         }
 
         [Test]
+        public void PauseKeepsBossAliveButFailureDespawnsIt()
+        {
+            Assert.That(session.StartRun(), Is.True);
+            Assert.That(spawner.SpawnBoss(), Is.True);
+            spawnedBoss = spawner.ActiveBoss.gameObject;
+
+            Assert.That(session.Pause(), Is.True);
+            Assert.That(spawner.ActiveBoss, Is.Not.Null);
+
+            Assert.That(session.Resume(), Is.True);
+            Assert.That(session.FailRun(), Is.True);
+            Assert.That(spawner.ActiveBoss, Is.Null);
+        }
+
+        [Test]
         public void BossDefeat_RegistersOneDefeatAndReplayResetsEncounter()
         {
             session.StartRun();
