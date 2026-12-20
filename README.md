@@ -9,6 +9,16 @@
 
 ---
 
+## Dedicated UI/UX specification
+
+UI/UX has its own implementation handoff document so design/build agents can work on the interface independently of the gameplay systems:
+
+- **[UI_UX.md](UI_UX.md)** — screen-by-screen requirements, navigation, HUD, gate choices, visual direction, touch/accessibility, responsive Android layouts, Unity implementation structure, UI performance rules, acceptance criteria, and explicit instructions for AI Studio/AI coding agents.
+
+Any AI agent implementing UI/UX must read `UI_UX.md` and this README before changing project files. UI presentation must remain separate from gameplay/domain logic.
+
+---
+
 ## 1. Product vision
 
 A mobile action-incremental RPG built around one persistent hero leading a growing squad across a dangerous futuristic bridge.
