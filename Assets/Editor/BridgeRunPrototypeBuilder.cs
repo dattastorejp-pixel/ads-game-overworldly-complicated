@@ -465,6 +465,7 @@ namespace Overworldly.EditorTools
             GameObject boss = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             boss.name = "BridgeBoss";
             boss.transform.localScale = Vector3.one * 2f;
+            boss.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Boss_Amber", new Color(0.78f, 0.22f, 0.12f));
             BridgeEnemyHealth health = boss.AddComponent<BridgeEnemyHealth>();
             SetInt(health, "startingHealth", 12);
             boss.AddComponent<BridgeBossController>();
@@ -489,6 +490,7 @@ namespace Overworldly.EditorTools
             GameObject projectile = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             projectile.name = "BossProjectile";
             projectile.transform.localScale = Vector3.one * 0.35f;
+            projectile.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("BossProjectile_Orange", new Color(1f, 0.55f, 0.08f));
             projectile.GetComponent<Collider>().isTrigger = true;
             Rigidbody body = projectile.AddComponent<Rigidbody>();
             body.isKinematic = true;
