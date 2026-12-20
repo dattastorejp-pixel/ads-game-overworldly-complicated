@@ -13,6 +13,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private TMP_Text rewardLabel;
         [SerializeField] private TMP_Text resultTitleLabel;
         [SerializeField] private GameObject resultPanel;
+        [SerializeField] private GameObject pausePanel;
 
         private void OnEnable()
         {
@@ -75,6 +76,8 @@ namespace Overworldly.Gameplay.BridgeRun
             }
 
             bool isTerminal = phase == RunPhase.Won || phase == RunPhase.Lost;
+            if (pausePanel != null)
+                pausePanel.SetActive(phase == RunPhase.Paused);
             if (resultPanel != null)
                 resultPanel.SetActive(isTerminal);
 
