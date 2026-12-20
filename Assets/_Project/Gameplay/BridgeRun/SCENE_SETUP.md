@@ -35,7 +35,7 @@ BridgeRun_Prototype
 2. Add a directional light and a camera looking down the Z axis at a slight downward angle. Use a perspective camera; keep the hero and upcoming gate readable.
 3. Create a long, narrow Cube for the bridge. Set its top surface at Y=0 and its length along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
-5. Add a Capsule hero at approximately (0, 1, 0). Add its Collider, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off. Tune forward speed and lane width to the bridge dimensions.
+5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off. Tune forward speed and lane width to the bridge dimensions.
 6. Create three GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
    - Add gate: Add 5.
    - Multiply gate: Multiply 2.
