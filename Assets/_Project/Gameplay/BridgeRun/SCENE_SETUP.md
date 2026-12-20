@@ -17,6 +17,7 @@ BridgeRun_Prototype
 │   │   ├── CharacterController
 │   │   ├── BridgeRunnerMotor
 │   │   ├── BridgeRunMotorBinding
+│   │   ├── BridgeSquadVisuals
 │   │   ├── BridgeAutoWeapon
 │   │   └── Muzzle (Transform)
 │   ├── Bridge (Cube)
@@ -52,6 +53,7 @@ BridgeRun_Prototype
 Prefab assets (not scene children):
 - `Assets/_Project/Prefabs/BridgeRun/Projectile.prefab`: SphereCollider (trigger), kinematic Rigidbody, BridgeProjectile.
 - `Assets/_Project/Prefabs/BridgeRun/Enemy.prefab`: CapsuleCollider and BridgeEnemyHealth.
+- `Assets/_Project/Prefabs/BridgeRun/SquadUnit.prefab`: collider-free cyan sphere used by the hero's fixed follower pool.
 
 ## Build the temporary scene
 
@@ -94,7 +96,7 @@ Prefab assets (not scene children):
 - The result panel shows kills and prototype credits (10 per kill plus 25 for a clear; 5 per kill on failure); Retry resets the run, squad baseline, waves, and gate triggers. These credits are a temporary run result, not yet persistent currency.
 - Gate effects are one-shot per attempt, only apply during Running, and re-arm when the session resets to Ready.
 - Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
-- The lead hero remains the movement authority and stays visually distinct from the squad count.
+- Supporting unit visuals grow behind the lead hero from a fixed 18-unit pool; the hero remains the movement authority and stays visually distinct.
 
 ## Current limitations
 
