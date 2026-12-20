@@ -38,16 +38,23 @@ to the account's Unity DevOps access and free usage allowance.
    can be enabled after `ProjectSettings/ProjectVersion.txt` exists.
 4. In the target's **Advanced Settings → Pre-Export Method**, enter exactly:
    `Overworldly.EditorTools.BridgeRunCloudBuildHooks.PreExport`
-5. For a development-only installable APK, select the auto-generated debug
+5. In **Advanced Settings → Tests**, enable project unit tests, enable
+   **EditMode tests**, and enable **Mark build as failed if any test fails**.
+   This makes the committed EditMode suite a gate on the Android build.
+6. For a development-only installable APK, select the auto-generated debug
    keystore when configuring Android credentials. Do not use this for a
    production release.
-6. Queue a build and inspect its Editor/build logs and downloadable artifacts.
+7. Queue a build and inspect its Editor/build logs, test summary, and
+   downloadable artifacts.
 
 The pre-export hook in
 `Assets/Editor/BridgeRunCloudBuildHooks.cs` generates the Bridge Run prototype
 scene after Editor compilation and validates its references. Any validation
 error throws and fails the cloud build instead of silently packaging a broken
-scene. Unity's documentation describes the pre-export hook lifecycle and
+scene. UBA can also run EditMode and PlayMode test assemblies before the player
+build and mark the build failed if tests fail. Configure EditMode tests as
+described above; see [Unity Build Automation unit tests](https://docs.unity.com/en-us/build-automation/reference/unit-tests).
+Unity's documentation describes the pre-export hook lifecycle and
 configuration in
 [Run custom scripts during the build process](https://docs.unity.com/en-us/build-automation/advanced-build-configuration/run-custom-scripts-during-the-build-process).
 
