@@ -89,7 +89,16 @@ namespace Overworldly.UI
 
         public void SetInteractable(bool value)
         {
-            SetState(value ? GameButtonState.Normal : GameButtonState.Disabled);
+            if (!value)
+            {
+                SetState(GameButtonState.Disabled);
+                return;
+            }
+
+            if (state == GameButtonState.Disabled)
+                SetState(GameButtonState.Normal);
+            else
+                ApplyVisuals();
         }
 
         public void SetLoading(bool value)
