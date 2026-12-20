@@ -3,10 +3,12 @@ using System.IO;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using Overworldly.Gameplay.BridgeRun;
 using Overworldly.UI;
 
@@ -57,14 +59,14 @@ namespace Overworldly.EditorTools
             GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             hero.name = "Hero";
             hero.transform.SetParent(root.transform, false);
-            hero.transform.position = Vector3.zero;
+            hero.transform.position = new Vector3(0f, 1f, 0f);
             Collider primitiveCollider = hero.GetComponent<Collider>();
             Object.DestroyImmediate(primitiveCollider);
 
             CharacterController characterController = hero.AddComponent<CharacterController>();
             characterController.height = 2f;
             characterController.radius = 0.5f;
-            characterController.center = new Vector3(0f, 1f, 0f);
+            characterController.center = Vector3.zero;
             characterController.stepOffset = 0.3f;
 
             BridgeRunnerMotor motor = hero.AddComponent<BridgeRunnerMotor>();
@@ -72,7 +74,7 @@ namespace Overworldly.EditorTools
 
             GameObject muzzleObject = new GameObject("Muzzle");
             muzzleObject.transform.SetParent(hero.transform, false);
-            muzzleObject.transform.localPosition = new Vector3(0f, 1f, 0.8f);
+            muzzleObject.transform.localPosition = new Vector3(0f, 0f, 0.8f);
 
             BridgeAutoWeapon weapon = hero.AddComponent<BridgeAutoWeapon>();
             SetObject(weapon, "session", session);
@@ -86,7 +88,7 @@ namespace Overworldly.EditorTools
             BridgeRunCameraFollow cameraFollow = cameraObject.AddComponent<BridgeRunCameraFollow>();
             GameObject cameraTarget = new GameObject("CameraTarget");
             cameraTarget.transform.SetParent(hero.transform, false);
-            cameraTarget.transform.localPosition = new Vector3(0f, 1f, 0f);
+            cameraTarget.transform.localPosition = Vector3.zero;
             SetObject(cameraFollow, "target", cameraTarget.transform);
 
             GameObject bridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -245,6 +247,27 @@ namespace Overworldly.EditorTools
             body.isKinematic = true;
             body.useGravity = false;
 
+            Renderer gateRenderer = gate.GetComponent<Renderer>();
+            gateRenderer.material.color = definition.Operation switch
+            {
+                GateOperation.Add => new Color(0.12f, 0.55f, 0.32f),
+                GateOperation.Multiply => new Color(0.12f, 0.42f, 0.78f),
+                GateOperation.Subtract => new Color(0.72f, 0.20f, 0.22f),
+                _ => Color.gray
+            };
+
+            GameObject labelObject = new GameObject("GateLabel", typeof(TextMeshPro));
+            labelObject.transform.SetParent(gate.transform, false);
+            labelObject.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TextMeshPro gateLabel = labelObject.GetComponent<TextMeshPro>();
+            gateLabel.text = definition.ShortLabel;
+            gateLabel.fontSize = 3f;
+            gateLabel.alignment = TextAlignmentOptions.Center;
+            gateLabel.color = Color.white;
+            if (TMP_Settings.defaultFontAsset != null)
+                gateLabel.font = TMP_Settings.defaultFontAsset;
+
             GateTrigger trigger = gate.AddComponent<GateTrigger>();
             SetObject(trigger, "gate", definition);
             SetObject(trigger, "session", session);
@@ -375,7 +398,7 @@ namespace Overworldly.EditorTools
             rect.anchorMax = anchorMax;
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = anchoredPosition ?? Vector2.zero;
-            rect.sizeDelta = size ?? new Vector2(300f, 84f);
+            rect.sizeDelta = size ?? (anchorMin == anchorMax ? new Vector2(300f, 84f) : Vector2.zero);
 
             Image background = buttonObject.GetComponent<Image>();
             Button button = buttonObject.GetComponent<Button>();
@@ -401,7 +424,7 @@ namespace Overworldly.EditorTools
             serialized.FindProperty("style").enumValueIndex = (int)style;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            button.onClick.AddListener(action);
+            UnityEventTools.AddPersistentListener(button.onClick, action);
             return buttonObject;
         }
 
