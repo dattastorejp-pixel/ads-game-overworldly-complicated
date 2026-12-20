@@ -53,10 +53,17 @@ namespace Overworldly.Gameplay.BridgeRun
                     spawnPosition,
                     Quaternion.LookRotation(-hero.forward, Vector3.up));
 
+                enemy.Died.AddListener(HandleEnemyDied);
                 spawnedEnemies.Add(enemy);
             }
 
             return true;
+        }
+
+        private void HandleEnemyDied()
+        {
+            if (session != null)
+                session.RegisterEnemyDefeat();
         }
 
         private void HandlePhaseChanged(RunPhase phase)
