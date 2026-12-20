@@ -51,7 +51,7 @@ BridgeRun_Prototype
 
 Prefab assets (not scene children):
 - `Assets/_Project/Prefabs/BridgeRun/Projectile.prefab`: SphereCollider (trigger), kinematic Rigidbody, BridgeProjectile.
-- `Assets/_Project/Prefabs/BridgeRun/Enemy.prefab`: CapsuleCollider and BridgeEnemyHealth (3 health).
+- `Assets/_Project/Prefabs/BridgeRun/Enemy.prefab`: CapsuleCollider, BridgeEnemyHealth (3 health), and BridgeEnemyRangedAttack.
 - `Assets/_Project/Prefabs/BridgeRun/SquadUnit.prefab`: collider-free cyan sphere used by the hero's fixed follower pool.
 - `Assets/_Project/Prefabs/BridgeRun/Boss.prefab`: scaled Capsule with BridgeEnemyHealth (12 health) and BridgeBossController.
 - `Assets/_Project/Prefabs/BridgeRun/BossProjectile.prefab`: trigger SphereCollider, kinematic Rigidbody, BridgeBossProjectile.
@@ -85,14 +85,14 @@ Prefab assets (not scene children):
 - First pointer contact on the steering zone starts the run. Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
 - Gate rows present left/right choices; steering across the bridge selects one effect per row and changes supporting squad count.
 - Supporting followers grow behind the lead hero from a fixed 18-unit pool; the HUD shows the exact squad count.
-- Wave markers spawn enemies ahead of the hero; the hero automatically fires forward while Running.
+- Wave markers spawn enemies ahead of the hero; enemies fire simple aimed shots while Running, and the hero automatically targets and fires at the nearest enemy/boss.
 - Projectiles damage one enemy each; defeated enemies add to the run kill count.
 - The BossMarker spawns a large boss ahead of the hero. It fires a single projectile volley, then a three-shot fan pattern after dropping below half health. Steer to dodge.
 - Boss projectiles reduce hero health. At zero health the attempt transitions to Lost.
 - The finish marker only clears the run after the boss has been defeated.
 - The result panel shows kills and prototype credits (10 per defeat plus 25 for a clear; 5 per defeat on failure). These are temporary run results, not persistent currency.
 - Retry resets hero health, squad count, run stats, spawned enemies/boss/projectiles, and re-arms all gate/wave/boss/finish triggers.
-- Pause/resume freezes hero movement, auto-fire, and projectiles. Triggers remain safe to resume if the hero is overlapping them.
+- Pause/resume freezes hero movement, player/enemy/boss fire, and all projectiles. Triggers remain safe to resume if the hero is overlapping them.
 - The lead hero remains the movement authority and stays visually distinct from the squad.
 
 ## Current limitations
