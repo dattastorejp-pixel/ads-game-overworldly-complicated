@@ -12,6 +12,7 @@ namespace Overworldly.Tests.EditMode
         private GameObject bossPrefabHost;
         private GameObject projectilePrefabHost;
         private GameObject spawnerHost;
+        private GameObject spawnedBoss;
         private BridgeRunSession session;
         private BridgeBossSpawner spawner;
 
@@ -54,6 +55,7 @@ namespace Overworldly.Tests.EditMode
             if (hero != null) Object.DestroyImmediate(hero);
             if (bossPrefabHost != null) Object.DestroyImmediate(bossPrefabHost);
             if (projectilePrefabHost != null) Object.DestroyImmediate(projectilePrefabHost);
+            if (spawnedBoss != null) Object.DestroyImmediate(spawnedBoss);
         }
 
         [Test]
@@ -77,7 +79,10 @@ namespace Overworldly.Tests.EditMode
             Assert.That(spawner.SpawnBoss(), Is.True);
 
             BridgeBossController boss = spawner.ActiveBoss;
-            Assert.That(boss.Health.TakeDamage(boss.Health.StartingHealth), Is.True);
+            spawnedBoss = boss.gameObject;
+            // Invoke the death event directly: this isolates spawner lifecycle logic
+            // without exercising Unity's deferred Destroy behavior in EditMode.
+            boss.Health.Died.Invoke();
             Assert.That(spawner.BossDefeated, Is.True);
             Assert.That(spawner.ActiveBoss, Is.Null);
             Assert.That(session.EnemiesDefeated, Is.EqualTo(1));
