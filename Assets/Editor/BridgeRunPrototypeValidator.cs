@@ -132,6 +132,13 @@ namespace Overworldly.EditorTools
                     Error("Hero is missing CharacterController.");
             }
 
+            for (int i = 0; i < touchZones.Length; i++)
+            {
+                Image touchImage = touchZones[i].GetComponent<Image>();
+                if (touchImage == null || !touchImage.raycastTarget)
+                    Error("Touch steering zone must have a raycast-target Image so pointer and touch events can reach it.");
+            }
+
             if (heroHealth.Length == 1)
                 CheckReference(hudPresenters, "heroHealth", heroHealth[0], Error);
 
@@ -237,8 +244,14 @@ namespace Overworldly.EditorTools
 
             EventSystem[] eventSystems = FindAll<EventSystem>(roots);
             RequireCount(eventSystems.Length, 1, "EventSystem", Error);
-            if (eventSystems.Length == 1 && eventSystems[0].GetComponent<InputSystemUIInputModule>() == null)
-                Error("EventSystem is missing InputSystemUIInputModule.");
+            if (eventSystems.Length == 1)
+            {
+                InputSystemUIInputModule inputModule = eventSystems[0].GetComponent<InputSystemUIInputModule>();
+                if (inputModule == null)
+                    Error("EventSystem is missing InputSystemUIInputModule.");
+                else if (inputModule.actionsAsset == null)
+                    Error("InputSystemUIInputModule has no actions asset; UI pointer and touch input will not be processed.");
+            }
 
             GameObject squadPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "SquadUnit.prefab");
             GameObject enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "Enemy.prefab");
