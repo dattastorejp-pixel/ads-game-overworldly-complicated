@@ -5,7 +5,7 @@ The EditMode test assemblies are intentionally small and test deterministic rule
 ## Run
 
 1. Open the project in the pinned Unity Editor.
-2. Install/verify the Unity Test Framework package in Package Manager.
+2. Verify the Unity 6.7 Test Framework core package and Test Runner are available.
 3. Open **Window → General → Test Runner**.
 4. Select **EditMode** and run all tests in both `Overworldly.Tests.EditMode` and `Overworldly.Tests.UI`.
 
