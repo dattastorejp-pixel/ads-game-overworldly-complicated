@@ -15,7 +15,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 ## Prototype integration
 
 1. Create a scene root named `BridgeRun` and add `BridgeRunSession`.
-2. Add a Capsule (or the temporary hero placeholder) with a Collider, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`; assign the session on the binding.
+2. Add a Capsule (or the temporary hero placeholder) with a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`; assign the session on the binding.
 3. Set the hero collider to interact with gate trigger colliders.
 4. Create GateDefinition assets from **Assets → Create → Overworldly → Bridge Run → Gate Definition**.
 5. Add `GateTrigger` to gate volumes, assign a GateDefinition and the active session. Its Reset/OnValidate methods configure the trigger Collider and kinematic Rigidbody.
