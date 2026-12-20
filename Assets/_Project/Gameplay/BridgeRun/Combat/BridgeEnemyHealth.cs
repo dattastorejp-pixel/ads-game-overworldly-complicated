@@ -10,6 +10,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private UnityEvent onDied = new UnityEvent();
 
         public int CurrentHealth { get; private set; }
+        public int StartingHealth => Mathf.Max(1, startingHealth);
         public bool IsAlive => CurrentHealth > 0;
         public UnityEvent Died => onDied;
 
