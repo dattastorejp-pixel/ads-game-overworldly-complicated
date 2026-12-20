@@ -7,6 +7,12 @@ check("Interaction contracts registered",()=>engine.interactions.length>=6);
 check("Derived build stats",()=>engine.stats().damage>1&&engine.stats().bandwidth>0);
 check("Gate multiplier changes squad",()=>{const n=state.squad;engine.applyGate("multiply",2);return state.squad===n*2});
 check("Weapon selection updates magazine",()=>engine.setWeapon("Shotgun")&&state.combat.magazine===8);
+check("Attribute allocation",()=>{state.statPoints=1;const n=state.attributes.STR;return engine.allocateAttribute("STR")&&state.attributes.STR===n+1&&state.statPoints===0});
+check("Five loadout slots selectable",()=>engine.setLoadoutSlot(4)&&state.activeLoadout===4);
+check("Support gem installation",()=>{state.resources.cores=2;return engine.installGem("Pierce")&&state.gems.includes("Pierce")});
+check("Weapon module upgrade",()=>{state.resources.scrap=5;return engine.upgradeWeaponMod("sight")&&state.weaponMods.sight===1});
+check("Alignment affects build state",()=>engine.setAlignment("Glitch")&&state.alignment==="Glitch");
+
 check("Job change succeeds",()=>engine.setJob("Technomancer")&&state.job==="Technomancer");
 check("Neural chip consumes scrap and installs",()=>{const n=state.neural.chips.length;return engine.installChip()&&state.neural.chips.length===n+1&&state.resources.scrap===5});
 check("Companion recruitment",()=>engine.recruit("Support")&&state.companions.length===1);
