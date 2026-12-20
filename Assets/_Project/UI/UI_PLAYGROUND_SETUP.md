@@ -1,10 +1,10 @@
 # UI Playground — Unity Editor Setup
 
-This guide turns the source-only UI foundation into a small, repeatable validation scene. It is intentionally a presentation test bed, not a production game scene.
+This guide describes a small, repeatable validation scene. It is intentionally a presentation test bed, not a production game scene. The generator creates the scene and wires the sample navigation, modal, and buttons; it does not connect authoritative player state.
 
 ## Scene and hierarchy
 
-Create `Assets/_Project/Scenes/UI_Playground.unity` and save it in the project.
+Run **Tools → Overworldly → Build UI Playground** to generate `Assets/_Project/Scenes/UI_Playground.unity`. Then run **Tools → Overworldly → Validate UI Playground**.
 
 ```text
 UI_Playground
@@ -129,4 +129,4 @@ The Playground is ready to become the production UI foundation only after:
 3. Safe-area, touch, and text scaling issues are resolved.
 4. The team records the tested device model, OS version, resolution, and frame-time observations.
 
-This guide does not claim that the scene, prefabs, or runtime tests already exist.
+The generator and validator are committed source code only until they are executed in Unity. No generated scene, prefab, compilation, or runtime test result is claimed yet.
