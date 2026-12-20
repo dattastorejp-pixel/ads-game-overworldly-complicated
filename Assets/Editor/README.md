@@ -12,4 +12,4 @@ After the Unity 6.7 project is opened and the runtime assemblies compile:
 
 The generator replaces the named Bridge Run prototype scene, resets its six named gate assets to prototype defaults, and updates the named prototype materials. Existing enemy/projectile/squad-unit/boss prefabs are reused unchanged when their expected components are present. It does not delete other scenes. It is an Editor utility, not a runtime dependency.
 
-The generator has not yet been run in Unity Editor in this environment. Treat its first execution as an integration test; inspect the Console and validate all references before committing the generated scene and prefabs.
+The builder and validator have not yet been run in Unity Editor in this environment. Treat its first execution as an integration test; inspect the Console and validate all references before committing the generated scene and prefabs.
