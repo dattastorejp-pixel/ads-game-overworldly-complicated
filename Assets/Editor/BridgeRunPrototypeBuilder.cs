@@ -153,6 +153,9 @@ namespace Overworldly.EditorTools
             TMP_Text squadLabel = CreateText("SquadCount", hudObject.transform, "SQUAD  003",
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -32f),
                 new Vector2(300f, 48f), 30f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text bossStatusLabel = CreateText("BossStatus", hudObject.transform, "BOSS  INCOMING",
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f),
+                new Vector2(360f, 44f), 24f, TextAlignmentOptions.Center);
             TMP_Text phaseLabel = CreateText("RunStatus", hudObject.transform, "READY",
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -82f),
                 new Vector2(300f, 42f), 24f, TextAlignmentOptions.MidlineLeft);
@@ -192,6 +195,8 @@ namespace Overworldly.EditorTools
             BridgeRunHudPresenter hudPresenter = hudObject.AddComponent<BridgeRunHudPresenter>();
             SetObject(hudPresenter, "session", session);
             SetObject(hudPresenter, "heroHealth", heroHealth);
+            SetObject(hudPresenter, "bossSpawner", bossSpawner);
+            SetObject(hudPresenter, "bossStatusLabel", bossStatusLabel);
             SetObject(hudPresenter, "healthLabel", healthLabel);
             SetObject(hudPresenter, "squadCountLabel", squadLabel);
             SetObject(hudPresenter, "phaseLabel", phaseLabel);
