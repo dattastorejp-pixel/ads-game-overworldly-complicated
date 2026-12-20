@@ -44,9 +44,9 @@ BridgeRun_Prototype
 │   │   ├── BridgeRunHudPresenter
 │   │   ├── PausePanel
 │   │   │   └── ResumeButton
-│   │   └── ResultPanel
-│   │       ├── ResultTitle (TextMeshProUGUI)
-│   │       └── RetryButton
+│   │   ├── ResultPanel
+│   │   │   ├── ResultTitle (TextMeshProUGUI)
+│   │   │   └── RetryButton
 │   │   └── PauseButton
 └── EventSystem
 ```
@@ -62,7 +62,7 @@ Prefab assets (not scene children):
 2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8 so the camera shows the bridge ahead.
 3. Create a long, narrow Cube for the bridge at position (0, −0.25, 40) with scale about (8, 0.5, 90). Its top surface is Y=0 and its length runs along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
-5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to both bindings and the collider-free SquadUnit prefab to BridgeSquadVisuals. Leave `moveOnStart` off; use laneHalfWidth near 3 and forwardSpeed near 6.
+5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to `BridgeRunMotorBinding` and `BridgeSquadVisuals`, and the collider-free SquadUnit prefab to `BridgeSquadVisuals`. Leave `moveOnStart` off; use laneHalfWidth near 3 and forwardSpeed near 6.
 6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
    - `Add +5`
    - `Subtract −3`
