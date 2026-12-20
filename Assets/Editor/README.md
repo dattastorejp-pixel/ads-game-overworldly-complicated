@@ -6,7 +6,7 @@ After the Unity 6.7 project is opened and the runtime assemblies compile:
 
 1. Import **TMP Essential Resources** if TextMeshPro reports a missing default font.
 2. Select **Tools → Overworldly → Build Bridge Run Prototype**.
-3. The generator creates the bridge scene, six gate data assets, gate/squad materials, enemy/projectile/squad-unit prefabs, wave markers, touch zone, HUD, pause/result panels, retry wiring, and registers the scene in Build Settings.
+3. The generator creates the bridge scene, six gate data assets, gate/squad materials, enemy/projectile/squad-unit/boss prefabs, wave markers, touch zone, HUD, pause/result panels, boss health and encounter wiring, retry wiring, and registers the scene in Build Settings.
 4. Open `Assets/_Project/Scenes/BridgeRun_Prototype.unity` and enter Play Mode.
 5. Test mouse drag in Editor, then touch drag and sustained performance on Android.
 
