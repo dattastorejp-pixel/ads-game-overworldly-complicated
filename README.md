@@ -19,6 +19,10 @@ Any AI agent implementing UI/UX must read `UI_UX.md` and this README before chan
 
 ---
 
+## Runtime UI source foundation
+
+The first reusable Unity UI source slice now lives under [Assets/_Project/UI](Assets/_Project/UI/README.md). It includes shared button, Buy/Upgrade/Back, confirmation, cost/status, navigation, modal, Android Back, and safe-area components. These are source files and setup notes; actual Unity prefabs, scenes, compilation, and device validation remain to be completed in the Unity project.
+
 ## 1. Product vision
 
 A mobile action-incremental RPG built around one persistent hero leading a growing squad across a dangerous futuristic bridge.
