@@ -63,7 +63,7 @@ Packages/
 ProjectSettings/
 ```
 
-The `Overworldly.UI` assembly references `Unity.TextMeshPro`, `Unity.UGUI`, and `Unity.InputSystem`; `Overworldly.Gameplay` references `Unity.TextMeshPro` and `Unity.UGUI`. If Unity reports either reference missing, install/enable the corresponding packages through Package Manager; do not remove the assembly references as a workaround.
+The `Overworldly.UI` assembly references `Unity.TextMeshPro`, `Unity.UGUI`, and `Unity.InputSystem`; `Overworldly.Gameplay` references `Unity.TextMeshPro` and `Unity.UGUI`. If `Unity.TextMeshPro` or `Unity.UGUI` is missing, install/enable that package through Package Manager. If `Unity.InputSystem` is missing, verify the Unity 6.7 Editor installation and its core packages; do not add an independent Input System package version or remove the assembly reference as a workaround.
 
 Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and `Packages/packages-lock.json`. Do not hand-author or guess their contents.
 
