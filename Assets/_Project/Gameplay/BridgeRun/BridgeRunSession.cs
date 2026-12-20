@@ -93,7 +93,8 @@ namespace Overworldly.Gameplay.BridgeRun
             if (Phase != RunPhase.Running)
                 return false;
 
-            EnemiesDefeated++;
+            if (EnemiesDefeated < int.MaxValue)
+                EnemiesDefeated++;
             onEnemyDefeated.Invoke(EnemiesDefeated);
             return true;
         }
@@ -103,7 +104,7 @@ namespace Overworldly.Gameplay.BridgeRun
             if (Phase != RunPhase.Running)
                 return false;
 
-            RewardCredits = clearBonusCredits + EnemiesDefeated * creditsPerEnemyDefeated;
+            RewardCredits = ClampReward((long)clearBonusCredits + (long)EnemiesDefeated * creditsPerEnemyDefeated);
             onRewardCreditsChanged.Invoke(RewardCredits);
             SetPhase(RunPhase.Won);
             onRunWon.Invoke();
@@ -115,7 +116,7 @@ namespace Overworldly.Gameplay.BridgeRun
             if (Phase != RunPhase.Running)
                 return false;
 
-            RewardCredits = EnemiesDefeated * creditsPerEnemyOnFailure;
+            RewardCredits = ClampReward((long)EnemiesDefeated * creditsPerEnemyOnFailure);
             onRewardCreditsChanged.Invoke(RewardCredits);
             SetPhase(RunPhase.Lost);
             onRunLost.Invoke();
@@ -136,6 +137,11 @@ namespace Overworldly.Gameplay.BridgeRun
             onRewardCreditsChanged.Invoke(RewardCredits);
             SetPhase(RunPhase.Ready);
             return true;
+        }
+
+        private static int ClampReward(long value)
+        {
+            return (int)Math.Max(0L, Math.Min(int.MaxValue, value));
         }
 
         private void SetPhase(RunPhase next)
