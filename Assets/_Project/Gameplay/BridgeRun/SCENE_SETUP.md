@@ -34,7 +34,7 @@ BridgeRun_Prototype
 │   └── FinishMarker (Cube trigger + BridgeRunOutcomeTrigger)
 ├── Canvas
 │   ├── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
-│   ├── HUD
+│   ├── HUD (SafeAreaFitter)
 │   │   ├── SquadCount (TextMeshProUGUI)
 │   │   ├── RunStatus (TextMeshProUGUI)
 │   │   ├── Kills (TextMeshProUGUI)
@@ -75,7 +75,7 @@ Prefab assets (not scene children):
 12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire PauseButton to `Pause()` and ResumeButton to `Resume()`.
 13. Add `BridgeRunReplayCommands` to the persistent scene root, assign the session, and wire the result-panel Retry button to `Replay()`.
 14. Add a finish-volume Cube near Z = 76 with `BridgeRunOutcomeTrigger`, assign the session, and set Outcome to Clear. Optional hazard volumes can use the same component with Outcome set to Fail.
-15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
+15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Add `SafeAreaFitter` to the full-screen HUD root and keep the PauseButton inside that root. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
 16. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
 17. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
 18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, ResultTitle, PausePanel, and ResultPanel references. It subscribes to session events and only controls overlay visibility/text.
