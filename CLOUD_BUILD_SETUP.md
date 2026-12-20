@@ -1,17 +1,11 @@
 # Cloud Unity validation and Android builds
 
-This repository now includes a manual GitHub Actions workflow at
-`.github/workflows/unity-cloud-ci.yml`. It is designed for development without
-a local PC:
+This repository now includes two cloud routes:
 
-1. Check whether the repository is a complete Unity project and whether CI
-   licensing is configured.
-2. Run the committed Unity EditMode test suite with GameCI.
-3. Generate the Bridge Run prototype scene in the cloud Editor.
-4. Build an unsigned development APK and publish it as a workflow artifact.
+- **Unity Build Automation (recommended to investigate first for a phone-only workflow):** connect the GitHub repository from the Unity Dashboard, configure an Android build target, and set the pre-export hook documented below. Unity runs the Editor in its own build environment, so this avoids storing a local Unity license file and account password in GitHub Actions.
+- **GitHub Actions + GameCI:** a manual workflow at `.github/workflows/unity-cloud-ci.yml` that runs EditMode tests and builds an unsigned development APK after the project and license prerequisites exist.
 
-The workflow is deliberately manual. It does not consume build minutes on every
-source-only commit, and it does not claim tests passed when Unity cannot run.
+Neither route requires you to own a PC for routine cloud builds. The initial Unity project bootstrap is still outstanding, as described below.
 
 ## Current repository limitation
 
@@ -30,11 +24,44 @@ lock or Unity-generated project settings by hand. See
 The cloud workflow checks for all three files and reports a blocked setup
 instead of starting a misleading test or empty-player build.
 
-## Unity license prerequisite
+## Unity Build Automation route
+
+Unity Build Automation can build from a Git repository and supports Android.
+The setup can be performed from the Unity Dashboard in a mobile browser, subject
+to the account's Unity DevOps access and free usage allowance.
+
+1. Sign in to the [Unity Dashboard](https://dashboard.unity.com/).
+2. Open **Development → Build Automation** and connect this GitHub repository.
+   Public Git repositories can be connected directly; private repositories
+   require an authorized GitHub token or SSH key.
+3. Create an Android build target and select Unity **6000.7.0f1**. Auto-detect
+   can be enabled after `ProjectSettings/ProjectVersion.txt` exists.
+4. In the target's **Advanced Settings → Pre-Export Method**, enter exactly:
+   `Overworldly.EditorTools.BridgeRunCloudBuildHooks.PreExport`
+5. For a development-only installable APK, select the auto-generated debug
+   keystore when configuring Android credentials. Do not use this for a
+   production release.
+6. Queue a build and inspect its Editor/build logs and downloadable artifacts.
+
+The pre-export hook in
+`Assets/Editor/BridgeRunCloudBuildHooks.cs` generates the Bridge Run prototype
+scene after Editor compilation and validates its references. Any validation
+error throws and fails the cloud build instead of silently packaging a broken
+scene. Unity's documentation describes the pre-export hook lifecycle and
+configuration in
+[Run custom scripts during the build process](https://docs.unity.com/en-us/build-automation/advanced-build-configuration/run-custom-scripts-during-the-build-process).
+
+**Cost warning:** Unity DevOps has a shared free usage allowance, not unlimited
+free builds. Build minutes, concurrency, and artifact storage affect usage.
+Check **Unity Dashboard → Manage organization → Usage allowance** before
+queueing builds. Exceeding the free-plan limits can lock DevOps services until
+the plan is upgraded. See [Build Automation pricing and usage](https://docs.unity.com/en-us/build-automation/pricing-and-usage) and [the DevOps free plan](https://docs.unity.com/en-us/devops/pricing/free-plan).
+
+## GameCI license prerequisite
 
 GameCI supports Unity Personal, but its documented Personal-license flow
 requires a one-time activation in Unity Hub to produce a `.ulf` file. The
-license file and the associated Unity account credentials are then stored as
+license file and associated Unity account credentials are then stored as
 GitHub Actions secrets:
 
 - `UNITY_LICENSE` — full contents of the Personal `.ulf` file
@@ -43,18 +70,11 @@ GitHub Actions secrets:
 
 Never put these values in repository files, chat messages, source code, or
 workflow YAML. Enter secrets only in GitHub's repository **Settings → Secrets
-and variables → Actions** page. Do not create or expose an Android signing
-keystore for this unsigned development APK.
+and variables → Actions** page. Do not share credentials in chat. If you cannot
+access Unity Hub on a computer, use Unity Build Automation instead of trying
+to bypass the documented license activation flow.
 
-**No-PC caveat:** if there is no computer available even temporarily, the
-documented GameCI Personal-license activation step is itself a blocker. Do not
-assume that a Unity account login alone is enough. A cloud-hosted Unity Build
-Automation setup may be a better route if it can be configured from the Unity
-Dashboard for this account and project; confirm its current plan, source-control,
-and project requirements before committing to it. The project files listed
-above are still required.
-
-## Run the workflow
+## Run the GameCI workflow
 
 Once the project files and required license secrets exist:
 
@@ -66,8 +86,8 @@ Once the project files and required license secrets exist:
    section. Install only on a test device; this is not a release-signed APK.
 
 The workflow runs EditMode tests before the APK build. The build method creates
-the generated Bridge Run scene, invokes the scene validator, and builds the
-enabled scenes to `build/Overworldly-Android.apk`.
+the generated Bridge Run scene, requires the scene validator to pass, and builds
+the enabled scenes to `build/Overworldly-Android.apk`.
 
 ## What cloud CI can and cannot prove
 
