@@ -11,7 +11,7 @@ BridgeRun_Prototype
 ├── BridgeRun_Root
 │   ├── Session (BridgeRunSession)
 │   ├── Hero (Capsule)
-│   │   ├── CapsuleCollider
+│   │   ├── CharacterController
 │   │   ├── BridgeRunnerMotor
 │   │   └── BridgeRunMotorBinding
 │   ├── Bridge (Cube)
@@ -24,7 +24,8 @@ BridgeRun_Prototype
 ├── Canvas
 │   ├── HUD
 │   │   ├── SquadCount (TextMeshProUGUI)
-│   │   └── RunStatus (TextMeshProUGUI)
+│   │   ├── RunStatus (TextMeshProUGUI)
+│   │   └── BridgeRunHudPresenter
 │   └── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
 └── EventSystem
 ```
@@ -44,7 +45,7 @@ BridgeRun_Prototype
 8. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
 9. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
 10. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
-11. Bind `BridgeRunSession.SquadCountChanged` and `PhaseChanged` to a small HUD presenter that updates TMP labels. Keep this presenter read-only; it must not own the run rules.
+11. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, and RunStatus TMP references. It subscribes to the session events and remains read-only.
 12. Save the scene and test with mouse drag in Editor, then touch drag on Android.
 
 ## Expected first-play behavior
