@@ -17,6 +17,8 @@ namespace Overworldly.Gameplay.BridgeRun
         private CharacterController characterController;
         private float steering;
         private bool isRunning;
+        private Vector3 initialPosition;
+        private Quaternion initialRotation;
 
         public float ForwardSpeed => forwardSpeed;
         public float Steering => steering;
@@ -24,6 +26,8 @@ namespace Overworldly.Gameplay.BridgeRun
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
+            initialPosition = transform.position;
+            initialRotation = transform.rotation;
             isRunning = moveOnStart;
         }
 
@@ -45,6 +49,20 @@ namespace Overworldly.Gameplay.BridgeRun
             Vector3 motion = Vector3.forward * forwardSpeed;
             motion.x = (nextX - position.x) / deltaTime;
             characterController.Move(motion * deltaTime);
+        }
+
+        /// <summary>Restores the exact authored start transform before a replay attempt.</summary>
+        public void ResetForRun()
+        {
+            steering = 0f;
+            isRunning = false;
+            if (characterController != null)
+                characterController.enabled = false;
+
+            transform.SetPositionAndRotation(initialPosition, initialRotation);
+
+            if (characterController != null)
+                characterController.enabled = true;
         }
 
         public void SetSteering(float value)
