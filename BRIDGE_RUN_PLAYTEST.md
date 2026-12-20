@@ -13,6 +13,7 @@ Use this after the Unity project compiles and the Editor scene generator has com
 - [ ] Run **Tools → Overworldly → Validate Bridge Run Prototype**.
 - [ ] Resolve every validation error before entering Play Mode.
 - [ ] Confirm the Console has no compile errors, missing scripts, or missing serialized references.
+- [ ] Run all `Overworldly.Tests.EditMode` tests from **Window → General → Test Runner**; record the test result and resolve failures.
 
 ## 2. First run and controls
 
