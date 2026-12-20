@@ -52,6 +52,8 @@ systems:["ENGINE REGISTRY",'<div class="system-grid">'+engines.registry.map(m=>'
 const [title,html]=views[id];panel.innerHTML="<h2>"+title+"</h2>"+html;
 if(id==="build")panel.insertAdjacentHTML("beforeend",'<p>Weapons: '+definitions.weapons.map(w=>'<button data-weapon="'+w+'">'+w+'</button>').join("")+'</p><button data-skill="barrier">Unlock Barrier (1 Job Point)</button><button data-skill="parry">Unlock Parry (1 Job Point)</button>');
 if(id==="build")panel.insertAdjacentHTML("beforeend",'<p>Active skill: '+(state.activeSkill||"pulse")+'</p><button data-active-skill="pulse">Use Pulse</button><button data-active-skill="barrier">Use Barrier</button><button data-active-skill="parry">Use Parry</button>');
+if(id==="build")panel.insertAdjacentHTML("beforeend",'<p>Unspent attribute points: '+(state.statPoints||0)+'</p>'+definitions.attributes.map(a=>'<button data-attr="'+a+'">+ '+a+'</button>').join("")+'<p>Weapon modules: '+Object.entries(state.weaponMods).map(x=>x[0]+':'+x[1]).join(" · ")+'</p>'+Object.keys(state.weaponMods).map(k=>'<button data-mod="'+k+'">Upgrade '+k+' (5 scrap)</button>').join("")+'<p>Support gems: '+(state.gems.join(", ")||"None")+'</p>'+["Multishot","Pierce","Chain","Echo"].map(g=>'<button data-gem="'+g+'">'+g+' Gem (1 core)</button>').join("")+'<p>Alignment: '+state.alignment+'</p>'+["Order","Glitch","Balanced"].map(v=>'<button data-align="'+v+'">'+v+'</button>').join("")+'<p>Loadout slot '+(state.activeLoadout+1)+'/5</p>'+[0,1,2,3,4].map(n=>'<button data-slot="'+n+'">Slot '+(n+1)+'</button>').join(""));
+
 if(id==="build")panel.insertAdjacentHTML("beforeend",'<button id="calibrate">Calibrate Implant (3 scrap + 5 CR)</button><button id="relic">Equip Chrono Relic (2 cores)</button><button id="respec">Respec Passives (1 essence)</button>');
 if(id==="companions"&&state.companions.length)panel.insertAdjacentHTML("beforeend",state.companions.map((c,i)=>'<div class="system"><b>'+c.role+' · Lv '+c.level+' · Loyalty '+c.loyalty+'</b><button data-bond="'+i+'">Bond (2 scrap)</button><button data-evolve="'+i+'">Evolve (Lv 3+, 1 core)</button></div>').join(""));
 if(id==="world")panel.insertAdjacentHTML("beforeend",'<button id="tradeBuy">Trade: buy 5 scrap (8 CR)</button><button id="tradeSell">Trade: sell 5 scrap (8 CR)</button>');
@@ -80,8 +82,14 @@ bind("#queueCraft",()=>{if(engines.queueProduction("craft"))showPanel("idle")});
  panel.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{engines.setWeapon(b.dataset.weapon);showPanel("build")});
  panel.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{if(engines.unlockSkill(b.dataset.skill))showPanel("build")});
  panel.querySelectorAll("[data-active-skill]").forEach(b=>b.onclick=()=>{if(b.dataset.activeSkill==="pulse"||state.skills[b.dataset.activeSkill]){state.activeSkill=b.dataset.activeSkill;save();showPanel("build")}});
-bind("#saveLoadout",()=>{state.loadouts[state.activeLoadout]={job:state.job,attributes:{...state.attributes},upgrades:{...state.upgrades},weapon:state.weapon};save();$("#runNote").textContent="Loadout saved"});
-bind("#loadLoadout",()=>{const l=state.loadouts[state.activeLoadout];if(l){state.job=l.job;state.attributes=l.attributes;state.upgrades=l.upgrades;state.weapon=l.weapon;save();showPanel("build")}});
+panel.querySelectorAll("[data-attr]").forEach(b=>b.onclick=()=>{if(engines.allocateAttribute(b.dataset.attr))showPanel("build")});
+panel.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{if(engines.upgradeWeaponMod(b.dataset.mod))showPanel("build")});
+panel.querySelectorAll("[data-gem]").forEach(b=>b.onclick=()=>{if(engines.installGem(b.dataset.gem))showPanel("build")});
+panel.querySelectorAll("[data-align]").forEach(b=>b.onclick=()=>{engines.setAlignment(b.dataset.align);showPanel("build")});
+panel.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{engines.setLoadoutSlot(Number(b.dataset.slot));showPanel("build")});
+
+bind("#saveLoadout",()=>{state.loadouts[state.activeLoadout]={job:state.job,attributes:{...state.attributes},upgrades:{...state.upgrades},weapon:state.weapon,gems:[...state.gems],passiveNodes:[...state.passiveNodes]};save();$("#runNote").textContent="Loadout saved"});
+bind("#loadLoadout",()=>{const l=state.loadouts[state.activeLoadout];if(l){state.job=l.job;state.attributes=l.attributes;state.upgrades=l.upgrades;state.weapon=l.weapon;state.gems=l.gems||[];state.passiveNodes=l.passiveNodes||[];save();showPanel("build")}});
 bind("#research",()=>{if(engines.research())showPanel("build")});
 bind("#ai",()=>{state.companionAI=definitions.aiModes[(definitions.aiModes.indexOf(state.companionAI)+1)%4];showPanel("companions");save()});
 bind("#formation",()=>{state.formation=definitions.formations[(definitions.formations.indexOf(state.formation)+1)%3];showPanel("companions");save()});
