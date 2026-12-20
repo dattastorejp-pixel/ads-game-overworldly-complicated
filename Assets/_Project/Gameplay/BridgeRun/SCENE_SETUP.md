@@ -60,7 +60,7 @@ Prefab assets (not scene children):
 
 1. Create a new scene at `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
 2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target and the run session, use an offset near (0, 7, −10), and set look-ahead distance near 8. The camera snaps back to the hero when Retry resets the run.
-3. Create a long Cube bridge at position (0, −0.25, 52) with scale about (8, 0.5, 110). Its top surface is Y=0 and its length runs along positive Z.
+3. Create a long Cube bridge at position (0, −0.25, 52) with scale about (8, 0.5, 110). Its top surface is Y=0 and its length runs along positive Z. Add non-colliding side rails at X = ±3.9 and thin cyan edge trim just inside them; keep the hero's steering clamp within ±3.0.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
 5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeHeroHealth`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to the health, motor binding, and squad visuals; assign the collider-free SquadUnit prefab to BridgeSquadVisuals. Use laneHalfWidth near 3, forwardSpeed near 6, and lateralSpeed near 10.
 6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**: Add +5, Subtract −3, Multiply ×2, Add +2, Add +10, and Subtract −1.
