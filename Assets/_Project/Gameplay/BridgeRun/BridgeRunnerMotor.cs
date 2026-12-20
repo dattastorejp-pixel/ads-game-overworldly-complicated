@@ -36,13 +36,19 @@ namespace Overworldly.Gameplay.BridgeRun
             if (!isRunning || characterController == null)
                 return;
 
-            Vector3 motion = Vector3.forward * forwardSpeed;
-            motion += Vector3.right * (steering * lateralSpeed);
-            characterController.Move(motion * Time.deltaTime);
+            float deltaTime = Time.deltaTime;
+            if (deltaTime <= 0f)
+                return;
 
             Vector3 position = transform.position;
-            position.x = Mathf.Clamp(position.x, -laneHalfWidth, laneHalfWidth);
-            transform.position = position;
+            float nextX = Mathf.Clamp(
+                position.x + steering * lateralSpeed * deltaTime,
+                -laneHalfWidth,
+                laneHalfWidth);
+
+            Vector3 motion = Vector3.forward * forwardSpeed;
+            motion.x = (nextX - position.x) / deltaTime;
+            characterController.Move(motion * deltaTime);
         }
 
         public void SetSteering(float value)
