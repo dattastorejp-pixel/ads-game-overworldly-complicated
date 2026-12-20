@@ -44,6 +44,7 @@ namespace Overworldly.EditorTools
 
             BridgeEnemyHealth enemyPrefab = CreateEnemyPrefab();
             BridgeProjectile projectilePrefab = CreateProjectilePrefab();
+            GameObject squadUnitPrefab = CreateSquadUnitPrefab();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -71,6 +72,9 @@ namespace Overworldly.EditorTools
 
             BridgeRunnerMotor motor = hero.AddComponent<BridgeRunnerMotor>();
             BridgeRunMotorBinding motorBinding = hero.AddComponent<BridgeRunMotorBinding>();
+            BridgeSquadVisuals squadVisuals = hero.AddComponent<BridgeSquadVisuals>();
+            SetObject(squadVisuals, "session", session);
+            SetObject(squadVisuals, "unitPrefab", squadUnitPrefab);
 
             GameObject muzzleObject = new GameObject("Muzzle");
             muzzleObject.transform.SetParent(hero.transform, false);
@@ -351,6 +355,26 @@ namespace Overworldly.EditorTools
             BridgeProjectile prefab = PrefabUtility.SaveAsPrefabAsset(projectile, path)
                 .GetComponent<BridgeProjectile>();
             Object.DestroyImmediate(projectile);
+            return prefab;
+        }
+
+        private static GameObject CreateSquadUnitPrefab()
+        {
+            string path = PrefabFolder + "/SquadUnit.prefab";
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+                return existing;
+
+            GameObject unit = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            unit.name = "SquadUnit";
+            Collider collider = unit.GetComponent<Collider>();
+            Object.DestroyImmediate(collider);
+            unit.transform.localScale = Vector3.one * 0.42f;
+            Renderer renderer = unit.GetComponent<Renderer>();
+            renderer.material.color = new Color(0.15f, 0.78f, 0.92f);
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(unit, path);
+            Object.DestroyImmediate(unit);
             return prefab;
         }
 
