@@ -15,6 +15,7 @@ namespace Overworldly.EditorTools
     public static class UIPlaygroundBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/UI_Playground.unity";
+        private const string PrefabFolder = "Assets/_Project/UI/Prefabs";
         private const string SceneMenu = "Tools/Overworldly/Build UI Playground";
 
         [MenuItem(SceneMenu)]
@@ -24,6 +25,8 @@ namespace Overworldly.EditorTools
                 return;
 
             EnsureFolder("Assets/_Project/Scenes");
+            EnsureFolder(PrefabFolder);
+            BuildSharedButtonPrefabs();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem));
@@ -117,6 +120,87 @@ namespace Overworldly.EditorTools
                 Debug.LogError("UI Playground was generated, but validation reported errors. See the Console.");
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
             Debug.Log("UI Playground generated at " + ScenePath);
+        }
+
+        private static void BuildSharedButtonPrefabs()
+        {
+            GameObject generationRoot = new GameObject("UI_PrefabGenerationRoot", typeof(RectTransform));
+            try
+            {
+                GameButton baseButton = CreateButton("GameButton_Base", generationRoot.transform,
+                    "ACTION", Vector2.zero, new Vector2(320f, 64f), GameButtonStyle.Primary);
+                GameObject basePrefab = PrefabUtility.SaveAsPrefabAsset(
+                    baseButton.gameObject, PrefabFolder + "/GameButton_Base.prefab");
+                if (basePrefab == null)
+                {
+                    Debug.LogError("Failed to create the shared GameButton base prefab.");
+                    return;
+                }
+
+                AssetDatabase.SaveAssets();
+                CreateButtonVariant(generationRoot.transform, basePrefab, "BuyButton",
+                    GameButtonStyle.Economy, true, false, false);
+                CreateButtonVariant(generationRoot.transform, basePrefab, "UpgradeButton",
+                    GameButtonStyle.Primary, false, true, false);
+                CreateButtonVariant(generationRoot.transform, basePrefab, "BackButton",
+                    GameButtonStyle.Tertiary, false, false, true);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+            finally
+            {
+                Object.DestroyImmediate(generationRoot);
+            }
+        }
+
+        private static void CreateButtonVariant(Transform parent, GameObject basePrefab,
+            string variantName, GameButtonStyle style, bool buy, bool upgrade, bool back)
+        {
+            GameObject variant = PrefabUtility.InstantiatePrefab(basePrefab) as GameObject;
+            if (variant == null)
+            {
+                Debug.LogError("Failed to instantiate shared button prefab for " + variantName + ".");
+                return;
+            }
+
+            variant.name = variantName;
+            variant.transform.SetParent(parent, false);
+            GameButton button = variant.GetComponent<GameButton>();
+            if (button == null)
+            {
+                Debug.LogError(variantName + " prefab is missing GameButton.");
+                Object.DestroyImmediate(variant);
+                return;
+            }
+
+            button.SetStyle(style);
+            if (buy)
+            {
+                BuyButton wrapper = variant.AddComponent<BuyButton>();
+                TMP_Text cost = CreateText("Cost", variant.transform, "RESOURCE COST",
+                    new Vector2(0f, -42f), new Vector2(300f, 26f), 15f, TextAlignmentOptions.Center);
+                SetObject(wrapper, "button", button);
+                SetObject(wrapper, "costLabel", cost);
+            }
+            else if (upgrade)
+            {
+                UpgradeButton wrapper = variant.AddComponent<UpgradeButton>();
+                TMP_Text cost = CreateText("Cost", variant.transform, "RESOURCE COST",
+                    new Vector2(0f, -42f), new Vector2(300f, 26f), 15f, TextAlignmentOptions.Center);
+                TMP_Text preview = CreateText("ValuePreview", variant.transform, "BEFORE  →  AFTER",
+                    new Vector2(0f, -70f), new Vector2(300f, 26f), 14f, TextAlignmentOptions.Center);
+                SetObject(wrapper, "button", button);
+                SetObject(wrapper, "costLabel", cost);
+                SetObject(wrapper, "valuePreviewLabel", preview);
+            }
+            else if (back)
+            {
+                BackButton wrapper = variant.AddComponent<BackButton>();
+                SetObject(wrapper, "button", button);
+                SetString(wrapper, "label", "BACK");
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(variant, PrefabFolder + "/" + variantName + ".prefab");
         }
 
         private static void BuildHubScreen(Transform root)
@@ -360,6 +444,19 @@ namespace Overworldly.EditorTools
                 return;
             }
             property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetString(Object target, string propertyName, string value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null)
+            {
+                Debug.LogError("Serialized field not found: " + target.GetType().Name + "." + propertyName, target);
+                return;
+            }
+            property.stringValue = value ?? string.Empty;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
