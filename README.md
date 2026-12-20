@@ -15,7 +15,7 @@
 
 ## Unity project bootstrap
 
-- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the pinned Unity 6.7 LTS URP Android project, install required packages, merge the existing source, and validate the first device build.
+- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the pinned Unity 6.7 LTS URP Android project, install required packages, merge the existing source, and validate the first device build.\n- **[CLOUD_BUILD_SETUP.md](CLOUD_BUILD_SETUP.md)** — no-PC cloud validation path, GameCI workflow, licensing prerequisites, and Android APK artifact flow.
 
 ## Dedicated UI/UX specification
 
@@ -29,7 +29,7 @@ Any AI agent implementing UI/UX must read `UI_UX.md` and this README before chan
 
 ## First bridge-run gameplay source slice
 
-A Unity Editor generator at [Assets/Editor/BridgeRunPrototypeBuilder.cs](Assets/Editor/BridgeRunPrototypeBuilder.cs) creates the temporary prototype scene, gate assets/materials, squad/enemy/boss/projectile prefabs, touch controls, HUD, boss encounter, and replay flow. A companion validator checks generated scene wiring and gate arithmetic. EditMode tests cover gate math, run-session lifecycle, hero health, runner movement, touch steering, and boss-spawner lifecycle under [Assets/Tests](Assets/Tests/README.md). See [Assets/Editor/README.md](Assets/Editor/README.md) and the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) end-to-end checklist.
+A Unity Editor generator at [Assets/Editor/BridgeRunPrototypeBuilder.cs](Assets/Editor/BridgeRunPrototypeBuilder.cs) creates the temporary prototype scene, gate assets/materials, squad/enemy/boss/projectile prefabs, touch controls, HUD, boss encounter, and replay flow. A companion validator checks generated scene wiring and gate arithmetic. [Assets/Editor/BridgeRunCIBuilder.cs](Assets/Editor/BridgeRunCIBuilder.cs) provides a cloud build entry point that generates the scene and packages an Android development APK after the Unity project and CI license prerequisites are met. EditMode tests cover gate math, run-session lifecycle, hero health, runner movement, touch steering, and boss-spawner lifecycle under [Assets/Tests](Assets/Tests/README.md). See [Assets/Editor/README.md](Assets/Editor/README.md) and the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) end-to-end checklist.
 
 The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD/result binding, pooled squad followers, left/right gate choices, nearest-target auto-fire, lane-based enemy waves with aimed hostile shots, a two-phase boss encounter, hero health, temporary reward preview, and replay. EditMode source tests cover gate arithmetic, run lifecycle, hero health, runner movement, touch steering, and boss encounter lifecycle. The gameplay remains source-only: no generated Unity scene, compiled/runtime-validated build, executed test result, or persistent reward integration is claimed yet.
 
