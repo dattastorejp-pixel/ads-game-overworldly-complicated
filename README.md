@@ -31,7 +31,7 @@ Any AI agent implementing UI/UX must read `UI_UX.md` and this README before chan
 
 A Unity Editor generator at [Assets/Editor/BridgeRunPrototypeBuilder.cs](Assets/Editor/BridgeRunPrototypeBuilder.cs) creates the temporary prototype scene, gate assets, enemy/projectile prefabs, touch controls, HUD, and replay flow. See [Assets/Editor/README.md](Assets/Editor/README.md).
 
-The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD/result binding, pooled squad followers, left/right gate choices, basic forward auto-fire, lane-based enemy waves, temporary reward preview, and replay. It is source-only: no Unity scene, compiled/runtime-validated build, boss encounter, or persistent reward integration is claimed yet.
+The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, first-touch start and drag steering, a read-only run HUD/result binding, pooled squad followers, left/right gate choices, basic forward auto-fire, lane-based enemy waves, a two-phase boss encounter, hero health, temporary reward preview, and replay. It is source-only: no Unity scene, compiled/runtime-validated build, boss encounter, or persistent reward integration is claimed yet.
 
 ## Runtime UI source foundation
 
