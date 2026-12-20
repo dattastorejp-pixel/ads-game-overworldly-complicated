@@ -361,7 +361,7 @@ When an AI agent implements UI/UX from this repository, it must:
 - Final product orientation beyond the landscape-only first prototype.
 - Final color palette and typography family.
 - Exact HUD placement after the first combat prototype.
-- Final control tuning after touch tests (the first prototype uses auto-run with horizontal drag steering).
+- Final control tuning after touch tests (the first prototype uses auto-run with horizontal drag steering, generous gate trigger depth, and forgiving lateral response).
 - Which combat abilities require on-screen buttons.
 - Hub navigation destinations.
 - First-release accessibility and localization scope.
