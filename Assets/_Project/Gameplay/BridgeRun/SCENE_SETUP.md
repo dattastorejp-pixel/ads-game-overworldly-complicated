@@ -40,6 +40,7 @@ BridgeRun_Prototype
 │   │   ├── RunStatus (TextMeshProUGUI)
 │   │   ├── Kills (TextMeshProUGUI)
 │   │   ├── Reward (TextMeshProUGUI)
+│   │   ├── SteerHint (TextMeshProUGUI)
 │   │   ├── BridgeRunHudPresenter
 │   │   ├── PausePanel
 │   │   │   └── ResumeButton
@@ -80,12 +81,12 @@ Prefab assets (not scene children):
 15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Add `SafeAreaFitter` to the full-screen HUD root and keep the PauseButton inside that root. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
 16. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
 17. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
-18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, ResultTitle, PausePanel, and ResultPanel references. It subscribes to session events and only controls overlay visibility/text.
+18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, SteerHint, ResultTitle, PausePanel, and ResultPanel references. It subscribes to session events and only controls overlay visibility/text.
 19. Save the scene and test with mouse drag in Editor, then touch drag on Android.
 
 ## Expected first-play behavior
 
-- Scene loads with the hero stationary and the session in Ready.
+- Scene loads with the hero stationary, the session in Ready, and a visible “TOUCH & DRAG TO STEER” hint.
 - First pointer contact on the steering zone starts the run.
 - Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
 - Each gate row presents a left/right choice; steering across the bridge selects one effect in each row.
