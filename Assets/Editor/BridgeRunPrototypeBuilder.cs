@@ -131,6 +131,7 @@ namespace Overworldly.EditorTools
             SetObject(spawner, "session", session);
             SetObject(spawner, "hero", hero.transform);
             SetObject(spawner, "enemyPrefab", enemyPrefab);
+            SetObject(spawner, "hostileProjectilePrefab", bossProjectilePrefab);
             SetInt(spawner, "enemyCount", 3);
             SetFloat(spawner, "spawnDistance", 18f);
             SetFloat(spawner, "rowSpacing", 2f);
@@ -422,7 +423,7 @@ namespace Overworldly.EditorTools
             if (existing != null)
             {
                 BridgeEnemyHealth existingHealth = existing.GetComponent<BridgeEnemyHealth>();
-                if (existingHealth != null)
+                if (existingHealth != null && existing.GetComponent<BridgeEnemyRangedAttack>() != null)
                     return existingHealth;
             }
 
@@ -432,6 +433,10 @@ namespace Overworldly.EditorTools
             enemy.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Enemy_Crimson", new Color(0.78f, 0.18f, 0.22f));
             BridgeEnemyHealth health = enemy.AddComponent<BridgeEnemyHealth>();
             SetInt(health, "startingHealth", 3);
+            BridgeEnemyRangedAttack rangedAttack = enemy.AddComponent<BridgeEnemyRangedAttack>();
+            SetFloat(rangedAttack, "fireInterval", 2.6f);
+            SetFloat(rangedAttack, "projectileSpeed", 10f);
+            SetInt(rangedAttack, "projectileDamage", 5);
             enemy.SetActive(true);
             BridgeEnemyHealth prefab = PrefabUtility.SaveAsPrefabAsset(enemy, path)
                 .GetComponent<BridgeEnemyHealth>();
