@@ -5,7 +5,7 @@ Use this after the Unity project compiles and the Editor scene generator has com
 ## 1. Generate and validate
 
 - [ ] Open the project in the pinned Unity Editor and wait for imports to finish.
-- [ ] Import TMP Essential Resources if the Console reports a missing TMP default font.
+- [ ] Verify uGUI's bundled TMP resources if the Console reports a missing default font. Unity 6.7 uGUI ships the default font and settings; do not install the retired standalone TMP package.
 - [ ] Run **Tools → Overworldly → Build Bridge Run Prototype**.
 - [ ] Confirm the builder creates `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
 - [ ] Confirm gate data, materials, and all five prototype prefabs exist.
