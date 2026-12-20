@@ -323,9 +323,13 @@ namespace Overworldly.EditorTools
         private static BridgeEnemyHealth CreateEnemyPrefab()
         {
             string path = PrefabFolder + "/Enemy.prefab";
-            BridgeEnemyHealth existing = AssetDatabase.LoadAssetAtPath<BridgeEnemyHealth>(path);
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null)
-                return existing;
+            {
+                BridgeEnemyHealth existingHealth = existing.GetComponent<BridgeEnemyHealth>();
+                if (existingHealth != null)
+                    return existingHealth;
+            }
 
             GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             enemy.name = "Enemy";
@@ -340,9 +344,13 @@ namespace Overworldly.EditorTools
         private static BridgeProjectile CreateProjectilePrefab()
         {
             string path = PrefabFolder + "/Projectile.prefab";
-            BridgeProjectile existing = AssetDatabase.LoadAssetAtPath<BridgeProjectile>(path);
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null)
-                return existing;
+            {
+                BridgeProjectile existingProjectile = existing.GetComponent<BridgeProjectile>();
+                if (existingProjectile != null)
+                    return existingProjectile;
+            }
 
             GameObject projectile = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             projectile.name = "Projectile";
