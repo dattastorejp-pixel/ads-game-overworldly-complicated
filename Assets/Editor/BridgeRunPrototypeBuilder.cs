@@ -102,6 +102,7 @@ namespace Overworldly.EditorTools
             hero.SetActive(true);
 
             GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            cameraObject.SetActive(false);
             cameraObject.tag = "MainCamera";
             cameraObject.transform.position = new Vector3(0f, 7f, -10f);
             BridgeRunCameraFollow cameraFollow = cameraObject.AddComponent<BridgeRunCameraFollow>();
@@ -109,6 +110,8 @@ namespace Overworldly.EditorTools
             cameraTarget.transform.SetParent(hero.transform, false);
             cameraTarget.transform.localPosition = Vector3.zero;
             SetObject(cameraFollow, "target", cameraTarget.transform);
+            SetObject(cameraFollow, "session", session);
+            cameraObject.SetActive(true);
 
             GameObject bridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
             bridge.name = "Bridge";
