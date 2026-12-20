@@ -301,7 +301,6 @@ namespace Overworldly.EditorTools
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = new Color(0.88f, 0.94f, 1f);
-            text.enableWordWrapping = true;
             if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;
             return text;
         }
