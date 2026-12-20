@@ -63,7 +63,7 @@ namespace Overworldly.Gameplay.BridgeRun
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerStay(Collider other)
         {
             if (consumed || session == null || session.Phase != RunPhase.Running ||
                 other.GetComponentInParent<BridgeRunnerMotor>() == null)
