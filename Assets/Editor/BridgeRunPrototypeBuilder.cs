@@ -65,7 +65,7 @@ namespace Overworldly.EditorTools
             GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             hero.SetActive(false);
             hero.name = "Hero";
-            hero.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Hero_Cyan", new Color(0.18f, 0.82f, 0.96f));
+            hero.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Hero_Gold", new Color(1f, 0.82f, 0.35f));
             hero.transform.SetParent(root.transform, false);
             hero.transform.position = new Vector3(0f, 1f, 0f);
             Collider primitiveCollider = hero.GetComponent<Collider>();
