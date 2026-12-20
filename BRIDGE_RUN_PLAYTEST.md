@@ -57,7 +57,7 @@ Use this after the Unity project compiles and the Editor scene generator has com
 - [ ] Boss projectiles damage only the lead hero and stop during pause.
 - [ ] Hero health reaching zero ends the run as Failed.
 - [ ] The finish marker does not clear the run while the boss remains alive.
-- [ ] If the dedicated boss marker was missed, reaching the finish spawns the boss ahead and holds forward movement until it is defeated.
+- [ ] If the dedicated boss marker was missed, reaching the finish spawns the boss ahead and holds forward movement until it is defeated, even if the hero steers outside the finish volume.
 - [ ] Defeating the boss updates the HUD to BOSS DEFEATED.
 - [ ] Crossing the finish after boss defeat ends the run as Cleared.
 
@@ -77,7 +77,7 @@ Use this after the Unity project compiles and the Editor scene generator has com
 - [ ] Test on the selected reference device class and minimum performance class.
 - [ ] Verify safe-area layout with a display cutout and gesture navigation.
 - [ ] Verify touch steering and gate choice in landscape on both device classes.
-- [ ] Verify Android Back behavior; record the actual platform mapping before adding a custom handler.
+- [ ] Verify Android Back behavior; confirm the platform mapping and ensure the custom handler produces exactly one modal-close or navigation action.
 - [ ] Run a sustained 10-minute loop and record average/1% low frame rate, frame time, temperature, and throttling.
 - [ ] Check that the 60 FPS target is stable on the reference device and 30 FPS fallback is stable on the minimum device.
 - [ ] Check for garbage-collection spikes and profile projectile/enemy Instantiate/Destroy costs before increasing wave sizes.
