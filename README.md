@@ -4,7 +4,7 @@
 
 **Repository:** `dattastorejp-pixel/ads-game-overworldly-complicated`  
 **Project status:** design, architecture, and source foundation  
-**Implementation status:** reusable UI C# source committed; Unity project bootstrap and runtime validation pending  
+**Implementation status:** reusable UI and first bridge-run gameplay C# source committed; Unity Editor project, scenes, compilation, and runtime/device validation pending  
 **Working title:** Ads Game: Overworldly Complicated
 
 ---
@@ -22,6 +22,10 @@ UI/UX has its own implementation handoff document so design/build agents can wor
 Any AI agent implementing UI/UX must read `UI_UX.md` and this README before changing project files. UI presentation must remain separate from gameplay/domain logic.
 
 ---
+
+## First bridge-run gameplay source slice
+
+The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun](Assets/_Project/Gameplay/BridgeRun/README.md). It provides a transient run state machine, bounded `+` / `×` / `−` squad gates, a lead-hero auto-run motor, and gate trigger integration. It is source-only: no Unity scene, input adapter, enemy combat, boss, reward persistence, compilation, or device validation is claimed yet.
 
 ## Runtime UI source foundation
 
