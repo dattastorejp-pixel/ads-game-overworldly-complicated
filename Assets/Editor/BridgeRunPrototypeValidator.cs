@@ -64,6 +64,7 @@ namespace Overworldly.EditorTools
             GameObject[] roots = scene.GetRootGameObjects();
             BridgeRunSession[] sessions = FindAll<BridgeRunSession>(roots);
             BridgeRunnerMotor[] motors = FindAll<BridgeRunnerMotor>(roots);
+            BridgeRunCameraFollow[] cameras = FindAll<BridgeRunCameraFollow>(roots);
             BridgeHeroHealth[] heroHealth = FindAll<BridgeHeroHealth>(roots);
             BridgeRunMotorBinding[] motorBindings = FindAll<BridgeRunMotorBinding>(roots);
             BridgeSquadVisuals[] squadVisuals = FindAll<BridgeSquadVisuals>(roots);
@@ -83,6 +84,7 @@ namespace Overworldly.EditorTools
 
             RequireCount(sessions.Length, 1, "BridgeRunSession", Error);
             RequireCount(motors.Length, 1, "BridgeRunnerMotor", Error);
+            RequireCount(cameras.Length, 1, "BridgeRunCameraFollow", Error);
             RequireCount(heroHealth.Length, 1, "BridgeHeroHealth", Error);
             RequireCount(motorBindings.Length, 1, "BridgeRunMotorBinding", Error);
             RequireCount(squadVisuals.Length, 1, "BridgeSquadVisuals", Error);
@@ -103,6 +105,7 @@ namespace Overworldly.EditorTools
             if (sessions.Length == 1)
             {
                 CheckReference(motorBindings, "session", sessions[0], Error);
+                CheckReference(cameras, "session", sessions[0], Error);
                 CheckReference(heroHealth, "session", sessions[0], Error);
                 CheckReference(squadVisuals, "session", sessions[0], Error);
                 CheckReference(weapons, "session", sessions[0], Error);
@@ -117,6 +120,9 @@ namespace Overworldly.EditorTools
                 CheckReference(bossTriggers, "session", sessions[0], Error);
                 CheckReference(outcomes, "session", sessions[0], Error);
             }
+
+            if (cameras.Length == 1)
+                CheckObjectReference(cameras[0], "target", Error, "Follow camera has no hero target.");
 
             if (motors.Length == 1)
             {
