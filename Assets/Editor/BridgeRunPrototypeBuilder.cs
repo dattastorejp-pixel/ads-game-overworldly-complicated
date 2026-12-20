@@ -63,9 +63,7 @@ namespace Overworldly.EditorTools
                     "TextMesh Pro Essential Resources package was not found.", packagePath);
 
             Debug.Log("Importing TextMesh Pro Essential Resources from " + packagePath);
-#pragma warning disable CS0618
-            AssetDatabase.ImportPackage(packagePath, false);
-#pragma warning restore CS0618
+UnityEditor.AssetPackage.Package.Import(packagePath, false);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
             if (GetDefaultFontAsset() == null)
