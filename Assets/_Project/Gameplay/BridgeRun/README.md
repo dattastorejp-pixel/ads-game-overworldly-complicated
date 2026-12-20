@@ -29,7 +29,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 ## Locked prototype rules
 
 - The lead hero is the movement/collision authority; squad count represents supporting units and never replaces the hero.
-- Gate arithmetic affects supporting squad count only in this first slice.
+- Gate arithmetic affects supporting squad count only in this first slice. Each row places two effects in separate lanes so steering creates an actual left/right choice.
 - Squad count is clamped to 0–999 to protect performance and readability.
 - A run begins in Ready and only accepts gates while Running.
 - A gate trigger is consumed once per attempt after a successful application and re-arms when the session returns to Ready.
