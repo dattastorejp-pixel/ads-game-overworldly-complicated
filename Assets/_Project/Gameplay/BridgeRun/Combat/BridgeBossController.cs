@@ -5,8 +5,8 @@ namespace Overworldly.Gameplay.BridgeRun
     /// <summary>Prototype boss: a slow single shot followed by a three-shot fan at half health.</summary>
     public sealed class BridgeBossController : MonoBehaviour
     {
-        [SerializeField, Min(0.1f)] private float firstPhaseInterval = 2f;
-        [SerializeField, Min(0.1f)] private float secondPhaseInterval = 1.3f;
+        [SerializeField, Min(0.1f)] private float firstPhaseInterval = 1.6f;
+        [SerializeField, Min(0.1f)] private float secondPhaseInterval = 1f;
         [SerializeField, Min(0f)] private float projectileSpeed = 12f;
         [SerializeField, Min(1)] private int projectileDamage = 8;
         [SerializeField, Min(0f)] private float muzzleForwardOffset = 1.2f;
@@ -16,7 +16,7 @@ namespace Overworldly.Gameplay.BridgeRun
         private BridgeRunSession session;
         private Transform hero;
         private BridgeBossProjectile projectilePrefab;
-        private float attackCooldown = 1.5f;
+        private float attackCooldown = 0.6f;
 
         public BridgeEnemyHealth Health => health;
 
@@ -30,7 +30,7 @@ namespace Overworldly.Gameplay.BridgeRun
             session = runSession;
             hero = heroTarget;
             projectilePrefab = projectile;
-            attackCooldown = 1.5f;
+            attackCooldown = 0.6f;
         }
 
         private void Update()
