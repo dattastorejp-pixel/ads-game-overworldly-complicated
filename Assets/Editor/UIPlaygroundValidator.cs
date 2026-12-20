@@ -1,0 +1,164 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
+using Overworldly.UI;
+
+namespace Overworldly.EditorTools
+{
+    public static class UIPlaygroundValidator
+    {
+        private const string ScenePath = "Assets/_Project/Scenes/UI_Playground.unity";
+
+        [MenuItem("Tools/Overworldly/Validate UI Playground")]
+        public static void Validate()
+        {
+            bool passed = ValidateScene();
+            if (passed) Debug.Log("UI Playground validation passed.");
+            else Debug.LogError("UI Playground validation failed. See errors above.");
+        }
+
+        public static bool ValidateScene()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+            {
+                Debug.LogError("UI Playground scene is missing. Run Build UI Playground first.");
+                return false;
+            }
+
+            Scene previous = SceneManager.GetActiveScene();
+            bool opened = previous.path != ScenePath;
+            Scene scene = opened
+                ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)
+                : previous;
+            int errors = 0;
+
+            try
+            {
+                GameObject root = FindRoot(scene, "UI_Root");
+                GameObject services = FindRoot(scene, "UI_Services");
+                GameObject eventSystem = FindRoot(scene, "EventSystem");
+                GameObject actions = FindRoot(scene, "UI_PlaygroundActions");
+
+                if (root == null || services == null || eventSystem == null || actions == null)
+                    errors++;
+
+                if (root != null)
+                {
+                    Canvas canvas = root.GetComponent<Canvas>();
+                    CanvasScaler scaler = root.GetComponent<CanvasScaler>();
+                    GraphicRaycaster raycaster = root.GetComponent<GraphicRaycaster>();
+                    if (canvas == null || scaler == null || raycaster == null)
+                    {
+                        Debug.LogError("UI_Root requires Canvas, CanvasScaler, and GraphicRaycaster.");
+                        errors++;
+                    }
+
+                    Transform safeArea = root.transform.Find("SafeArea");
+                    if (safeArea == null || safeArea.GetComponent<SafeAreaFitter>() == null)
+                    {
+                        Debug.LogError("SafeArea must have SafeAreaFitter.");
+                        errors++;
+                    }
+
+                    foreach (string screenName in new[] { "Screen_Hub", "Screen_Character", "Screen_Settings" })
+                    {
+                        Transform screen = safeArea == null ? null : safeArea.Find(screenName);
+                        if (screen == null || screen.GetComponent<ScreenView>() == null)
+                        {
+                            Debug.LogError(screenName + " is missing or has no ScreenView.");
+                            errors++;
+                        }
+                    }
+
+                    Transform hub = safeArea == null ? null : safeArea.Find("Screen_Hub");
+                    if (hub != null)
+                    {
+                        RequireComponent<GameButton>(hub, "CharacterButton", ref errors);
+                        RequireComponent<GameButton>(hub, "SettingsButton", ref errors);
+                        RequireComponent<GameButton>(hub, "ResetPreviewButton", ref errors);
+                        RequireComponent<TMP_Text>(hub, "Feedback", ref errors);
+                    }
+
+                    Transform character = safeArea == null ? null : safeArea.Find("Screen_Character");
+                    if (character != null)
+                    {
+                        RequireComponent<GameButton>(character, "BackButton", ref errors);
+                        RequireComponent<GameButton>(character, "UpgradeButton", ref errors);
+                        RequireComponent<GameButton>(character, "BuyButton", ref errors);
+                        if (character.Find("UpgradeButton") != null &&
+                            character.Find("UpgradeButton").GetComponent<UpgradeButton>() == null)
+                        {
+                            Debug.LogError("UpgradeButton wrapper is missing.");
+                            errors++;
+                        }
+                        if (character.Find("BuyButton") != null &&
+                            character.Find("BuyButton").GetComponent<BuyButton>() == null)
+                        {
+                            Debug.LogError("BuyButton wrapper is missing.");
+                            errors++;
+                        }
+                    }
+                }
+
+                if (services != null)
+                {
+                    NavigationCoordinator navigation = services.GetComponent<NavigationCoordinator>();
+                    ModalCoordinator modals = services.GetComponent<ModalCoordinator>();
+                    AndroidBackInput back = services.GetComponent<AndroidBackInput>();
+                    ConfirmationDialog dialog = services.GetComponent<ConfirmationDialog>();
+                    if (navigation == null || modals == null || back == null || dialog == null)
+                    {
+                        Debug.LogError("UI_Services requires NavigationCoordinator, ModalCoordinator, AndroidBackInput, and ConfirmationDialog.");
+                        errors++;
+                    }
+                }
+
+                if (eventSystem != null &&
+                    (eventSystem.GetComponent<UnityEngine.EventSystems.EventSystem>() == null ||
+                     eventSystem.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>() == null))
+                {
+                    Debug.LogError("EventSystem requires EventSystem and InputSystemUIInputModule.");
+                    errors++;
+                }
+
+                if (TMP_Settings.defaultFontAsset == null)
+                {
+                    Debug.LogError("TextMeshPro default font is missing. Import TMP Essential Resources.");
+                    errors++;
+                }
+            }
+            finally
+            {
+                if (opened)
+                    EditorSceneManager.CloseScene(scene, true);
+            }
+
+            return errors == 0;
+        }
+
+        private static GameObject FindRoot(Scene scene, string name)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+                if (root.name == name) return root;
+            Debug.LogError("UI Playground root is missing: " + name);
+            return null;
+        }
+
+        private static void RequireComponent<T>(Transform parent, string childName, ref int errors)
+            where T : Component
+        {
+            Transform child = parent.Find(childName);
+            if (child == null || child.GetComponent<T>() == null)
+            {
+                Debug.LogError(parent.name + "/" + childName + " requires " + typeof(T).Name + ".");
+                errors++;
+            }
+        }
+    }
+}
+#endif
