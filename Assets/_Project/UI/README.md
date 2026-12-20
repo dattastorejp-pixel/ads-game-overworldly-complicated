@@ -34,6 +34,6 @@ Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation
 - The navigator operates on preloaded screen roots; it is not an asynchronous scene loader.
 - Modal stack entries close in LIFO order. Do not deactivate the object hosting ModalCoordinator.
 - SafeAreaFitter belongs on the root RectTransform intended to fill the safe area.
-- AndroidBackInput uses Unity's legacy Input.GetKeyDown path. If the project disables the old Input Manager, replace this adapter with an Input System action; keep the coordinators unchanged.
+- AndroidBackInput uses the new Input System when `ENABLE_INPUT_SYSTEM` is defined; otherwise it falls back to the legacy Input Manager. Verify Android device Back mapping on the chosen device.
 - Purchases, upgrades, inventory changes, and saves belong to application/domain use cases, never UI components.
 - No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed by this source-only commit.
