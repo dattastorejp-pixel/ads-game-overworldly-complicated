@@ -1,6 +1,6 @@
 # Unity EditMode tests
 
-This assembly is intentionally small and tests deterministic rules without requiring a generated scene or device.
+The EditMode test assemblies are intentionally small and test deterministic rules without requiring a generated scene or device.
 
 ## Run
 
