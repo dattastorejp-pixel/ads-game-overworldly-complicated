@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.IO;
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -187,6 +188,7 @@ namespace Overworldly.EditorTools
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
+            AddSceneToBuildSettings(ScenePath);
             AssetDatabase.Refresh();
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
             Debug.Log("Bridge Run prototype generated at " + ScenePath);
@@ -560,6 +562,27 @@ namespace Overworldly.EditorTools
                 property.enumValueIndex = value;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+
+        private static void AddSceneToBuildSettings(string scenePath)
+        {
+            List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            bool found = false;
+
+            for (int i = 0; i < scenes.Count; i++)
+            {
+                if (scenes[i].path != scenePath)
+                    continue;
+
+                scenes[i] = new EditorBuildSettingsScene(scenePath, true);
+                found = true;
+                break;
+            }
+
+            if (!found)
+                scenes.Add(new EditorBuildSettingsScene(scenePath, true));
+
+            EditorBuildSettings.scenes = scenes.ToArray();
         }
 
         private static void EnsureFolder(string path)
