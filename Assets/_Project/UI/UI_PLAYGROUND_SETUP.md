@@ -44,7 +44,7 @@ UI_Playground
 - Reference Resolution: 1920 × 1080 for landscape.
 - Screen Match Mode: Match Width Or Height; start with Match = 0.5.
 - Graphic Raycaster enabled.
-- Add one EventSystem with the Input System UI Input Module if the project uses the new Input System. Do not leave a second Standalone Input Module active.
+- Add one EventSystem with the Input System UI Input Module. In Unity 6.7 the Input System is a core package; do not leave a second Standalone Input Module active.
 - Keep the Canvas under a persistent UI root. Place `SafeAreaFitter` on the full-stretch `SafeArea` RectTransform.
 - Set all four offsets on the SafeArea RectTransform to zero before testing.
 
