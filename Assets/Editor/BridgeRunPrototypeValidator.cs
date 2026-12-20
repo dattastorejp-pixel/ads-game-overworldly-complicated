@@ -59,6 +59,9 @@ namespace Overworldly.EditorTools
                 report.Add("WARNING: " + message);
             }
 
+            ValidateGateMath(Error);
+            ValidateSessionLifecycle(Error);
+
             GameObject[] roots = scene.GetRootGameObjects();
             BridgeRunSession[] sessions = FindAll<BridgeRunSession>(roots);
             BridgeRunnerMotor[] motors = FindAll<BridgeRunnerMotor>(roots);
@@ -213,6 +216,61 @@ namespace Overworldly.EditorTools
 
             if (openedByValidator)
                 EditorSceneManager.CloseScene(scene, true);
+        }
+
+        private static void ValidateGateMath(System.Action<string> error)
+        {
+            CheckValue("Add gate", 8, GateMath.Apply(3, GateOperation.Add, 5), error);
+            CheckValue("Multiply gate", 6, GateMath.Apply(3, GateOperation.Multiply, 2), error);
+            CheckValue("Subtraction floor", 0, GateMath.Apply(3, GateOperation.Subtract, 5), error);
+            CheckValue("Upper clamp", 999, GateMath.Apply(999, GateOperation.Multiply, int.MaxValue), error);
+            CheckValue("Negative input clamp", 5, GateMath.Apply(-100, GateOperation.Add, 5), error);
+        }
+
+        private static void ValidateSessionLifecycle(System.Action<string> error)
+        {
+            GameObject testObject = new GameObject("BridgeRunSession_SmokeTest");
+            GateDefinition testGate = ScriptableObject.CreateInstance<GateDefinition>();
+            try
+            {
+                BridgeRunSession session = testObject.AddComponent<BridgeRunSession>();
+                CheckValue("Initial run phase", RunPhase.Ready, session.Phase, error);
+                CheckValue("Initial squad count", 3, session.SquadCount, error);
+
+                if (!session.StartRun()) error("Session smoke test could not start a run.");
+                if (!session.ApplyGate(testGate)) error("Session smoke test could not apply a gate.");
+                CheckValue("Gate-updated squad count", 8, session.SquadCount, error);
+
+                if (!session.Pause()) error("Session smoke test could not pause.");
+                if (session.ApplyGate(testGate)) error("Session accepted a gate while paused.");
+                if (!session.Resume()) error("Session smoke test could not resume.");
+
+                session.RegisterEnemyDefeat();
+                if (!session.CompleteRun()) error("Session smoke test could not complete.");
+                CheckValue("Clear reward", 35, session.RewardCredits, error);
+                if (!session.ResetForNextRun()) error("Session smoke test could not reset after clear.");
+                CheckValue("Replay phase", RunPhase.Ready, session.Phase, error);
+                CheckValue("Replay squad count", 3, session.SquadCount, error);
+                CheckValue("Replay defeat count", 0, session.EnemiesDefeated, error);
+                CheckValue("Replay reward", 0, session.RewardCredits, error);
+
+                if (!session.StartRun()) error("Session smoke test could not start failure attempt.");
+                session.RegisterEnemyDefeat();
+                if (!session.FailRun()) error("Session smoke test could not fail.");
+                CheckValue("Failure reward", 5, session.RewardCredits, error);
+                if (!session.ResetForNextRun()) error("Session smoke test could not reset after failure.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(testGate);
+                Object.DestroyImmediate(testObject);
+            }
+        }
+
+        private static void CheckValue<T>(string label, T expected, T actual, System.Action<string> error)
+        {
+            if (!EqualityComparer<T>.Default.Equals(expected, actual))
+                error($"{label}: expected {expected}, got {actual}.");
         }
 
         private static T[] FindAll<T>(GameObject[] roots) where T : Component
