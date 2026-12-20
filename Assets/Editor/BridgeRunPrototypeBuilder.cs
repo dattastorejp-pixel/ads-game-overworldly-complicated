@@ -257,7 +257,7 @@ namespace Overworldly.EditorTools
             eventSystemObject.AddComponent<InputSystemUIInputModule>();
 
             if (TMP_Settings.defaultFontAsset == null)
-                Debug.LogWarning("TextMeshPro default font is missing. Import TMP Essential Resources, then rebuild the prototype scene.");
+                Debug.LogWarning("TextMeshPro default font is missing. Verify uGUI is resolved and its bundled TMP resources are available, then rebuild the prototype scene.");
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
