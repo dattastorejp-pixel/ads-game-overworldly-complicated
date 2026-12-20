@@ -18,7 +18,7 @@ document.querySelectorAll("[data-gate]").forEach(b=>b.onclick=()=>applyGate(b.da
 $("#startBtn").onclick=()=>state.running?finish(false):start();
 $("#pauseBtn").onclick=()=>{state.paused=!state.paused;$("#pauseBtn").textContent=state.paused?"▶":"Ⅱ"};
 $("#dashBtn").onclick=()=>{if(state.running){state.combat.heat=Math.max(0,state.combat.heat-18);state.x=Math.max(.12,Math.min(.88,state.x+(rand()-.5)*.5));state.combat.momentum=Math.min(100,state.combat.momentum+12);$("#runNote").textContent="DASH — evasion window"}};
-$("#skillBtn").onclick=()=>{if(state.running){engines.useSkill("pulse",state.enemies);$("#runNote").textContent="ACTIVE SKILL: elemental pulse"}};
+$("#skillBtn").onclick=()=>{if(state.running){engines.useSkill(state.activeSkill||"pulse",state.enemies);$("#runNote").textContent="ACTIVE SKILL: "+(state.activeSkill||"pulse").toUpperCase()}};
 $("#interactBtn").onclick=()=>{if(state.running){state.resources.scrap++;state.resources.raw=(state.resources.raw||0)+1;state.unlocks.push("bridge-cache");$("#runNote").textContent="Bridge cache recovered · +1 scrap"}};
 canvas.addEventListener("pointermove",e=>{if(state.running){const r=canvas.getBoundingClientRect();state.x=Math.max(.12,Math.min(.88,(e.clientX-r.left)/r.width))}});
 canvas.addEventListener("pointerdown",e=>{if(!state.running)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,g=state.gates.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(g&&Math.abs(g.x-x)<.2&&Math.abs(g.y-y)<.12){applyGate(g.type,g.value);return}const enemy=state.enemies.find(v=>Math.abs(v.x-x)<.08&&Math.abs(v.y-y)<.08);if(enemy&&engines.tameEnemy(enemy))$("#runNote").textContent="Elite captured as a companion pilot"});
@@ -51,6 +51,7 @@ idle:["IDLE ENGINE",'<p>Raw '+state.idle.materials.raw+' · Refined '+state.idle
 systems:["ENGINE REGISTRY",'<div class="system-grid">'+engines.registry.map(m=>'<div class="system"><b>'+m.name+'</b><small>v'+m.version+' · '+m.interactions.length+' interactions</small></div>').join("")+'</div><p>Interaction contracts: '+engines.interactions.length+' · seed '+state.seed+' · saved chronicle '+state.meta.chronicle.length+'</p><p>Combat: '+state.combat.heatBand+' heat · momentum '+Math.round(state.combat.momentum)+' · combo '+state.combat.combo+' · kills '+state.combat.kills+'</p><p>Registered catalogue: '+mechanics.map(m=>m[0]).join(" · ")+'</p><button id="chaos">Declare Chaos for next run</button><button id="omen">Generate Prophecy</button><button id="patron">Accept Patron Boon</button>']};
 const [title,html]=views[id];panel.innerHTML="<h2>"+title+"</h2>"+html;
 if(id==="build")panel.insertAdjacentHTML("beforeend",'<p>Weapons: '+definitions.weapons.map(w=>'<button data-weapon="'+w+'">'+w+'</button>').join("")+'</p><button data-skill="barrier">Unlock Barrier (1 Job Point)</button><button data-skill="parry">Unlock Parry (1 Job Point)</button>');
+if(id==="build")panel.insertAdjacentHTML("beforeend",'<p>Active skill: '+(state.activeSkill||"pulse")+'</p><button data-active-skill="pulse">Use Pulse</button><button data-active-skill="barrier">Use Barrier</button><button data-active-skill="parry">Use Parry</button>');
 if(id==="build")panel.insertAdjacentHTML("beforeend",'<button id="calibrate">Calibrate Implant (3 scrap + 5 CR)</button><button id="relic">Equip Chrono Relic (2 cores)</button><button id="respec">Respec Passives (1 essence)</button>');
 if(id==="companions"&&state.companions.length)panel.insertAdjacentHTML("beforeend",state.companions.map((c,i)=>'<div class="system"><b>'+c.role+' · Lv '+c.level+' · Loyalty '+c.loyalty+'</b><button data-bond="'+i+'">Bond (2 scrap)</button><button data-evolve="'+i+'">Evolve (Lv 3+, 1 core)</button></div>').join(""));
 if(id==="world")panel.insertAdjacentHTML("beforeend",'<button id="tradeBuy">Trade: buy 5 scrap (8 CR)</button><button id="tradeSell">Trade: sell 5 scrap (8 CR)</button>');
@@ -78,6 +79,7 @@ bind("#queueCraft",()=>{if(engines.queueProduction("craft"))showPanel("idle")});
 
  panel.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{engines.setWeapon(b.dataset.weapon);showPanel("build")});
  panel.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{if(engines.unlockSkill(b.dataset.skill))showPanel("build")});
+ panel.querySelectorAll("[data-active-skill]").forEach(b=>b.onclick=()=>{if(b.dataset.activeSkill==="pulse"||state.skills[b.dataset.activeSkill]){state.activeSkill=b.dataset.activeSkill;save();showPanel("build")}});
 bind("#saveLoadout",()=>{state.loadouts[state.activeLoadout]={job:state.job,attributes:{...state.attributes},upgrades:{...state.upgrades},weapon:state.weapon};save();$("#runNote").textContent="Loadout saved"});
 bind("#loadLoadout",()=>{const l=state.loadouts[state.activeLoadout];if(l){state.job=l.job;state.attributes=l.attributes;state.upgrades=l.upgrades;state.weapon=l.weapon;save();showPanel("build")}});
 bind("#research",()=>{if(engines.research())showPanel("build")});
