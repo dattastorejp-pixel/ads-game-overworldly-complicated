@@ -15,7 +15,7 @@ This is the first code foundation for the Unity 6 runtime UI. It is presentation
 - AndroidBackInput — routes device Back to modal dismissal before screen history; supports the new Input System and legacy input backend.
 - SafeAreaFitter — fits full-screen UI inside the device safe area.
 
-## Scene setup order
+## UI Playground\n\nRun **Tools → Overworldly → Build UI Playground**, then **Tools → Overworldly → Validate UI Playground**. The generated scene demonstrates Hub, Character, Settings, navigation, modal confirmation, Buy/Upgrade wrappers, and status badges. All values and actions are preview-only; no player state is modified. See [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md).\n\n## Scene setup order
 
 Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation scene, sample screen layouts, and run the acceptance checklist.
 
@@ -37,4 +37,4 @@ Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation
 - AndroidBackInput uses the new Input System when `ENABLE_INPUT_SYSTEM` is defined; otherwise it falls back to the legacy Input Manager. Verify Android device Back mapping on the chosen device.
 - Purchases, upgrades, inventory changes, and saves belong to application/domain use cases, never UI components.
 - `GameButton` restores its pre-loading state when loading ends; presenters should still provide the authoritative state after an action completes.
-- No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed by this source-only commit.
+- The UI Playground generator and validator are committed source code but have not yet been executed in Unity. No Editor compilation, generated scene validation, automated test, or Android device result is claimed.
