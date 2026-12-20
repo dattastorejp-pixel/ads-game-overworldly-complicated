@@ -46,8 +46,9 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 - Prototype rewards are 10 credits per defeat plus 25 for a clear, or 5 per defeat on failure. These are tuning placeholders and are not persistent currency.
 - Retry restores hero health and starting squad count, clears run statistics/reward preview, removes remaining enemies/boss/projectiles, and re-arms gates/waves/boss/finish triggers.
 - Remaining regular enemies and an undefeated boss are despawned when a run ends in either victory or failure.
-- The boss must be defeated before the finish trigger clears the run; its health threshold switches from a single shot to a three-projectile fan.
-- If the hero reaches the finish while the boss is alive, forward movement is blocked at the finish while lateral steering and combat remain active; defeating the boss completes the run without requiring the player to cross the line again.
+- Crossing the boss marker starts the encounter and blocks forward progress while preserving lateral steering; defeating the boss releases the runner.
+- The finish trigger requires boss defeat. If the dedicated boss marker was missed, the finish trigger spawns the boss ahead and holds the runner there as a recovery path.
+- The boss health threshold switches its attack from a single shot to a three-projectile fan.
 - Hero health resets on Retry; regular enemy and boss projectiles stop during pause and are cleared on terminal/replay states.
 - The session reports temporary results but does not write persistent currency or saves.
 
