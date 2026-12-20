@@ -64,7 +64,13 @@ namespace Overworldly.Gameplay.BridgeRun
                 killsLabel.text = $"DEFEATED  {count:00}";
         }
 
-        private void UpdateHealth(int health)\n        {\n            if (healthLabel != null)\n                healthLabel.text = $\"HERO  {health:000}\";\n        }\n\n        private void UpdateReward(int credits)
+        private void UpdateHealth(int health)
+        {
+            if (healthLabel != null)
+                healthLabel.text = $"HERO  {health:000}";
+        }
+
+        private void UpdateReward(int credits)
         {
             if (rewardLabel != null)
                 rewardLabel.text = $"CREDITS  +{credits:000}";
