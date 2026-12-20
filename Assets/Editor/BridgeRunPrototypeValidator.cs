@@ -140,6 +140,7 @@ namespace Overworldly.EditorTools
                 CheckReference(hudPresenters, "bossSpawner", bossSpawners[0], Error);
                 CheckReference(outcomes, "requiredBossSpawner", bossSpawners[0], Error);
                 CheckReference(bossSpawners, "hero", motors.Length == 1 ? motors[0].transform : null, Error);
+                CheckReference(bossTriggers, "spawner", bossSpawners[0], Error);
             }
 
             if (waveSpawners.Length == 1)
@@ -153,8 +154,26 @@ namespace Overworldly.EditorTools
             if (gates.Length == 6)
             {
                 for (int i = 0; i < gates.Length; i++)
+                {
                     CheckObjectReference(gates[i], "gate", Error, "GateTrigger has no GateDefinition.");
+                    SerializedProperty gateProperty = new SerializedObject(gates[i]).FindProperty("gate");
+                    GateDefinition definition = gateProperty == null
+                        ? null
+                        : gateProperty.objectReferenceValue as GateDefinition;
+                    if (definition != null)
+                    {
+                        if (!System.Enum.IsDefined(typeof(GateOperation), definition.Operation))
+                            Error("Gate '" + gates[i].name + "' uses an unsupported operation.");
+                        if (definition.Operand < 1)
+                            Error("Gate '" + gates[i].name + "' has an operand below one.");
+                    }
+                }
             }
+
+            ValidateTriggerPhysics(gates, Error);
+            ValidateTriggerPhysics(waves, Error);
+            ValidateTriggerPhysics(bossTriggers, Error);
+            ValidateTriggerPhysics(outcomes, Error);
 
             if (squadVisuals.Length == 1)
                 CheckObjectReference(squadVisuals[0], "unitPrefab", Error, "Squad visuals have no unit prefab.");
@@ -273,6 +292,20 @@ namespace Overworldly.EditorTools
 
             if (openedByValidator)
                 EditorSceneManager.CloseScene(scene, true);
+        }
+
+        private static void ValidateTriggerPhysics<T>(T[] triggers, System.Action<string> error)
+            where T : Component
+        {
+            for (int i = 0; i < triggers.Length; i++)
+            {
+                Collider collider = triggers[i].GetComponent<Collider>();
+                Rigidbody body = triggers[i].GetComponent<Rigidbody>();
+                if (collider == null || !collider.isTrigger)
+                    error(triggers[i].name + " must have a trigger Collider.");
+                if (body == null || !body.isKinematic || body.useGravity)
+                    error(triggers[i].name + " must have a kinematic, gravity-free Rigidbody.");
+            }
         }
 
         private static void ValidateGateMath(System.Action<string> error)
