@@ -379,6 +379,8 @@ namespace Overworldly.EditorTools
             marker.transform.localPosition = new Vector3(0f, 1f, z);
             marker.transform.localScale = new Vector3(8f, 2f, 1f);
 
+            marker.GetComponent<Renderer>().enabled = false;
+
             Collider collider = marker.GetComponent<Collider>();
             collider.isTrigger = true;
             Rigidbody body = marker.AddComponent<Rigidbody>();
