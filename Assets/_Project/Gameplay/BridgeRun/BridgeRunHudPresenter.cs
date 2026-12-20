@@ -12,6 +12,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private TMP_Text killsLabel;
         [SerializeField] private TMP_Text rewardLabel;
         [SerializeField] private TMP_Text resultTitleLabel;
+        [SerializeField] private TMP_Text steerHintLabel;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private GameObject pausePanel;
 
@@ -74,6 +75,9 @@ namespace Overworldly.Gameplay.BridgeRun
                     _ => phase.ToString().ToUpperInvariant()
                 };
             }
+
+            if (steerHintLabel != null)
+                steerHintLabel.gameObject.SetActive(phase == RunPhase.Ready);
 
             bool isTerminal = phase == RunPhase.Won || phase == RunPhase.Lost;
             if (pausePanel != null)
