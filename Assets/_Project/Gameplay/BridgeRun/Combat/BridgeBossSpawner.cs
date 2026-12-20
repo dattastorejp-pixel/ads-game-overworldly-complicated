@@ -1,0 +1,72 @@
+using UnityEngine;
+
+namespace Overworldly.Gameplay.BridgeRun
+{
+    public sealed class BridgeBossSpawner : MonoBehaviour
+    {
+        [SerializeField] private BridgeRunSession session;
+        [SerializeField] private Transform hero;
+        [SerializeField] private BridgeBossController bossPrefab;
+        [SerializeField] private BridgeBossProjectile projectilePrefab;
+        [SerializeField, Min(1f)] private float spawnDistance = 18f;
+        [SerializeField] private float spawnHeight = 1f;
+
+        private BridgeBossController activeBoss;
+
+        public bool BossDefeated { get; private set; }
+
+        private void OnEnable()
+        {
+            if (session != null)
+                session.PhaseChanged.AddListener(HandlePhaseChanged);
+        }
+
+        private void OnDisable()
+        {
+            if (session != null)
+                session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+        }
+
+        public bool SpawnBoss()
+        {
+            if (session == null || session.Phase != RunPhase.Running ||
+                hero == null || bossPrefab == null || projectilePrefab == null || activeBoss != null)
+                return false;
+
+            Vector3 position = hero.position + hero.forward * spawnDistance + Vector3.up * spawnHeight;
+            activeBoss = Instantiate(bossPrefab, position, Quaternion.LookRotation(-hero.forward, Vector3.up));
+            activeBoss.Initialize(session, hero, projectilePrefab);
+            activeBoss.Health.Died.AddListener(HandleBossDefeated);
+            return true;
+        }
+
+        private void HandleBossDefeated()
+        {
+            BossDefeated = true;
+            if (session != null)
+                session.RegisterEnemyDefeat();
+
+            activeBoss = null;
+        }
+
+        private void HandlePhaseChanged(RunPhase phase)
+        {
+            if (phase == RunPhase.Ready)
+                ResetBoss();
+        }
+
+        private void ResetBoss()
+        {
+            if (activeBoss != null)
+                Destroy(activeBoss.gameObject);
+
+            activeBoss = null;
+            BossDefeated = false;
+        }
+
+        private void OnValidate()
+        {
+            spawnDistance = Mathf.Max(1f, spawnDistance);
+        }
+    }
+}
