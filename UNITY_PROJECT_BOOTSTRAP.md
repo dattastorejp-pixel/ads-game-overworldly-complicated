@@ -72,8 +72,8 @@ Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and 
 1. Open the Console and resolve all compile errors before scene work.
 2. Confirm both `Overworldly.UI` and `Overworldly.Gameplay` assemblies compile.
 3. Follow `Assets/_Project/UI/UI_PLAYGROUND_SETUP.md` to create the UI Playground scene.
-4. Run **Tools → Overworldly → Build Bridge Run Prototype**. See `Assets/Editor/README.md`; use `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md` for the generated hierarchy and manual fallback.
-5. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, button states, touch steering, gate selection, combat hits, pause/resume, results, and replay.
+4. Run **Tools → Overworldly → Build Bridge Run Prototype**. The builder automatically invokes the scene validator. See `Assets/Editor/README.md`; use `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md` for the generated hierarchy and manual fallback.
+5. Review the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) checklist. Run **Tools → Overworldly → Validate Bridge Run Prototype** manually after any scene edits. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, button states, touch steering, gate selection, enemy/boss combat, pause/resume, results, and replay.
 6. Save scenes and prefabs; commit all generated `.unity`, `.prefab`, and `.meta` files.
 7. Build an Android development APK and install it on the reference device class.
 8. Record exact Editor/package versions, device model, OS version, resolution, temperature, frame-time observations, and warnings.
