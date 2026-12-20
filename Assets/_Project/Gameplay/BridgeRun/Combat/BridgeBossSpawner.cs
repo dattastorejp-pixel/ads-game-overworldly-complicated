@@ -72,6 +72,7 @@ namespace Overworldly.Gameplay.BridgeRun
         private void OnValidate()
         {
             spawnDistance = Mathf.Max(1f, spawnDistance);
+            spawnHeight = Mathf.Max(0f, spawnHeight);
         }
     }
 }
