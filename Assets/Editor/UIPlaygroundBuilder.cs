@@ -196,10 +196,24 @@ namespace Overworldly.EditorTools
             SetObject(badge, "label", CreateText("BadgeLabel", badge.transform, "EQUIPPED",
                 Vector2.zero, new Vector2(180f, 40f), 16f, TextAlignmentOptions.Center));
             SetObject(badge, "background", badge.GetComponent<Image>());
-            SetAnchoredPosition(badge.GetComponent<RectTransform>(), new Vector2(650f, -160f));
+            SetAnchoredPosition(badge.GetComponent<RectTransform>(), new Vector2(650f, 300f));
             badge.Present("EQUIPPED", StateBadgeType.Equipped);
+
+            GameObject costObject = new GameObject("CostDisplay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            costObject.transform.SetParent(root, false);
+            RectTransform costRect = costObject.GetComponent<RectTransform>();
+            costRect.anchorMin = costRect.anchorMax = new Vector2(0.5f, 0.5f);
+            costRect.sizeDelta = new Vector2(260f, 54f);
+            costRect.anchoredPosition = new Vector2(0f, -300f);
+            CostDisplay costDisplay = costObject.AddComponent<CostDisplay>();
+            TMP_Text costAmount = CreateText("Amount", costObject.transform, "800 CREDITS",
+                Vector2.zero, new Vector2(240f, 42f), 18f, TextAlignmentOptions.Center);
+            SetObject(costDisplay, "amountLabel", costAmount);
+            SetObject(costDisplay, "affordabilityIndicator", costObject.GetComponent<Image>());
+            costDisplay.Present("800 CREDITS", null, true);
+
             CreateText("DataNotice", root, "SAMPLE VALUES ONLY — NO CHARACTER DATA IS CONNECTED",
-                new Vector2(0f, -320f), new Vector2(1100f, 40f), 17f, TextAlignmentOptions.Center);
+                new Vector2(0f, -410f), new Vector2(1100f, 40f), 17f, TextAlignmentOptions.Center);
         }
 
         private static void BuildSettingsScreen(Transform root)
