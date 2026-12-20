@@ -34,6 +34,7 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 ## Prototype rules
 
 - The lead hero is the movement/collision authority; supporting units follow behind and never replace or obscure the hero.
+- The generated bridge uses dark slate geometry, side rails, and cyan edge trim to keep the playable lane readable without adding collision clutter.
 - Up to 18 supporting units are rendered from a fixed pool; the HUD continues to show the exact count above that cap.
 - Each gate row places two effects in separate lanes so steering creates a left/right choice; trigger depth and steering sensitivity are tuned for forgiving short drags on phone screens.
 - Gate arithmetic affects supporting squad count only in this first slice; squad count is clamped to 0–999.
