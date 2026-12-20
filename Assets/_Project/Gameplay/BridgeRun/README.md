@@ -15,6 +15,12 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `BridgeRunCameraFollow`: lightweight camera follow without a Cinemachine dependency.
 - `BridgeRunPauseCommands`: UI-callable pause/resume adapter.
 - `BridgeRunOutcomeTrigger`: finish/fail trigger that closes the current attempt.
+- `BridgeRunReplayCommands`: UI-callable retry command.
+- `Combat/BridgeEnemyHealth`: minimal enemy health and death event.
+- `Combat/BridgeProjectile`: kinematic forward projectile with one-target damage.
+- `Combat/BridgeAutoWeapon`: automatic forward fire while the run is active.
+- `Combat/BridgeEnemyWaveSpawner`: lane-based enemy group spawning and kill tracking.
+- `Combat/BridgeEnemyWaveTrigger`: re-armable wave marker trigger.
 - `GateTrigger`: applies one gate when the lead hero crosses its trigger; configures a kinematic trigger Rigidbody and re-arms between attempts.
 - `Combat/BridgeEnemyHealth`: minimal enemy health and death handling.
 - `Combat/BridgeProjectile`: forward projectile trigger and damage application.
@@ -40,11 +46,14 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - Squad count is clamped to 0–999 to protect performance and readability.
 - A run begins in Ready and only accepts gates while Running.
 - A gate trigger is consumed once per attempt after a successful application and re-arms when the session returns to Ready.
+- Wave markers spawn lane-distributed groups only while Running and re-arm on Ready.
+- Auto-fire creates projectiles only while Running; each projectile damages at most one enemy.
+- Prototype rewards are 10 credits per defeat plus 25 for a clear, or 5 per defeat on failure. These values are tuning placeholders and are not persistent currency.
 - Wave markers spawn a lane-distributed group only while Running and re-arm on Ready.
 - Auto-fire creates projectiles only while Running; a projectile damages at most one enemy.
 - Won/Lost are terminal for the attempt. ResetForNextRun returns to Ready and restores the prototype starting squad count.
 - Finish/fail triggers transition only from Running; pause/resume is exposed through void-returning UI command methods.
-- This session does not award currencies, write saves, own combat damage, or implement boss logic. Combat helpers are prototype-only and use Instantiate/Destroy rather than production pooling. Those belong to the owning gameplay/progression services and later slices.
+- The session reports a temporary reward summary but does not write persistent currency or saves. Combat helpers are prototype-only and use Instantiate/Destroy rather than production pooling; boss logic is not implemented. Those belong to the owning gameplay/progression services and later slices.
 
 ## Quick rule checks
 
