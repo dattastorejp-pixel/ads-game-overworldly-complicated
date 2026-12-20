@@ -19,6 +19,7 @@ namespace Overworldly.Gameplay.BridgeRun
         private Collider triggerCollider;
         private BridgeRunnerMotor blockedMotor;
         private bool consumed;
+        private bool bossSpawnFailureReported;
 
         private void Awake()
         {
@@ -88,8 +89,16 @@ namespace Overworldly.Gameplay.BridgeRun
             {
                 // Fallback if the dedicated boss marker was missed: spawn the boss ahead
                 // and hold the runner here until the encounter is actually complete.
-                if (requiredBossSpawner.ActiveBoss == null)
-                    requiredBossSpawner.SpawnBoss();
+                if (requiredBossSpawner.ActiveBoss == null &&
+                    !requiredBossSpawner.SpawnBoss())
+                {
+                    if (!bossSpawnFailureReported)
+                    {
+                        Debug.LogError("Finish trigger could not start the required boss encounter. Check the boss spawner references and run phase.", this);
+                        bossSpawnFailureReported = true;
+                    }
+                    return;
+                }
 
                 blockedMotor = motor;
                 blockedMotor.SetForwardBlocked(true);
@@ -118,6 +127,7 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             ClearForwardBlock();
             consumed = false;
+            bossSpawnFailureReported = false;
             if (triggerCollider != null)
                 triggerCollider.enabled = true;
         }
