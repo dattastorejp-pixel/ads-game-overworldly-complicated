@@ -87,7 +87,8 @@ Prefab assets (not scene children):
 - Supporting followers grow behind the lead hero from a fixed 18-unit pool; the HUD shows the exact squad count.
 - Wave markers spawn enemies ahead of the hero; enemies fire simple aimed shots while Running, and the hero automatically targets and fires at the nearest enemy/boss.
 - Projectiles damage one enemy each; defeated enemies add to the run kill count.
-- The BossMarker spawns a large boss ahead of the hero. It fires a single projectile volley, then a three-shot fan pattern after dropping below half health. Steer to dodge.
+- The BossMarker spawns a large boss ahead of the hero and holds forward progress while preserving lateral steering. It fires a single projectile volley, then a three-shot fan pattern after dropping below half health. Steer to dodge.
+- Defeating the boss releases forward movement. If the BossMarker was missed, the finish marker spawns the boss ahead as a recovery path and holds the runner until it is defeated.
 - Boss projectiles reduce hero health. At zero health the attempt transitions to Lost.
 - The finish marker only clears the run after the boss has been defeated. If the hero reaches it early, forward movement is held at the line while steering and combat remain active; boss defeat then completes the run.
 - The result panel shows kills and prototype credits (10 per defeat plus 25 for a clear; 5 per defeat on failure). These are temporary run results, not persistent currency.
