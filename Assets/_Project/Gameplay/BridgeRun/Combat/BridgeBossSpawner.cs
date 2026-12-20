@@ -30,6 +30,8 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             if (session != null)
                 session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+
+            DespawnActiveBoss();
         }
 
         public bool SpawnBoss()
