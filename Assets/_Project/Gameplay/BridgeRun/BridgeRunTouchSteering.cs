@@ -8,7 +8,7 @@ namespace Overworldly.Gameplay.BridgeRun
     /// First contact starts a Ready run; horizontal drag steers the lead hero.
     /// </summary>
     public sealed class BridgeRunTouchSteering : MonoBehaviour,
-        IPointerDownHandler, IDragHandler, IPointerUpHandler, IPointerExitHandler
+        IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
         [SerializeField] private BridgeRunSession session;
         [SerializeField] private BridgeRunnerMotor motor;
@@ -42,11 +42,6 @@ namespace Overworldly.Gameplay.BridgeRun
         }
 
         public void OnPointerUp(PointerEventData eventData)
-        {
-            ReleasePointer(eventData.pointerId);
-        }
-
-        public void OnPointerExit(PointerEventData eventData)
         {
             ReleasePointer(eventData.pointerId);
         }
