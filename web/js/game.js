@@ -29,14 +29,14 @@ state.enemies.forEach(e=>{ctx.fillStyle=e.affix==="Shielded"?"#b78aff":e.type===
 if(state.boss){ctx.fillStyle="#d44c9d";ctx.fillRect(w*.38,h*.14,w*.24,22);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText("SECTOR WARDEN · "+state.boss.phase,w/2,h*.12)}
 const hx=w*state.x,hy=h*.78;ctx.fillStyle="#ffd36b";ctx.beginPath();ctx.arc(hx,hy,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e7f8ff";ctx.fillRect(hx-5,hy-17,10,6);
 for(let i=0;i<Math.min(state.squad-1,18);i++){let a=i%6,row=Math.floor(i/6)+1;ctx.fillStyle="#42dff4";ctx.beginPath();ctx.arc(hx+(a-2.5)*14,hy+row*12,5,0,Math.PI*2);ctx.fill()}}
-function update(){if(state.running&&!state.paused){state.tick++;state.distance+=.7;engines.tick(state.enemies);if(state.tick%70===0)spawn();if(state.tick%160===0)gatePair();
+function update(){engines.tickIdle();if(state.running&&!state.paused){state.tick++;state.distance+=.7;engines.tick(state.enemies);if(state.tick%70===0)spawn();if(state.tick%160===0)gatePair();
 state.enemies.forEach(e=>{e.y+=e.speed*(state.world.weather==="Acid Rain"?1.12:1);if(e.y>.82){const stats=engines.stats(),raw=e.attack-stats.armor*.12;if(rand()>stats.evasion)state.hp-=Math.max(1,raw)*(state.world.weather==="EMP Fog"?1.15:1);e.y=1.1}});
 state.enemies=state.enemies.filter(e=>e.y<1.1&&e.hp>0);
 if(state.tick%Math.max(8,Math.round(24/state.combat.attackSpeed))===0&&state.enemies.length){const target=state.enemies[0],elements=definitions.damage,element=elements[Math.floor(rand()*elements.length)];engines.damage(target,state.power+state.squad*.08+state.combat.momentum*.025,element);engines.resolveKills(state.enemies)}
 if(state.distance>90&&!state.boss){state.boss={hp:220+state.level*45,max:220+state.level*45,phase:1};$("#bossbar").style.display="block";$("#runNote").textContent="SECTOR BOSS — adapt your damage type"}
 if(state.boss){let hit=state.power*.12+state.combat.momentum*.015;state.boss.hp-=hit;if(state.boss.hp<state.boss.max*.5)state.boss.phase=2;if(state.tick%90===0){const stats=engines.stats();state.hp-=Math.max(1,(state.boss.phase===2?13:8)-stats.armor*.1)*(rand()>stats.evasion?1:0)}if(state.boss.hp<=0){state.boss=null;$("#bossbar").style.display="none";state.sector++;state.world.biome=definitions.sectors[state.sector%6];state.resources.cores+=2;state.world.factions.Transit++;engines.log("boss","Sector Warden defeated");finish(true)}}
 if(state.hp<=0)finish(false);
-if(state.tick%600===0){state.idle.materials.raw+=state.idle.workers;state.idle.materials.refined+=Math.floor(state.idle.workers*.35);state.idle.patrols=Math.min(3,state.idle.patrols+1)}
+
 if(state.tick%60===0){updateHud();save()}}
 draw();requestAnimationFrame(update)}
 requestAnimationFrame(update);updateHud();
