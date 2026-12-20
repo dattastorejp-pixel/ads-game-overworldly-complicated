@@ -21,9 +21,10 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `Combat/BridgeBossProjectile`: pause-aware projectile that damages the lead hero.
 - `GateTrigger`: applies one gate when the lead hero crosses its trigger; re-arms between attempts.
 - `Combat/BridgeEnemyHealth`: minimal enemy health and death event.
+- `Combat/BridgeEnemyRangedAttack`: basic aimed projectile attacks while the run is active; uses the shared pause-aware hostile projectile.
 - `Combat/BridgeProjectile`: kinematic forward projectile with one-target damage.
 - `Combat/BridgeAutoWeapon`: nearest valid enemy/boss targeting inside a forward cone using a fixed non-allocating physics query buffer; automatic fire while the run is active.
-- `Combat/BridgeEnemyWaveSpawner`: lane-based enemy group spawning and kill tracking.
+- `Combat/BridgeEnemyWaveSpawner`: lane-based enemy group spawning, hostile projectile setup, and kill tracking.
 - `Combat/BridgeEnemyWaveTrigger`: re-armable wave marker trigger.
 
 ## Scene setup
@@ -58,7 +59,7 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 - A consumed gate/wave/boss/finish marker re-arms after ResetForNextRun.
 - A drag remains active when the pointer leaves the touch zone and releases only on pointer-up or zone disable.
 - Each hero projectile damages no more than one enemy.
-- Boss projectiles damage only the lead hero and pause with the run.
+- Hostile projectiles damage only the lead hero and pause with the run.
 - The finish trigger cannot clear a run before the required boss is defeated.
 - Hero health reaching zero transitions the run to Lost.
 - Rewards are bounded to a non-negative Int32 result.
