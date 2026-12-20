@@ -20,6 +20,7 @@ namespace Overworldly.UI
         [SerializeField] private GameButton openConfirmationButton;
         [SerializeField] private GameButton sampleUpgradeButton;
         [SerializeField] private GameButton sampleBuyButton;
+        [SerializeField] private GameButton runPreviewButton;
 
         private void Awake()
         {
@@ -30,6 +31,7 @@ namespace Overworldly.UI
             if (openConfirmationButton != null) openConfirmationButton.Clicked.AddListener(OpenConfirmation);
             if (sampleUpgradeButton != null) sampleUpgradeButton.Clicked.AddListener(PreviewUpgrade);
             if (sampleBuyButton != null) sampleBuyButton.Clicked.AddListener(PreviewPurchase);
+            if (runPreviewButton != null) runPreviewButton.SetInteractable(false);
 
             if (confirmation != null)
             {
