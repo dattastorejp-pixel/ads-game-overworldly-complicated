@@ -29,3 +29,11 @@ scene wiring checks report errors. The regular menu item remains available for
 interactive validation. Neither this build method nor the workflow has been
 executed in Unity yet; see [CLOUD_BUILD_SETUP.md](../../CLOUD_BUILD_SETUP.md)
 for project and licensing prerequisites.
+
+
+Unity Build Automation can use the separate pre-export hook
+`Overworldly.EditorTools.BridgeRunCloudBuildHooks.PreExport`. Configure this
+method in the Android target's Advanced Settings. It generates the prototype
+scene and throws if validation fails. See the root
+[CLOUD_BUILD_SETUP.md](../../CLOUD_BUILD_SETUP.md) for dashboard setup and
+usage-cost cautions.
