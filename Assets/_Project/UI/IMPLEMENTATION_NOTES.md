@@ -1,36 +1,52 @@
-# UI Foundation — First Implementation Slice
+# UI Foundation — Implementation Notes
 
-This folder contains the first reusable runtime UI source components for the Unity 6 / URP project.
+This folder contains reusable Unity 6 runtime UI source components. The code is a presentation foundation, not a complete UI implementation.
 
-## Included
+## Included source
 
-- `GameButton`: shared button visual state, style, label, and click event.
-- `BuyButton`: cost/affordability presentation wrapper.
-- `UpgradeButton`: cost and before/after presentation wrapper.
+### Controls and presentation
+- `GameButton`: shared button style, state, label, optional loading indicator, and click event.
+- `BuyButton` / `UpgradeButton`: cost, affordability, preview, unlock, and processing presentation.
 - `BackButton`: consistent back-action presentation.
 - `ConfirmationDialog`: reusable consequence dialog with Confirm and Cancel actions.
+- `CostDisplay`: formatted resource cost and affordability state.
+- `StateBadge`: compact ownership, lock, availability, and warning states.
+- `PrimaryActionGroup`: consistent primary/secondary action hierarchy.
+
+### Screen and platform infrastructure
+- `ScreenView`: minimal shown/hidden lifecycle for preloaded screen roots.
+- `NavigationCoordinator`: stack-based navigation among registered screen roots.
+- `ModalCoordinator`: LIFO modal stack and shared dimmer.
+- `AndroidBackInput`: closes the top modal before navigating backward; supports the new Input System when enabled and legacy input otherwise.
+- `SafeAreaFitter`: maps the device safe area to a root RectTransform and guards against zero-sized display transitions.
 
 ## Unity setup
 
-1. Ensure the project has **Unity UI (uGUI)** and **TextMeshPro** installed.
-2. Create a Canvas and EventSystem in a test scene.
-3. Create a button prefab with a Unity UI Button, background Image, TMP label, and optional loading indicator.
-4. Add `GameButton`, assign its references, and configure its style colours.
-5. Add `BuyButton` or `UpgradeButton` to wrapper objects and assign the shared `GameButton` plus cost/preview TMP labels.
-6. Build a modal panel with title/message TMP labels and two shared buttons; place `ConfirmationDialog` on an always-active controller object (not on the panel object it disables), then wire its serialized UnityEvents to the owning screen/presenter.
-7. Add `BackButton` to a wrapper and bind its shared button click event to the navigation presenter. Back navigation must not silently discard unsaved changes.
-8. Create prefab variants for the common roles; do not fork the underlying button implementation.
+1. Use a Unity 6 project with **Unity UI (uGUI)** and **TextMeshPro** available.
+2. Create one persistent UI root with a Screen Space - Overlay Canvas, CanvasScaler, GraphicRaycaster, and one EventSystem.
+3. Create a full-stretch safe-area child under the Canvas and attach `SafeAreaFitter`.
+4. Create the shared button prefab with a uGUI Button, target Image, TMP label, optional loading indicator, and `GameButton`.
+5. Add Buy/Upgrade/Back wrapper components to prefab variants. Keep shared interaction logic in `GameButton`.
+6. Build a modal panel with title/message TMP labels and two shared buttons. Put `ConfirmationDialog` on an always-active controller object, not on the panel object it hides.
+7. Keep `NavigationCoordinator`, `ModalCoordinator`, and `AndroidBackInput` active while their managed screen/modal roots are hidden.
+8. Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) for the validation scene hierarchy, sample layouts, and acceptance checklist.
 
 ## Integration contract
 
 These components are presentation only. A screen presenter supplies formatted labels, costs, affordability, unlock state, and processing state. The presenter/use case owns all purchase, upgrade, navigation, and save operations. Never let a button directly change currency, inventory, stats, equipment, or progression.
 
-The confirmation dialog only reports the player's choice through UnityEvents. The caller must bind the confirmed event to a validated use case. For high-impact actions, show the exact cost and loss/consequence before opening the dialog.
+The confirmation dialog only reports the player's choice through UnityEvents. The caller binds the confirmed event to a validated use case. For high-impact actions, show the exact cost and loss/consequence before opening the dialog.
 
-## Current limitations / next work
+The navigator manages preloaded screen roots; it is not an asynchronous scene loader. Modal entries close in last-in, first-out order. The object hosting either coordinator must not be deactivated while it owns active entries.
+
+## Known limitations and next validation
 
 - Visual colours are configurable placeholders, not an approved final art direction.
 - Text is passed in directly; connect localization keys through the project's localization service when one exists.
-- Create actual prefabs and a UI Playground scene in the Unity Editor.
-- Add EditMode/PlayMode tests for disabled/loading states, repeated taps, dialog dismissal, and callback invocation.
-- Verify compilation in the target Unity 6 project; no Unity Editor or Android device validation has been performed by this commit.
+- Navigation and modal coordinators are intentionally small and do not implement scene loading, focus restoration, transition animation, or unsaved-change policy.
+- The Input System path listens for Escape/Backspace keyboard events. Verify Android device Back mapping on the chosen device; if the platform delivers a different control, adapt this input bridge without changing the coordinators.
+- Create actual prefabs and the UI Playground scene in the Unity Editor.
+- Add EditMode/PlayMode tests for disabled/loading states, repeated taps, navigation history, modal order, safe-area updates, and callback invocation.
+- Verify compilation in the pinned Unity 6 project and validate touch behavior/performance on a physical Android device.
+
+No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed by these source commits.
