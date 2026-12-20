@@ -33,6 +33,7 @@ BridgeRun_Prototype
 │   ├── WaveMarker_02 (Cube trigger + BridgeEnemyWaveTrigger)
 │   └── FinishMarker (Cube trigger + BridgeRunOutcomeTrigger)
 ├── Canvas
+│   ├── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
 │   ├── HUD
 │   │   ├── SquadCount (TextMeshProUGUI)
 │   │   ├── RunStatus (TextMeshProUGUI)
@@ -42,8 +43,7 @@ BridgeRun_Prototype
 │   │   └── ResultPanel
 │   │       ├── ResultTitle (TextMeshProUGUI)
 │   │       └── RetryButton
-│   ├── PauseButton
-│   └── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
+│   └── PauseButton
 └── EventSystem
 ```
 
