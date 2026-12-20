@@ -8,6 +8,7 @@ namespace Overworldly.Gameplay.BridgeRun
     {
         [SerializeField] private BridgeRunSession session;
         private BridgeRunnerMotor motor;
+        private bool hasStarted;
 
         private void Awake()
         {
@@ -20,7 +21,17 @@ namespace Overworldly.Gameplay.BridgeRun
                 return;
 
             session.PhaseChanged.AddListener(HandlePhaseChanged);
-            HandlePhaseChanged(session.Phase);
+            if (hasStarted)
+                HandlePhaseChanged(session.Phase);
+        }
+
+        private void Start()
+        {
+            // Start runs after all active objects have completed Awake, avoiding script-order races
+            // with BridgeRunnerMotor's initial moveOnStart value.
+            hasStarted = true;
+            if (session != null)
+                HandlePhaseChanged(session.Phase);
         }
 
         private void OnDisable()
