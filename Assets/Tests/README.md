@@ -19,3 +19,15 @@ This assembly is intentionally small and tests deterministic rules without requi
 - `BridgeRunTouchSteeringTests`: first pointer contact starts the run, drag steers within bounds, and pointer release or pause clears steering.
 
 These tests have been committed as source but have not been executed in Unity in this environment. Passing them is necessary but not sufficient for the full Bridge Run Playtest checklist.
+
+
+## UI foundation EditMode tests
+
+The separate `Overworldly.Tests.UI` assembly covers reusable UI behavior:
+
+- `GameButton_LoadingRestoresDisabledState`: loading restores the exact pre-loading disabled state.
+- `GameButton_DisabledAndLoadingStatesRejectClicks`: disabled and loading states reject interaction while normal state invokes the click event.
+- `NavigationCoordinator_NavigatesAndReturnsWithoutDuplicatingCurrentScreen`: initial route, current-screen no-op, history push, and Back restoration.
+- `ModalCoordinator_ClosesInLastInFirstOutOrder`: top modal closes first and the shared dimmer remains active until the stack is empty.
+
+These tests are committed but have not been executed in Unity.
