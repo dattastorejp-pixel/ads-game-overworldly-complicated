@@ -9,6 +9,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private Vector3 offset = new Vector3(0f, 7f, -10f);
         [SerializeField, Min(0f)] private float positionSmoothTime = 0.12f;
         [SerializeField, Min(0f)] private float rotationSharpness = 8f;
+        [SerializeField, Min(0f)] private float lookAheadDistance = 8f;
         [SerializeField] private bool lookAtTarget = true;
 
         private Vector3 velocity;
@@ -33,7 +34,8 @@ namespace Overworldly.Gameplay.BridgeRun
 
             if (lookAtTarget)
             {
-                Vector3 direction = target.position - transform.position;
+                Vector3 lookTarget = target.position + target.forward * lookAheadDistance;
+                Vector3 direction = lookTarget - transform.position;
                 if (direction.sqrMagnitude > 0.001f)
                 {
                     Quaternion desiredRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
@@ -47,6 +49,7 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             positionSmoothTime = Mathf.Max(0f, positionSmoothTime);
             rotationSharpness = Mathf.Max(0f, rotationSharpness);
+            lookAheadDistance = Mathf.Max(0f, lookAheadDistance);
         }
     }
 }
