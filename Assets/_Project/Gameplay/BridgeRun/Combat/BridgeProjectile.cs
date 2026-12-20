@@ -57,6 +57,7 @@ namespace Overworldly.Gameplay.BridgeRun
             if (enemy == null || !enemy.IsAlive)
                 return;
 
+            launched = false;
             enemy.TakeDamage(damage);
             Destroy(gameObject);
         }
