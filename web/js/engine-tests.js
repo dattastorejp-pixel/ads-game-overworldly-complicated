@@ -19,6 +19,8 @@ check("Companion recruitment",()=>engine.recruit("Support")&&state.companions.le
 check("Research consumes currency and advances",()=>{const n=state.progression.research;return engine.research()&&state.progression.research===n+1});
 check("World contract creation",()=>{engine.worldEvent("contract");return state.world.contracts.length===1});
 check("World weather event",()=>{engine.worldEvent("weather");return ["Acid Rain","EMP Fog","Blackout Surge"].includes(state.world.weather)});
+check("Elemental reaction matrix",()=>{const e={hp:1000,max:1000,statuses:[]};engine.damage(e,1,"Fire");const r=engine.damage(e,1,"Lightning");return r.reaction==="Plasma"&&e.statuses.some(x=>x.type==="Plasma")});
+check("Companions execute attacks in combat",()=>{const e={hp:100,max:100,type:"Swarm",y:.2,statuses:[]};const before=e.hp;engine.tick([e]);return e.hp<before});
 check("Kill resolves reward and bestiary",()=>{const e={hp:0,type:"Elite",statuses:[]};engine.resolveKills([e]);return e.resolved&&state.combat.kills===1&&state.world.bestiary.includes("Elite")});
 check("Rebirth prestige",()=>engine.prestige("Rebirth")&&state.progression.rebirths===1&&state.level===1);
 check("Relic purchase affects build",()=>{state.resources.cores=2;return engine.equipRelic("Test Relic")&&state.relic==="Test Relic"&&engine.stats().damage>1});
