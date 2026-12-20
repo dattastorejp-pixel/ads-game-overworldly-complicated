@@ -25,6 +25,7 @@ namespace Overworldly.EditorTools
         private const string ScenePath = Root + "/Scenes/BridgeRun_Prototype.unity";
         private const string GateFolder = Root + "/Data/BridgeRun/Gates";
         private const string PrefabFolder = Root + "/Prefabs/BridgeRun";
+        private const string MaterialFolder = Root + "/Materials/BridgeRun";
 
         [MenuItem("Tools/Overworldly/Build Bridge Run Prototype")]
         public static void Build()
@@ -35,6 +36,7 @@ namespace Overworldly.EditorTools
             EnsureFolder(Root + "/Scenes");
             EnsureFolder(GateFolder);
             EnsureFolder(PrefabFolder);
+            EnsureFolder(MaterialFolder);
 
             GateDefinition addFive = CreateGateAsset("Gate_Add_5", "Recruit +5", GateOperation.Add, 5);
             GateDefinition subtractThree = CreateGateAsset("Gate_Subtract_3", "Attrition −3", GateOperation.Subtract, 3);
@@ -255,13 +257,7 @@ namespace Overworldly.EditorTools
             body.useGravity = false;
 
             Renderer gateRenderer = gate.GetComponent<Renderer>();
-            gateRenderer.material.color = definition.Operation switch
-            {
-                GateOperation.Add => new Color(0.12f, 0.55f, 0.32f),
-                GateOperation.Multiply => new Color(0.12f, 0.42f, 0.78f),
-                GateOperation.Subtract => new Color(0.72f, 0.20f, 0.22f),
-                _ => Color.gray
-            };
+            gateRenderer.sharedMaterial = GetGateMaterial(definition.Operation);
 
             GameObject labelObject = new GameObject("GateLabel", typeof(TextMeshPro));
             labelObject.transform.SetParent(gate.transform, false);
@@ -360,6 +356,42 @@ namespace Overworldly.EditorTools
             return prefab;
         }
 
+        private static Material GetGateMaterial(GateOperation operation)
+        {
+            switch (operation)
+            {
+                case GateOperation.Add:
+                    return CreateMaterialAsset("Gate_Add_Green", new Color(0.12f, 0.55f, 0.32f));
+                case GateOperation.Multiply:
+                    return CreateMaterialAsset("Gate_Multiply_Blue", new Color(0.12f, 0.42f, 0.78f));
+                case GateOperation.Subtract:
+                    return CreateMaterialAsset("Gate_Subtract_Red", new Color(0.72f, 0.20f, 0.22f));
+                default:
+                    return CreateMaterialAsset("Gate_Default", Color.gray);
+            }
+        }
+
+        private static Material CreateMaterialAsset(string materialName, Color color)
+        {
+            string path = MaterialFolder + "/" + materialName + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                    shader = Shader.Find("Standard");
+                if (shader == null)
+                    return null;
+
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.color = color;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         private static GameObject CreateSquadUnitPrefab()
         {
             string path = PrefabFolder + "/SquadUnit.prefab";
@@ -373,7 +405,7 @@ namespace Overworldly.EditorTools
             Object.DestroyImmediate(collider);
             unit.transform.localScale = Vector3.one * 0.42f;
             Renderer renderer = unit.GetComponent<Renderer>();
-            renderer.material.color = new Color(0.15f, 0.78f, 0.92f);
+            renderer.sharedMaterial = CreateMaterialAsset("SquadUnit_Cyan", new Color(0.15f, 0.78f, 0.92f));
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(unit, path);
             Object.DestroyImmediate(unit);
