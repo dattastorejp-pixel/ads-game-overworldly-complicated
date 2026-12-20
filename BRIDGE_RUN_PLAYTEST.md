@@ -57,6 +57,7 @@ Use this after the Unity project compiles and the Editor scene generator has com
 - [ ] Boss projectiles damage only the lead hero and stop during pause.
 - [ ] Hero health reaching zero ends the run as Failed.
 - [ ] The finish marker does not clear the run while the boss remains alive.
+- [ ] If the hero reaches the finish before the boss is defeated, forward progress pauses at the finish while lateral steering and combat remain available; defeating the boss clears the run, and leaving the finish zone releases the forward block.
 - [ ] Defeating the boss updates the HUD to BOSS DEFEATED.
 - [ ] Crossing the finish after boss defeat ends the run as Cleared.
 
