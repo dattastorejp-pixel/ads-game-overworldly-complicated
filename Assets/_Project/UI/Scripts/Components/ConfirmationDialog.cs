@@ -16,6 +16,9 @@ namespace Overworldly.UI
         [SerializeField] private UnityEvent onConfirmed = new UnityEvent();
         [SerializeField] private UnityEvent onCancelled = new UnityEvent();
 
+        public UnityEvent Confirmed => onConfirmed;
+        public UnityEvent Cancelled => onCancelled;
+
         private void Awake()
         {
             if (confirmButton != null) confirmButton.Clicked.AddListener(Confirm);
