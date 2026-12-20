@@ -57,15 +57,26 @@ namespace Overworldly.Gameplay.BridgeRun
         private void HandlePhaseChanged(RunPhase phase)
         {
             if (phase == RunPhase.Ready)
+            {
                 ResetBoss();
+                return;
+            }
+
+            if (phase == RunPhase.Won || phase == RunPhase.Lost)
+                DespawnActiveBoss();
         }
 
-        private void ResetBoss()
+        private void DespawnActiveBoss()
         {
             if (activeBoss != null)
                 Destroy(activeBoss.gameObject);
 
             activeBoss = null;
+        }
+
+        private void ResetBoss()
+        {
+            DespawnActiveBoss();
             BossDefeated = false;
         }
 
