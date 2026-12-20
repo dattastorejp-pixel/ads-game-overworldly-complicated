@@ -79,6 +79,11 @@ namespace Overworldly.Gameplay.BridgeRun
             if (outcome == RunOutcome.Clear && requiredBossSpawner != null &&
                 !requiredBossSpawner.BossDefeated)
             {
+                // Fallback if the dedicated boss marker was missed: spawn the boss ahead
+                // and hold the runner here until the encounter is actually complete.
+                if (requiredBossSpawner.ActiveBoss == null)
+                    requiredBossSpawner.SpawnBoss();
+
                 blockedMotor = motor;
                 blockedMotor.SetForwardBlocked(true);
                 return;
