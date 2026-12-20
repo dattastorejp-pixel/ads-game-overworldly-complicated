@@ -3,7 +3,7 @@
 > Dedicated source of truth for the game's user interface and user experience. An AI coding/design agent should read this file before implementing UI. Requirements below are design direction, not claims of existing implementation.
 
 **Project:** Ads Game: Overworldly Complicated  
-**Engine:** Unity 6 + URP  
+**Engine:** Unity 6.7 LTS (6000.7.0f1) + URP  
 **Platform:** Android first  
 **Graphics:** Balanced  
 **Runtime UI recommendation:** Unity uGUI (Canvas) with TextMeshPro and the Input System. UI Toolkit may be used for editor-only tools. Keep runtime UI presentation separate from gameplay/domain logic.
@@ -28,7 +28,7 @@ The real game is a persistent hero leading a squad across a futuristic bridge. T
 
 ## 2. Device and layout assumptions
 
-- Android phones first; landscape is recommended because the bridge lane and gate choices need horizontal space. Confirm orientation in a device prototype before locking it.
+- Android phones first; landscape-only for the first playable prototype because the bridge lane and left/right gate choices need horizontal space. Reassess final product orientation only after physical-device testing.
 - Support varied aspect ratios, punch-hole cameras, rounded corners, and gesture navigation.
 - Use Screen.safeArea, scalable anchors, and Canvas Scaler. Never assume one fixed pixel resolution.
 - Keep hero, enemies, gate choices, hazards, and boss telegraphs visible on narrow and wide screens.
@@ -99,7 +99,8 @@ HUD rules:
 
 Every gate communicates its operation (+, ×, −), exact or clearly estimated effect, affected target (squad, damage, resource, defense, modifier), cost/risk/condition, and whether the effect is temporary or permanent.
 
-- Use large forgiving touch zones; do not require precise swipes between narrow gates.
+- The first prototype uses auto-run with horizontal touch-drag lane steering; first contact in the lower gameplay zone starts the run.
+- Use large forgiving gate lanes and forgiving drag response; do not require precise swipes between narrow gates.
 - Preview the consequence where feasible and give immediate selection feedback.
 - The actual effect must match the displayed label.
 - Keep left/right meaning consistent when layouts adapt to aspect ratio.
@@ -190,6 +191,7 @@ Initial options: music volume, sound effects volume, haptics toggle, graphics qu
 - Keep contrast strong and icon buttons labeled for assistive technologies where supported.
 - Support reduced motion, haptics toggle, and scalable text where practical.
 - Keep keyboard/controller navigation usable during development and testing.
+- For the first prototype, place the transparent steering zone behind HUD controls and respect the Android safe area.
 - Respect Android safe areas and gesture-navigation edges.
 
 ## 7. Interaction and motion language
@@ -356,10 +358,10 @@ When an AI agent implements UI/UX from this repository, it must:
 
 ## 13. Open UI/UX decisions
 
-- Final orientation lock (landscape is recommended).
+- Final product orientation beyond the landscape-only first prototype.
 - Final color palette and typography family.
 - Exact HUD placement after the first combat prototype.
-- Control scheme: direct joystick, lane steering, auto-run with lane selection, or another approach.
+- Final control tuning after touch tests (the first prototype uses auto-run with horizontal drag steering).
 - Which combat abilities require on-screen buttons.
 - Hub navigation destinations.
 - First-release accessibility and localization scope.
