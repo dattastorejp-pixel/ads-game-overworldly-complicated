@@ -30,6 +30,15 @@ namespace Overworldly.EditorTools
                 return false;
             }
 
+            foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
+            {
+                if (buildScene.enabled && buildScene.path == ScenePath)
+                {
+                    Debug.LogError("UI Playground is a validation-only scene and must not be included in player Build Settings.");
+                    return false;
+                }
+            }
+
             Scene previous = SceneManager.GetActiveScene();
             bool opened = previous.path != ScenePath;
             Scene scene = opened
