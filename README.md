@@ -9,6 +9,10 @@
 
 ---
 
+## Unity project bootstrap
+
+- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the Unity 6 URP Android project without guessing the Editor patch, install required packages, merge the existing source, and validate the first device build.
+
 ## Dedicated UI/UX specification
 
 UI/UX has its own implementation handoff document so design/build agents can work on the interface independently of the gameplay systems:
