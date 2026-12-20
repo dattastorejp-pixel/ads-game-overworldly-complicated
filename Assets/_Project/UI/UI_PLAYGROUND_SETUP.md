@@ -52,7 +52,7 @@ Landscape is the current UI layout assumption, not a final product lock. Re-test
 
 ## Screen roots and navigation
 
-1. Add `ScreenView`-derived view components to `Screen_Hub`, `Screen_Character`, and `Screen_Settings`. A tiny concrete test subclass can be created in the Playground-only folder if needed.
+1. Add the concrete `ScreenView` component directly to `Screen_Hub`, `Screen_Character`, and `Screen_Settings`. Its optional shown/hidden UnityEvents can drive lightweight presentation-only test feedback.
 2. Register stable IDs `hub`, `character`, and `settings` in `NavigationCoordinator`.
 3. Set `initialScreenId` to `hub`.
 4. Assign each screen's root GameObject to its matching entry.
@@ -68,7 +68,7 @@ Landscape is the current UI layout assumption, not a final product lock. Re-test
 5. Wire the test action to open the dialog, then call `ModalCoordinator.Open(ConfirmationModal)`. The confirm/cancel UnityEvents should update only visible test text or counters.
 6. Verify Back closes the top modal before navigating to the previous screen.
 
-Do not deactivate the object hosting either coordinator. Modal entries close in last-in, first-out order.
+Do not deactivate the objects hosting either coordinator or the confirmation controller. Modal entries close in last-in, first-out order. The coordinator tracks the panel GameObject, not the always-active controller.
 
 ## Shared control prefab checks
 
