@@ -14,6 +14,7 @@ namespace Overworldly.Gameplay.BridgeRun
     {
         [SerializeField] private BridgeRunSession session;
         [SerializeField] private RunOutcome outcome = RunOutcome.Clear;
+        [SerializeField] private BridgeBossSpawner requiredBossSpawner;
 
         private Collider triggerCollider;
         private bool consumed;
@@ -67,6 +68,9 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             if (consumed || session == null || session.Phase != RunPhase.Running ||
                 other.GetComponentInParent<BridgeRunnerMotor>() == null)
+                return;
+
+            if (outcome == RunOutcome.Clear && requiredBossSpawner != null && !requiredBossSpawner.BossDefeated)
                 return;
 
             consumed = true;
