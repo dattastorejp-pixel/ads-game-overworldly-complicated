@@ -15,7 +15,8 @@
 
 ## Unity project bootstrap
 
-- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the pinned Unity 6.7 LTS URP Android project, install required packages, merge the existing source, and validate the first device build.\n- **[CLOUD_BUILD_SETUP.md](CLOUD_BUILD_SETUP.md)** — no-PC cloud validation path, GameCI workflow, licensing prerequisites, and Android APK artifact flow.
+- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the pinned Unity 6.7 LTS URP Android project, install required packages, merge the existing source, and validate the first device build.
+- **[CLOUD_BUILD_SETUP.md](CLOUD_BUILD_SETUP.md)** — no-PC cloud validation path, GameCI workflow, licensing prerequisites, and Android APK artifact flow.
 
 ## Dedicated UI/UX specification
 
