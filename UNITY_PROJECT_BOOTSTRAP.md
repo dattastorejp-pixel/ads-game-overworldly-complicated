@@ -62,7 +62,7 @@ The `Overworldly.UI` and `Overworldly.Gameplay` assembly definitions reference `
 1. Open the Console and resolve all compile errors before scene work.
 2. Confirm the Overworldly.UI assembly compiles.
 3. Follow Assets/_Project/UI/UI_PLAYGROUND_SETUP.md to create the UI Playground scene.
-4. Create a temporary Bridge Run scene using the integration steps in Assets/_Project/Gameplay/BridgeRun/README.md. Keep it as a separate prototype scene until the UI and gameplay slices are both validated.
+4. Create a temporary Bridge Run scene using Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md. Keep it separate until the UI and gameplay slices are both validated.
 5. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, and button states.
 6. Save the scene and commit the generated .unity and .meta files.
 7. Make an empty Android development build and install it on the reference device.
