@@ -70,10 +70,17 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void DespawnActiveBoss()
         {
-            if (activeBoss != null)
-                Destroy(activeBoss.gameObject);
+            if (activeBoss == null)
+                return;
 
+            GameObject bossObject = activeBoss.gameObject;
             activeBoss = null;
+
+            // Runtime destruction is deferred by Unity; EditMode teardown must be immediate.
+            if (Application.isPlaying)
+                Destroy(bossObject);
+            else
+                DestroyImmediate(bossObject);
         }
 
         private void ResetBoss()
