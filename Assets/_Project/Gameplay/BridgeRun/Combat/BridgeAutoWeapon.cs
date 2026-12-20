@@ -38,7 +38,7 @@ namespace Overworldly.Gameplay.BridgeRun
                 origin.position,
                 origin.rotation);
 
-            projectile.Launch(origin.forward, projectileSpeed, damage);
+            projectile.Launch(origin.forward, projectileSpeed, damage, session);
         }
     }
 }
