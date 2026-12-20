@@ -179,6 +179,8 @@ namespace Overworldly.EditorTools
                 CheckObjectReference(hudPresenters[0], "phaseLabel", Error, "HUD has no phase label.");
                 CheckObjectReference(hudPresenters[0], "killsLabel", Error, "HUD has no kill label.");
                 CheckObjectReference(hudPresenters[0], "rewardLabel", Error, "HUD has no reward label.");
+                CheckObjectReference(hudPresenters[0], "resultTitleLabel", Error, "HUD has no result title label.");
+                CheckObjectReference(hudPresenters[0], "steerHintLabel", Error, "HUD has no steering hint label.");
                 CheckObjectReference(hudPresenters[0], "resultPanel", Error, "HUD has no result panel.");
                 CheckObjectReference(hudPresenters[0], "pausePanel", Error, "HUD has no pause panel.");
             }
