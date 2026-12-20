@@ -47,7 +47,7 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 - Retry restores hero health and starting squad count, clears run statistics/reward preview, removes remaining enemies/boss/projectiles, and re-arms gates/waves/boss/finish triggers.
 - Remaining regular enemies and an undefeated boss are despawned when a run ends in either victory or failure.
 - Crossing the boss marker starts the encounter and blocks forward progress while preserving lateral steering; defeating the boss releases the runner.
-- The finish trigger requires boss defeat. If the dedicated boss marker was missed, the finish trigger spawns the boss ahead and holds the runner there as a recovery path.
+- The finish trigger requires boss defeat. If the dedicated boss marker was missed, the finish trigger spawns the boss ahead and holds the runner there as a recovery path until boss defeat, even if the hero steers outside the finish volume.
 - The boss health threshold switches its attack from a single shot to a three-projectile fan.
 - Hero health resets on Retry; regular enemy and boss projectiles stop during pause and are cleared on terminal/replay states.
 - The session reports temporary results but does not write persistent currency or saves.
