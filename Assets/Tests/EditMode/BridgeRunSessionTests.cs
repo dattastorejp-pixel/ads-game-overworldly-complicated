@@ -91,16 +91,24 @@ namespace Overworldly.Tests.EditMode
         [Test]
         public void Replay_ResetsTemporaryRunState()
         {
-            session.StartRun();
-            session.ApplyGate(ScriptableObject.CreateInstance<GateDefinition>());
-            session.RegisterEnemyDefeat();
-            session.CompleteRun();
+            GateDefinition gate = ScriptableObject.CreateInstance<GateDefinition>();
+            try
+            {
+                session.StartRun();
+                session.ApplyGate(gate);
+                session.RegisterEnemyDefeat();
+                session.CompleteRun();
 
-            Assert.That(session.ResetForNextRun(), Is.True);
+                Assert.That(session.ResetForNextRun(), Is.True);
             Assert.That(session.Phase, Is.EqualTo(RunPhase.Ready));
             Assert.That(session.SquadCount, Is.EqualTo(3));
             Assert.That(session.EnemiesDefeated, Is.Zero);
-            Assert.That(session.RewardCredits, Is.Zero);
+                Assert.That(session.RewardCredits, Is.Zero);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gate);
+            }
         }
     }
 }
