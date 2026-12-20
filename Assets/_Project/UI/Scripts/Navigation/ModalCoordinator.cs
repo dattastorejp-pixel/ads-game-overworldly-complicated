@@ -7,22 +7,37 @@ namespace Overworldly.UI
     public sealed class ModalCoordinator : MonoBehaviour
     {
         [SerializeField] private GameObject dimmer;
-        private readonly Stack<GameObject> modalStack = new Stack<GameObject>();
+        private readonly List<GameObject> modalStack = new List<GameObject>();
 
-        public bool HasOpenModal => modalStack.Count > 0;
+        public bool HasOpenModal
+        {
+            get
+            {
+                PruneInvalidEntries();
+                return modalStack.Count > 0;
+            }
+        }
 
         public void Open(GameObject modal)
         {
-            if (modal == null || modalStack.Contains(modal)) return;
-            modalStack.Push(modal);
+            PruneInvalidEntries();
+            if (modal == null || modalStack.Contains(modal))
+                return;
+
+            modalStack.Add(modal);
             modal.SetActive(true);
             RefreshDimmer();
         }
 
         public bool CloseTop()
         {
-            if (modalStack.Count == 0) return false;
-            CloseEntry(modalStack.Pop());
+            PruneInvalidEntries();
+            if (modalStack.Count == 0)
+                return false;
+
+            int topIndex = modalStack.Count - 1;
+            CloseEntry(modalStack[topIndex]);
+            modalStack.RemoveAt(topIndex);
             RefreshDimmer();
             return true;
         }
@@ -30,30 +45,49 @@ namespace Overworldly.UI
         /// <summary>Closes a modal only when it is the current top entry.</summary>
         public bool Close(GameObject modal)
         {
-            if (modal == null || modalStack.Count == 0 || modalStack.Peek() != modal)
+            PruneInvalidEntries();
+            int topIndex = modalStack.Count - 1;
+            if (modal == null || topIndex < 0 || modalStack[topIndex] != modal)
                 return false;
 
-            CloseEntry(modalStack.Pop());
+            CloseEntry(modalStack[topIndex]);
+            modalStack.RemoveAt(topIndex);
             RefreshDimmer();
             return true;
         }
 
         public void CloseAll()
         {
-            while (modalStack.Count > 0)
-                CloseEntry(modalStack.Pop());
+            for (int i = modalStack.Count - 1; i >= 0; i--)
+                CloseEntry(modalStack[i]);
+
+            modalStack.Clear();
+            RefreshDimmer();
+        }
+
+        private void PruneInvalidEntries()
+        {
+            // A destroyed or externally deactivated modal must not trap Android Back.
+            for (int i = modalStack.Count - 1; i >= 0; i--)
+            {
+                GameObject modal = modalStack[i];
+                if (modal == null || !modal.activeInHierarchy)
+                    modalStack.RemoveAt(i);
+            }
 
             RefreshDimmer();
         }
 
         private static void CloseEntry(GameObject modal)
         {
-            if (modal != null) modal.SetActive(false);
+            if (modal != null)
+                modal.SetActive(false);
         }
 
         private void RefreshDimmer()
         {
-            if (dimmer != null) dimmer.SetActive(modalStack.Count > 0);
+            if (dimmer != null)
+                dimmer.SetActive(modalStack.Count > 0);
         }
     }
 }
