@@ -39,6 +39,12 @@ The confirmation dialog only reports the player's choice through UnityEvents. As
 
 The navigator manages preloaded screen roots; it is not an asynchronous scene loader. Modal entries close in last-in, first-out order. The object hosting either coordinator must not be deactivated while it owns active entries.
 
+## Recent hardening
+
+- `GameButton.SetLoading(false)` now restores the state that existed before loading instead of unconditionally enabling a previously disabled button.
+- `NavigationCoordinator` rejects blank/unknown routes, reports duplicate IDs, and does not discard valid history before confirming a back target.
+- `ModalCoordinator` prunes destroyed or externally deactivated panels so Android Back cannot become trapped by stale entries.
+
 ## Known limitations and next validation
 
 - Visual colours are configurable placeholders, not an approved final art direction.
