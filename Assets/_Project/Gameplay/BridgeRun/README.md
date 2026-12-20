@@ -13,6 +13,8 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `BridgeRunTouchSteering`: first touch starts the run; horizontal drag steers the hero.
 - `BridgeRunHudPresenter`: read-only phase and squad-count HUD binding.
 - `BridgeRunCameraFollow`: lightweight camera follow without a Cinemachine dependency.
+- `BridgeRunPauseCommands`: UI-callable pause/resume adapter.
+- `BridgeRunOutcomeTrigger`: finish/fail trigger that closes the current attempt.
 - `GateTrigger`: applies one gate when the lead hero crosses its trigger; configures a kinematic trigger Rigidbody and re-arms between attempts.
 - `Combat/BridgeEnemyHealth`: minimal enemy health and death handling.
 - `Combat/BridgeProjectile`: forward projectile trigger and damage application.
@@ -41,6 +43,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - Wave markers spawn a lane-distributed group only while Running and re-arm on Ready.
 - Auto-fire creates projectiles only while Running; a projectile damages at most one enemy.
 - Won/Lost are terminal for the attempt. ResetForNextRun returns to Ready and restores the prototype starting squad count.
+- Finish/fail triggers transition only from Running; pause/resume is exposed through void-returning UI command methods.
 - This session does not award currencies, write saves, own combat damage, or implement boss logic. Combat helpers are prototype-only and use Instantiate/Destroy rather than production pooling. Those belong to the owning gameplay/progression services and later slices.
 
 ## Quick rule checks
