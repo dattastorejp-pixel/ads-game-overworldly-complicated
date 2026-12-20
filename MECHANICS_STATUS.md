@@ -2,7 +2,10 @@
 
 Branch: feature/full-mechanics-pass
 
-This is the requested breadth-first implementation pass. The new mobile web game shell is an additional implementation surface; existing Unity source and both prototype files are untouched. The six engines now have connected first-pass runtime rules. A mechanic appearing in the catalogue does not mean it is fully implemented.\n\n## Milestone 1 — six engine pass\nThe six engines have been connected through a versioned registry and typed interaction list. Runtime systems now include combat damage/reactions/status ticks/weapon profiles/ammunition/reload/heat/momentum/enemy affixes and kills; derived build stats/job switching/neural chip placement/loadouts/research; recruitable companions with roles, AI modes and formations; sector/weather/world-state/faction/bounty/bestiary/Nemesis state; base and job EXP/levels/achievements/Chronicle/prestige actions; and habitat production/workers/crafting/offline rewards capped at eight hours. A browser smoke-test page is included at `web/tests.html`; it has not yet been executed in a browser.
+This is the requested breadth-first implementation pass. The new mobile web game shell is an additional implementation surface; existing Unity source and both prototype files are untouched. The six engines now have connected first-pass runtime rules. A mechanic appearing in the catalogue does not mean it is fully implemented.
+
+## Milestone 1 — six engine pass
+The six engines have been connected through a versioned registry and typed interaction list. Runtime systems now include combat damage/reactions/status ticks/weapon profiles/ammunition/reload/heat/momentum/enemy affixes and kills; derived build stats/job switching/neural chip placement/loadouts/research; recruitable companions with roles, AI modes and formations; sector/weather/world-state/faction/bounty/bestiary/Nemesis state; base and job EXP/levels/achievements/Chronicle/prestige actions; and habitat production/workers/crafting/offline rewards capped at eight hours. A browser smoke-test page is included at `web/tests.html`; it has not yet been executed in a browser.
 
 ## Status meanings
 - **Wired (prototype):** usable first-pass behaviour exists in the bridge runner or its panels.
@@ -15,8 +18,8 @@ This is the requested breadth-first implementation pass. The new mobile web game
 | Engine | Coverage | First-pass runtime status |
 |---|---|---|
 | Combat Engine | All README 5.1 topics below | Bridge, gates, squad attacks, enemy waves, boss phases, weapon profiles/ammo/reload, elemental reactions, status damage, heat bands, momentum, enemy affixes, armor/evasion, weather and kill rewards wired; advanced positional/AI/weapon-mod rules scaffolded |
-| Build Engine | All README 5.2 topics below | Six derived attributes, three jobs, upgrades, five loadout slots, weapon selection, research, spatial neural-chip placement and skill unlocks wired; deep passive/gem/implant/relic rules scaffolded |
-| Companion Engine | All README 5.3 topics below | Recruitable Tank/DPS/Support roles, companion attacks/healing, four AI modes, three formations, sync/morale and bandwidth tracking wired; evolution/bonding/capture/Echoes scaffolded |
+| Build Engine | All README 5.2 topics below | Six derived attributes, three jobs, upgrades, five loadout slots, weapon selection, research, spatial neural-chip placement and skill unlocks wired; passive cluster depth, advanced gem triggers, full implant stress rules and relic variety scaffolded |
+| Companion Engine | All README 5.3 topics below | Recruitable Tank/DPS/Support roles, companion attacks/healing, four AI modes, three formations, sync/morale and bandwidth tracking wired; evolution, bonding, weakened-Elite capture and leveling wired; full skill trees/equipment/synergies/Echo patrols scaffolded |
 | World Engine | All README 5.4 topics below | Sector/biome rotation, weather combat effects, world states, faction reputation counters, Elite bounties, bestiary and Nemesis memory/adaptation wired; procedural ecology, economy and deep contracts scaffolded |
 | Progression Engine | All README 5.5 topics below | Base/job EXP and levels, stat/job points, achievements, research, Chronicle, Rebirth, Sector Collapse and gated Simulation Override wired; Lineage/Paragon/seasonal fairness scaffolded |
 | Idle Engine | All README 5.6 topics below | Worker assignment, raw/refined/crafted materials, refining, crafting, timed production, Echo patrol counter and capped offline rewards wired; full queues/idle combat/simulation scaffolded |
