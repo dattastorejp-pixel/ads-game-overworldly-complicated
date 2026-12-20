@@ -108,7 +108,7 @@ namespace Overworldly.EditorTools
             SetObject(actions, "runPreviewButton", hub.transform.Find("RunPreviewButton").GetComponent<GameButton>());
 
             if (TMP_Settings.defaultFontAsset == null)
-                Debug.LogWarning("TextMeshPro default font is missing. Import TMP Essential Resources before validating the UI Playground.");
+                Debug.LogWarning("TextMeshPro default font is missing. Verify uGUI is resolved and its bundled TMP resources are available before validating the UI Playground.");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
