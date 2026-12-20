@@ -199,6 +199,13 @@ namespace Overworldly.EditorTools
                     Error("Button '" + buttons[i].name + "' has no persistent click action.");
             }
 
+            if (pauseCommands.Length == 1 && replayCommands.Length == 1)
+            {
+                CheckButtonAction(buttons, "PauseButton", pauseCommands[0], "Pause", Error);
+                CheckButtonAction(buttons, "ResumeButton", pauseCommands[0], "Resume", Error);
+                CheckButtonAction(buttons, "RetryButton", replayCommands[0], "Replay", Error);
+            }
+
             SafeAreaFitter[] safeAreaFitters = FindAll<SafeAreaFitter>(roots);
             RequireCount(safeAreaFitters.Length, 1, "SafeAreaFitter", Error);
 
@@ -308,6 +315,29 @@ namespace Overworldly.EditorTools
                 if (property == null || property.objectReferenceValue != expected)
                     error($"{typeof(T).Name}.{propertyName} is not wired to the expected reference.");
             }
+        }
+
+        private static void CheckButtonAction(Button[] buttons, string buttonName,
+            Object expectedTarget, string expectedMethod, System.Action<string> error)
+        {
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i].name != buttonName)
+                    continue;
+
+                int listenerCount = buttons[i].onClick.GetPersistentEventCount();
+                for (int listener = 0; listener < listenerCount; listener++)
+                {
+                    if (buttons[i].onClick.GetPersistentTarget(listener) == expectedTarget &&
+                        buttons[i].onClick.GetPersistentMethodName(listener) == expectedMethod)
+                        return;
+                }
+
+                error(buttonName + " is not wired to " + expectedTarget.GetType().Name + "." + expectedMethod + ".");
+                return;
+            }
+
+            error("Expected button '" + buttonName + "' was not found.");
         }
 
         private static void CheckObjectReference(Component component, string propertyName,
