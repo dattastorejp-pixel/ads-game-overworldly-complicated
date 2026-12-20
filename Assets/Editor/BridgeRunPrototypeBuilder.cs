@@ -30,7 +30,19 @@ namespace Overworldly.EditorTools
         [MenuItem("Tools/Overworldly/Build Bridge Run Prototype")]
         public static void Build()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            BuildInternal(true);
+        }
+
+        /// <summary>Non-interactive entry point for cloud automation and deterministic CI builds.</summary>
+        public static void BuildForAutomation()
+        {
+            BuildInternal(false);
+        }
+
+        private static void BuildInternal(bool promptToSaveCurrentScenes)
+        {
+            if (promptToSaveCurrentScenes &&
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
             EnsureFolder(Root + "/Scenes");
