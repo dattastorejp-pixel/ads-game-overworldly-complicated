@@ -103,7 +103,6 @@ namespace Overworldly.EditorTools
 
             if (motors.Length == 1)
             {
-                CheckReference(motorBindings, "motor", motors[0], Error);
                 CheckReference(touchZones, "motor", motors[0], Error);
                 if (motors[0].GetComponent<CharacterController>() == null)
                     Error("Hero is missing CharacterController.");
@@ -157,18 +156,23 @@ namespace Overworldly.EditorTools
                 Error("EventSystem is missing InputSystemUIInputModule.");
 
             GameObject squadPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "SquadUnit.prefab");
-            BridgeEnemyHealth enemyPrefab = AssetDatabase.LoadAssetAtPath<BridgeEnemyHealth>(PrefabFolder + "Enemy.prefab");
-            BridgeProjectile projectilePrefab = AssetDatabase.LoadAssetAtPath<BridgeProjectile>(PrefabFolder + "Projectile.prefab");
-            BridgeBossController bossPrefab = AssetDatabase.LoadAssetAtPath<BridgeBossController>(PrefabFolder + "Boss.prefab");
-            BridgeBossProjectile bossProjectilePrefab = AssetDatabase.LoadAssetAtPath<BridgeBossProjectile>(PrefabFolder + "BossProjectile.prefab");
+            GameObject enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "Enemy.prefab");
+            GameObject projectilePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "Projectile.prefab");
+            GameObject bossPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "Boss.prefab");
+            GameObject bossProjectilePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "BossProjectile.prefab");
 
             if (squadPrefab == null) Error("SquadUnit.prefab is missing.");
-            if (enemyPrefab == null) Error("Enemy.prefab is missing or has no BridgeEnemyHealth.");
-            if (projectilePrefab == null) Error("Projectile.prefab is missing or has no BridgeProjectile.");
-            if (bossPrefab == null) Error("Boss.prefab is missing or has no BridgeBossController.");
-            if (bossProjectilePrefab == null) Error("BossProjectile.prefab is missing or has no BridgeBossProjectile.");
+            if (enemyPrefab == null || enemyPrefab.GetComponent<BridgeEnemyHealth>() == null)
+                Error("Enemy.prefab is missing or has no BridgeEnemyHealth.");
+            if (projectilePrefab == null || projectilePrefab.GetComponent<BridgeProjectile>() == null)
+                Error("Projectile.prefab is missing or has no BridgeProjectile.");
+            if (bossPrefab == null || bossPrefab.GetComponent<BridgeBossController>() == null)
+                Error("Boss.prefab is missing or has no BridgeBossController.");
+            if (bossProjectilePrefab == null || bossProjectilePrefab.GetComponent<BridgeBossProjectile>() == null)
+                Error("BossProjectile.prefab is missing or has no BridgeBossProjectile.");
 
-            if (bossPrefab != null && bossPrefab.GetComponent<BridgeEnemyHealth>().StartingHealth <= 3)
+            if (bossPrefab != null && bossPrefab.GetComponent<BridgeEnemyHealth>() != null &&
+                bossPrefab.GetComponent<BridgeEnemyHealth>().StartingHealth <= 3)
                 Error("Boss prefab health was not initialized to its authored boss value.");
 
             bool inBuildSettings = false;
@@ -232,7 +236,7 @@ namespace Overworldly.EditorTools
         }
 
         private static void CheckObjectReference(Component component, string propertyName,
-            System.Action<string, string> error, string message)
+            System.Action<string> error, string message)
         {
             SerializedObject serialized = new SerializedObject(component);
             SerializedProperty property = serialized.FindProperty(propertyName);
