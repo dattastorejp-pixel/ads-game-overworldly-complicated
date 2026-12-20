@@ -1,0 +1,532 @@
+#if UNITY_EDITOR
+using System.IO;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+using Overworldly.Gameplay.BridgeRun;
+using Overworldly.UI;
+
+namespace Overworldly.EditorTools
+{
+    /// <summary>
+    /// Generates a disposable, primitive-based Bridge Run prototype scene and its data/prefab assets.
+    /// Run from Tools > Overworldly > Build Bridge Run Prototype.
+    /// </summary>
+    public static class BridgeRunPrototypeBuilder
+    {
+        private const string Root = "Assets/_Project";
+        private const string ScenePath = Root + "/Scenes/BridgeRun_Prototype.unity";
+        private const string GateFolder = Root + "/Data/BridgeRun/Gates";
+        private const string PrefabFolder = Root + "/Prefabs/BridgeRun";
+
+        [MenuItem("Tools/Overworldly/Build Bridge Run Prototype")]
+        public static void Build()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            EnsureFolder(Root + "/Scenes");
+            EnsureFolder(GateFolder);
+            EnsureFolder(PrefabFolder);
+
+            GateDefinition addFive = CreateGateAsset("Gate_Add_5", "Recruit +5", GateOperation.Add, 5);
+            GateDefinition subtractThree = CreateGateAsset("Gate_Subtract_3", "Attrition −3", GateOperation.Subtract, 3);
+            GateDefinition multiplyTwo = CreateGateAsset("Gate_Multiply_2", "Replication ×2", GateOperation.Multiply, 2);
+            GateDefinition addTwo = CreateGateAsset("Gate_Add_2", "Recruit +2", GateOperation.Add, 2);
+            GateDefinition subtractOne = CreateGateAsset("Gate_Subtract_1", "Attrition −1", GateOperation.Subtract, 1);
+            GateDefinition addTen = CreateGateAsset("Gate_Add_10", "Recruit +10", GateOperation.Add, 10);
+
+            BridgeEnemyHealth enemyPrefab = CreateEnemyPrefab();
+            BridgeProjectile projectilePrefab = CreateProjectilePrefab();
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject lightObject = new GameObject("Directional Light", typeof(Light));
+            Light light = lightObject.GetComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.15f;
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            GameObject root = new GameObject("BridgeRun_Root");
+            BridgeRunSession session = root.AddComponent<BridgeRunSession>();
+
+            GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            hero.name = "Hero";
+            hero.transform.SetParent(root.transform, false);
+            hero.transform.position = Vector3.zero;
+            Collider primitiveCollider = hero.GetComponent<Collider>();
+            Object.DestroyImmediate(primitiveCollider);
+
+            CharacterController characterController = hero.AddComponent<CharacterController>();
+            characterController.height = 2f;
+            characterController.radius = 0.5f;
+            characterController.center = new Vector3(0f, 1f, 0f);
+            characterController.stepOffset = 0.3f;
+
+            BridgeRunnerMotor motor = hero.AddComponent<BridgeRunnerMotor>();
+            BridgeRunMotorBinding motorBinding = hero.AddComponent<BridgeRunMotorBinding>();
+
+            GameObject muzzleObject = new GameObject("Muzzle");
+            muzzleObject.transform.SetParent(hero.transform, false);
+            muzzleObject.transform.localPosition = new Vector3(0f, 1f, 0.8f);
+
+            BridgeAutoWeapon weapon = hero.AddComponent<BridgeAutoWeapon>();
+            SetObject(weapon, "session", session);
+            SetObject(weapon, "muzzle", muzzleObject.transform);
+            SetObject(weapon, "projectilePrefab", projectilePrefab);
+            SetObject(motorBinding, "session", session);
+
+            GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = new Vector3(0f, 7f, -10f);
+            BridgeRunCameraFollow cameraFollow = cameraObject.AddComponent<BridgeRunCameraFollow>();
+            GameObject cameraTarget = new GameObject("CameraTarget");
+            cameraTarget.transform.SetParent(hero.transform, false);
+            cameraTarget.transform.localPosition = new Vector3(0f, 1f, 0f);
+            SetObject(cameraFollow, "target", cameraTarget.transform);
+
+            GameObject bridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bridge.name = "Bridge";
+            bridge.transform.SetParent(root.transform, false);
+            bridge.transform.position = new Vector3(0f, -0.25f, 40f);
+            bridge.transform.localScale = new Vector3(8f, 0.5f, 90f);
+
+            CreateGateRow(root.transform, session, 12f, addFive, subtractThree, "GateRow_01");
+            CreateGateRow(root.transform, session, 28f, multiplyTwo, addTwo, "GateRow_02");
+            CreateGateRow(root.transform, session, 44f, addTen, subtractOne, "GateRow_03");
+
+            GameObject spawnerObject = new GameObject("EnemyWaveSpawner");
+            spawnerObject.transform.SetParent(root.transform, false);
+            BridgeEnemyWaveSpawner spawner = spawnerObject.AddComponent<BridgeEnemyWaveSpawner>();
+            SetObject(spawner, "session", session);
+            SetObject(spawner, "hero", hero.transform);
+            SetObject(spawner, "enemyPrefab", enemyPrefab);
+            SetInt(spawner, "enemyCount", 3);
+            SetFloat(spawner, "spawnDistance", 18f);
+            SetFloat(spawner, "rowSpacing", 2f);
+            SetFloatArray(spawner, "laneOffsets", new[] { -2f, 0f, 2f });
+
+            CreateWaveMarker(root.transform, session, spawner, 18f, "WaveMarker_01");
+            CreateWaveMarker(root.transform, session, spawner, 38f, "WaveMarker_02");
+            CreateOutcomeMarker(root.transform, session, 76f, "FinishMarker", RunOutcome.Clear);
+
+            BridgeRunPauseCommands pauseCommands = root.AddComponent<BridgeRunPauseCommands>();
+            SetObject(pauseCommands, "session", session);
+            BridgeRunReplayCommands replayCommands = root.AddComponent<BridgeRunReplayCommands>();
+            SetObject(replayCommands, "session", session);
+
+            Canvas canvas = CreateCanvas();
+            CreateTouchZone(canvas.transform, session, motor);
+
+            GameObject hudObject = CreateRectObject("HUD", canvas.transform);
+            Stretch((RectTransform)hudObject.transform);
+            TMP_Text squadLabel = CreateText("SquadCount", hudObject.transform, "SQUAD  003",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -32f),
+                new Vector2(300f, 48f), 30f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text phaseLabel = CreateText("RunStatus", hudObject.transform, "READY",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -82f),
+                new Vector2(300f, 42f), 24f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text killsLabel = CreateText("Kills", hudObject.transform, "DEFEATED  00",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -128f),
+                new Vector2(300f, 40f), 22f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text rewardLabel = CreateText("Reward", hudObject.transform, "CREDITS  +000",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -172f),
+                new Vector2(320f, 40f), 22f, TextAlignmentOptions.MidlineLeft);
+
+            GameObject pausePanel = CreatePanel("PausePanel", hudObject.transform,
+                new Vector2(500f, 280f), new Color(0.035f, 0.055f, 0.08f, 0.96f));
+            CreateText("PauseTitle", pausePanel.transform, "RUN PAUSED",
+                new Vector2(0.08f, 0.62f), new Vector2(0.92f, 0.9f),
+                Vector2.zero, Vector2.zero, 34f, TextAlignmentOptions.Center);
+            CreateButton("ResumeButton", pausePanel.transform, "RESUME",
+                new Vector2(0.22f, 0.12f), new Vector2(0.78f, 0.42f),
+                GameButtonStyle.Primary, pauseCommands.Resume);
+            pausePanel.SetActive(false);
+
+            GameObject resultPanel = CreatePanel("ResultPanel", hudObject.transform,
+                new Vector2(600f, 360f), new Color(0.035f, 0.055f, 0.08f, 0.97f));
+            TMP_Text resultTitle = CreateText("ResultTitle", resultPanel.transform, "RUN CLEARED",
+                new Vector2(0.08f, 0.58f), new Vector2(0.92f, 0.9f),
+                Vector2.zero, Vector2.zero, 38f, TextAlignmentOptions.Center);
+            CreateButton("RetryButton", resultPanel.transform, "RUN AGAIN",
+                new Vector2(0.18f, 0.1f), new Vector2(0.82f, 0.42f),
+                GameButtonStyle.Primary, replayCommands.Replay);
+            resultPanel.SetActive(false);
+
+            BridgeRunHudPresenter hudPresenter = hudObject.AddComponent<BridgeRunHudPresenter>();
+            SetObject(hudPresenter, "session", session);
+            SetObject(hudPresenter, "squadCountLabel", squadLabel);
+            SetObject(hudPresenter, "phaseLabel", phaseLabel);
+            SetObject(hudPresenter, "killsLabel", killsLabel);
+            SetObject(hudPresenter, "rewardLabel", rewardLabel);
+            SetObject(hudPresenter, "resultTitleLabel", resultTitle);
+            SetObject(hudPresenter, "resultPanel", resultPanel);
+            SetObject(hudPresenter, "pausePanel", pausePanel);
+
+            CreateButton("PauseButton", canvas.transform, "PAUSE",
+                new Vector2(1f, 1f), new Vector2(1f, 1f),
+                GameButtonStyle.Secondary, pauseCommands.Pause,
+                new Vector2(-36f, -34f), new Vector2(170f, 62f));
+
+            GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
+            eventSystemObject.AddComponent<InputSystemUIInputModule>();
+
+            if (TMP_Settings.defaultFontAsset == null)
+                Debug.LogWarning("TextMeshPro default font is missing. Import TMP Essential Resources, then rebuild the prototype scene.");
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.Refresh();
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+            Debug.Log("Bridge Run prototype generated at " + ScenePath);
+        }
+
+        private static Canvas CreateCanvas()
+        {
+            GameObject canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            return canvas;
+        }
+
+        private static void CreateTouchZone(Transform canvas, BridgeRunSession session, BridgeRunnerMotor motor)
+        {
+            GameObject zone = new GameObject("TouchSteeringZone", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image));
+            zone.transform.SetParent(canvas, false);
+            RectTransform rect = (RectTransform)zone.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = new Vector2(1f, 0.48f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            Image image = zone.GetComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0f);
+            image.raycastTarget = true;
+
+            BridgeRunTouchSteering steering = zone.AddComponent<BridgeRunTouchSteering>();
+            SetObject(steering, "session", session);
+            SetObject(steering, "motor", motor);
+        }
+
+        private static void CreateGateRow(Transform root, BridgeRunSession session, float z,
+            GateDefinition leftGate, GateDefinition rightGate, string rowName)
+        {
+            GameObject row = new GameObject(rowName);
+            row.transform.SetParent(root, false);
+            row.transform.localPosition = new Vector3(0f, 0f, z);
+
+            CreateGateVolume(row.transform, session, leftGate, -1.5f, "Gate_Left");
+            CreateGateVolume(row.transform, session, rightGate, 1.5f, "Gate_Right");
+        }
+
+        private static void CreateGateVolume(Transform parent, BridgeRunSession session,
+            GateDefinition definition, float x, string name)
+        {
+            GameObject gate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            gate.name = name;
+            gate.transform.SetParent(parent, false);
+            gate.transform.localPosition = new Vector3(x, 1f, 0f);
+            gate.transform.localScale = new Vector3(1.6f, 2f, 1.2f);
+
+            Collider collider = gate.GetComponent<Collider>();
+            collider.isTrigger = true;
+            Rigidbody body = gate.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            GateTrigger trigger = gate.AddComponent<GateTrigger>();
+            SetObject(trigger, "gate", definition);
+            SetObject(trigger, "session", session);
+        }
+
+        private static void CreateWaveMarker(Transform root, BridgeRunSession session,
+            BridgeEnemyWaveSpawner spawner, float z, string name)
+        {
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.name = name;
+            marker.transform.SetParent(root, false);
+            marker.transform.localPosition = new Vector3(0f, 1f, z);
+            marker.transform.localScale = new Vector3(8f, 2f, 1f);
+
+            Collider collider = marker.GetComponent<Collider>();
+            collider.isTrigger = true;
+            Rigidbody body = marker.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            BridgeEnemyWaveTrigger trigger = marker.AddComponent<BridgeEnemyWaveTrigger>();
+            SetObject(trigger, "session", session);
+            SetObject(trigger, "spawner", spawner);
+        }
+
+        private static void CreateOutcomeMarker(Transform root, BridgeRunSession session,
+            float z, string name, RunOutcome outcome)
+        {
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.name = name;
+            marker.transform.SetParent(root, false);
+            marker.transform.localPosition = new Vector3(0f, 1f, z);
+            marker.transform.localScale = new Vector3(8f, 2f, 1f);
+
+            Collider collider = marker.GetComponent<Collider>();
+            collider.isTrigger = true;
+            Rigidbody body = marker.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            BridgeRunOutcomeTrigger trigger = marker.AddComponent<BridgeRunOutcomeTrigger>();
+            SetObject(trigger, "session", session);
+            SetEnum(trigger, "outcome", (int)outcome);
+        }
+
+        private static BridgeEnemyHealth CreateEnemyPrefab()
+        {
+            string path = PrefabFolder + "/Enemy.prefab";
+            BridgeEnemyHealth existing = AssetDatabase.LoadAssetAtPath<BridgeEnemyHealth>(path);
+            if (existing != null)
+                return existing;
+
+            GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            enemy.name = "Enemy";
+            BridgeEnemyHealth health = enemy.AddComponent<BridgeEnemyHealth>();
+            SetInt(health, "startingHealth", 3);
+            BridgeEnemyHealth prefab = PrefabUtility.SaveAsPrefabAsset(enemy, path)
+                .GetComponent<BridgeEnemyHealth>();
+            Object.DestroyImmediate(enemy);
+            return prefab;
+        }
+
+        private static BridgeProjectile CreateProjectilePrefab()
+        {
+            string path = PrefabFolder + "/Projectile.prefab";
+            BridgeProjectile existing = AssetDatabase.LoadAssetAtPath<BridgeProjectile>(path);
+            if (existing != null)
+                return existing;
+
+            GameObject projectile = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            projectile.name = "Projectile";
+            projectile.transform.localScale = Vector3.one * 0.22f;
+            projectile.GetComponent<Collider>().isTrigger = true;
+
+            Rigidbody body = projectile.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            BridgeProjectile projectileComponent = projectile.AddComponent<BridgeProjectile>();
+            BridgeProjectile prefab = PrefabUtility.SaveAsPrefabAsset(projectile, path)
+                .GetComponent<BridgeProjectile>();
+            Object.DestroyImmediate(projectile);
+            return prefab;
+        }
+
+        private static GateDefinition CreateGateAsset(string fileName, string displayName,
+            GateOperation operation, int operand)
+        {
+            string path = GateFolder + "/" + fileName + ".asset";
+            GateDefinition asset = AssetDatabase.LoadAssetAtPath<GateDefinition>(path);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<GateDefinition>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+
+            SetString(asset, "displayName", displayName);
+            SetEnum(asset, "operation", (int)operation);
+            SetInt(asset, "operand", operand);
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
+
+        private static GameObject CreatePanel(string name, Transform parent, Vector2 size, Color color)
+        {
+            GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)panel.transform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = Vector2.zero;
+            panel.GetComponent<Image>().color = color;
+            return panel;
+        }
+
+        private static GameObject CreateButton(string name, Transform parent, string label,
+            Vector2 anchorMin, Vector2 anchorMax, GameButtonStyle style, UnityEngine.Events.UnityAction action,
+            Vector2? anchoredPosition = null, Vector2? size = null)
+        {
+            GameObject buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer),
+                typeof(Image), typeof(Button), typeof(GameButton));
+            buttonObject.transform.SetParent(parent, false);
+
+            RectTransform rect = (RectTransform)buttonObject.transform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition ?? Vector2.zero;
+            rect.sizeDelta = size ?? new Vector2(300f, 84f);
+
+            Image background = buttonObject.GetComponent<Image>();
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = background;
+            GameButton gameButton = buttonObject.GetComponent<GameButton>();
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(buttonObject.transform, false);
+            RectTransform labelRect = (RectTransform)labelObject.transform;
+            Stretch(labelRect);
+            TMP_Text labelText = labelObject.GetComponent<TMP_Text>();
+            labelText.text = label;
+            labelText.fontSize = 25f;
+            labelText.alignment = TextAlignmentOptions.Center;
+            if (TMP_Settings.defaultFontAsset != null)
+                labelText.font = TMP_Settings.defaultFontAsset;
+
+            SerializedObject serialized = new SerializedObject(gameButton);
+            serialized.FindProperty("button").objectReferenceValue = button;
+            serialized.FindProperty("background").objectReferenceValue = background;
+            serialized.FindProperty("label").objectReferenceValue = labelText;
+            serialized.FindProperty("style").enumValueIndex = (int)style;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            button.onClick.AddListener(action);
+            return buttonObject;
+        }
+
+        private static TMP_Text CreateText(string name, Transform parent, string value,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, Vector2 size,
+            float fontSize, TextAlignmentOptions alignment)
+        {
+            GameObject textObject = new GameObject(name, typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(parent, false);
+
+            RectTransform rect = (RectTransform)textObject.transform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(anchorMin.x, anchorMax.y);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+
+            TMP_Text text = textObject.GetComponent<TMP_Text>();
+            text.text = value;
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = alignment;
+            if (TMP_Settings.defaultFontAsset != null)
+                text.font = TMP_Settings.defaultFontAsset;
+            return text;
+        }
+
+        private static GameObject CreateRectObject(string name, Transform parent)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return go;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void SetObject(Object target, string propertyName, Object value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null)
+            {
+                property.objectReferenceValue = value;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetInt(Object target, string propertyName, int value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null)
+            {
+                property.intValue = value;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetFloat(Object target, string propertyName, float value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null)
+            {
+                property.floatValue = value;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetFloatArray(Object target, string propertyName, float[] values)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null || !property.isArray)
+                return;
+
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).floatValue = values[i];
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetString(Object target, string propertyName, string value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null)
+            {
+                property.stringValue = value;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetEnum(Object target, string propertyName, int value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null)
+            {
+                property.enumValueIndex = value;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+                return;
+
+            string parent = Path.GetDirectoryName(path)?.Replace("\\", "/");
+            string folderName = Path.GetFileName(path);
+            if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
+                EnsureFolder(parent);
+
+            if (!string.IsNullOrEmpty(parent))
+                AssetDatabase.CreateFolder(parent, folderName);
+        }
+    }
+}
+#endif
