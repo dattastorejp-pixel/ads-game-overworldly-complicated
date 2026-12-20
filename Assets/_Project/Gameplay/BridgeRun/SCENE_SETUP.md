@@ -10,10 +10,23 @@ BridgeRun_Prototype
 ├── Main Camera (BridgeRunCameraFollow)
 ├── BridgeRun_Root
 │   ├── Session (BridgeRunSession)
+│   ├── EnemyWaveSpawner (BridgeEnemyWaveSpawner)
 │   ├── Hero (Capsule)
 │   │   ├── CharacterController
 │   │   ├── BridgeRunnerMotor
-│   │   └── BridgeRunMotorBinding
+│   │   ├── BridgeRunMotorBinding
+│   │   ├── BridgeAutoWeapon
+│   │   └── Muzzle (Transform)
+│   ├── ProjectilePrefab (Sphere prefab)
+│   │   ├── SphereCollider (trigger)
+│   │   ├── Rigidbody (kinematic)
+│   │   └── BridgeProjectile
+│   ├── EnemyPrefab (Capsule prefab)
+│   │   ├── CapsuleCollider
+│   │   └── BridgeEnemyHealth
+│   ├── WaveMarker_01 (Cube trigger + BridgeEnemyWaveTrigger)
+│   └── WaveMarker_02 (Cube trigger + BridgeEnemyWaveTrigger)
+
 │   ├── Bridge (Cube)
 │   ├── Gate_Add (Cube trigger)
 │   │   └── GateTrigger
@@ -45,11 +58,15 @@ BridgeRun_Prototype
    - `Subtract −1`
    - `Add +10`
 7. Build three gate rows at increasing Z positions. Each row has a left and right trigger lane at approximately X = −1.5 and X = +1.5. Assign the row pairs as: Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Keep each trigger about 1.5–2 units wide so the hero can choose one lane without touching both. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
-8. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
-9. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
-10. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
-11. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, and RunStatus TMP references. It subscribes to the session events and remains read-only.
-12. Save the scene and test with mouse drag in Editor, then touch drag on Android.
+8. Create a simple enemy Capsule prefab with a CapsuleCollider and `BridgeEnemyHealth`. Set starting health to 3. Create a small Sphere projectile prefab with a trigger SphereCollider, kinematic Rigidbody, and `BridgeProjectile`.
+9. Add an empty `EnemyWaveSpawner` object with `BridgeEnemyWaveSpawner`. Assign the session, hero Transform, and enemy prefab. Start with three enemies and lane offsets −2, 0, +2.
+10. Add one or two wave marker volumes along the bridge after the first gate row. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Each marker spawns a group ahead of the hero.
+11. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add `BridgeAutoWeapon` to the hero and assign the session, muzzle, and projectile prefab. Set fire interval near 0.45 seconds and projectile speed near 24.
+12. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
+13. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
+14. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
+15. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, and RunStatus TMP references. It subscribes to the session events and remains read-only.
+16. Save the scene and test with mouse drag in Editor, then touch drag on Android.
 
 ## Expected first-play behavior
 
@@ -58,10 +75,12 @@ BridgeRun_Prototype
 - Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
 - Each gate row presents a left/right choice; steering across the bridge selects one effect in each row.
 - Crossing the +5, ×2, −3, +2, +10, or −1 gate updates the supporting squad count.
+- Wave markers spawn enemies ahead of the hero; the hero automatically fires forward while the run is active.
+- Projectiles damage enemy health and destroy defeated targets.
 - Gate effects are one-shot per attempt, only apply during Running, and re-arm when the session resets to Ready.
 - Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
 - The lead hero remains the movement authority and stays visually distinct from the squad count.
 
 ## Current limitations
 
-This harness does not yet include enemy waves, hero attacks, squad visuals, pickups, boss encounters, reward calculation, persistent saves, camera follow, animation, or production pause/results screens. Add those as separate vertical slices after this loop is stable. Do not hide missing gameplay behind placeholder UI.
+This harness includes a deliberately simple enemy wave, forward auto-fire, and target health. It still does not include squad visuals or autonomous squad attacks, enemy attacks, pickups, boss encounters, reward calculation, persistent saves, animation, or production pause/results screens. Projectile and enemy spawning currently use Instantiate/Destroy; replace them with pooling before increasing entity counts. Add the remaining systems as separate vertical slices after this loop is stable. Do not hide missing gameplay behind placeholder UI.
