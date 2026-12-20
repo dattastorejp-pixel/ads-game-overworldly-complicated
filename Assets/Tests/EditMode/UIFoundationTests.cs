@@ -87,8 +87,8 @@ namespace Overworldly.Tests.UI
             serialized.FindProperty("initialScreenId").stringValue = "hub";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            navigationHost.SetActive(true);
             navigation.SendMessage("Awake");
+            navigationHost.SetActive(true);
 
             Assert.That(navigation.CurrentScreenId, Is.EqualTo("hub"));
             Assert.That(hubScreen.activeSelf, Is.True);
@@ -154,8 +154,8 @@ namespace Overworldly.Tests.UI
             serialized.FindProperty("label").objectReferenceValue = labelObject.GetComponent<TMP_Text>();
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            buttonHost.SetActive(true);
             gameButton.SendMessage("Awake");
+            buttonHost.SetActive(true);
             return gameButton;
         }
 
