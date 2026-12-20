@@ -32,7 +32,7 @@ for(let i=0;i<Math.min(state.squad-1,18);i++){let a=i%6,row=Math.floor(i/6)+1;ct
 function update(){if(state.running&&!state.paused){state.tick++;state.distance+=.7;engines.tick(state.enemies);if(state.tick%70===0)spawn();if(state.tick%160===0)gatePair();
 state.enemies.forEach(e=>{e.y+=e.speed*(state.world.weather==="Acid Rain"?1.12:1);if(e.y>.82){const stats=engines.stats(),raw=e.attack-stats.armor*.12;if(rand()>stats.evasion)state.hp-=Math.max(1,raw);e.y=1.1}});
 state.enemies=state.enemies.filter(e=>e.y<1.1&&e.hp>0);
-if(state.tick%24===0&&state.enemies.length){const target=state.enemies[0],elements=definitions.damage,element=elements[Math.floor(rand()*elements.length)];engines.damage(target,state.power+state.squad*.08+state.combat.momentum*.025,element)}
+if(state.tick%24===0&&state.enemies.length){const target=state.enemies[0],elements=definitions.damage,element=elements[Math.floor(rand()*elements.length)];engines.damage(target,state.power+state.squad*.08+state.combat.momentum*.025,element);engines.resolveKills(state.enemies)}
 if(state.distance>90&&!state.boss){state.boss={hp:220+state.level*45,max:220+state.level*45,phase:1};$("#bossbar").style.display="block";$("#runNote").textContent="SECTOR BOSS — adapt your damage type"}
 if(state.boss){let hit=state.power*.12+state.combat.momentum*.015;state.boss.hp-=hit;if(state.boss.hp<state.boss.max*.5)state.boss.phase=2;if(state.boss.hp<=0){state.boss=null;$("#bossbar").style.display="none";state.sector++;state.resources.cores+=2;state.world.factions.Transit++;engines.log("boss","Sector Warden defeated");finish(true)}}
 if(state.hp<=0)finish(false);
@@ -55,7 +55,9 @@ panel.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{engines.setJob(b.
 panel.querySelectorAll("[data-recruit]").forEach(b=>b.onclick=()=>{if(engines.recruit(b.dataset.recruit)){updateHud();showPanel("companions")}});
 panel.querySelectorAll("[data-prestige]").forEach(b=>b.onclick=()=>{if(engines.prestige(b.dataset.prestige)){updateHud();showPanel("progression")}});
 const bind=(s,fn)=>{const el=$(s);if(el)el.onclick=fn};
-bind("#chip",()=>{if(state.resources.scrap>=5){state.resources.scrap-=5;state.neural.chips.push({polarity:definitions.neuralPolarities[state.neural.chips.length%3],power:1});state.neural.heat+=5;showPanel("build");save()}});
+bind("#chip",()=>{if(engines.installChip())showPanel("build")});
+ panel.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{engines.setWeapon(b.dataset.weapon);showPanel("build")});
+ panel.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{if(engines.unlockSkill(b.dataset.skill))showPanel("build")});
 bind("#saveLoadout",()=>{state.loadouts[state.activeLoadout]={job:state.job,attributes:{...state.attributes},upgrades:{...state.upgrades},weapon:state.weapon};save();$("#runNote").textContent="Loadout saved"});
 bind("#loadLoadout",()=>{const l=state.loadouts[state.activeLoadout];if(l){state.job=l.job;state.attributes=l.attributes;state.upgrades=l.upgrades;state.weapon=l.weapon;save();showPanel("build")}});
 bind("#research",()=>{if(engines.research())showPanel("build")});
@@ -64,7 +66,7 @@ bind("#formation",()=>{state.formation=definitions.formations[(definitions.forma
 bind("#weather",()=>{engines.worldEvent("weather");showPanel("world")});
 bind("#contract",()=>{engines.worldEvent("contract");showPanel("world")});
 bind("#worldstate",()=>{engines.worldEvent("state");showPanel("world")});
-bind("#contractComplete",()=>{const c=state.world.contracts.find(x=>!x.done);if(c){c.done=true;state.gold+=c.reward;state.world.factions.Transit+=2;engines.log("contract","Bounty completed");save();showPanel("world")}});
+bind("#contractComplete",()=>{const c=state.world.contracts.find(x=>!x.done&&x.ready);if(c){c.done=true;state.gold+=c.reward;state.world.factions.Transit+=2;engines.log("contract","Bounty completed");save();showPanel("world")}});
 bind("#worker",()=>{if(state.gold>=5){state.gold-=5;state.idle.workers++;showPanel("idle");save()}});
 bind("#refine",()=>{if(state.idle.materials.raw>=5){state.idle.materials.raw-=5;state.idle.materials.refined+=3;showPanel("idle");save()}});
 bind("#craft",()=>{if(state.idle.materials.refined>=3){state.idle.materials.refined-=3;state.idle.materials.crafted++;state.gold+=4;showPanel("idle");save()}});
