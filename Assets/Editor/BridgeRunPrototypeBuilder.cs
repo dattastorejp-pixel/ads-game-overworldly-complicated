@@ -65,6 +65,7 @@ namespace Overworldly.EditorTools
             GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             hero.SetActive(false);
             hero.name = "Hero";
+            hero.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Hero_Cyan", new Color(0.18f, 0.82f, 0.96f));
             hero.transform.SetParent(root.transform, false);
             hero.transform.position = new Vector3(0f, 1f, 0f);
             Collider primitiveCollider = hero.GetComponent<Collider>();
@@ -112,6 +113,7 @@ namespace Overworldly.EditorTools
             bridge.transform.SetParent(root.transform, false);
             bridge.transform.position = new Vector3(0f, -0.25f, 52f);
             bridge.transform.localScale = new Vector3(8f, 0.5f, 110f);
+            bridge.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Bridge_Slate", new Color(0.055f, 0.09f, 0.15f));
 
             CreateGateRow(root.transform, session, 12f, addFive, subtractThree, "GateRow_01");
             CreateGateRow(root.transform, session, 28f, multiplyTwo, addTwo, "GateRow_02");
@@ -327,6 +329,7 @@ namespace Overworldly.EditorTools
             marker.transform.SetParent(root, false);
             marker.transform.localPosition = new Vector3(0f, 1f, z);
             marker.transform.localScale = new Vector3(8f, 2f, 1f);
+            marker.GetComponent<Renderer>().enabled = false;
 
             Collider collider = marker.GetComponent<Collider>();
             collider.isTrigger = true;
@@ -337,6 +340,7 @@ namespace Overworldly.EditorTools
             BridgeEnemyWaveTrigger trigger = marker.AddComponent<BridgeEnemyWaveTrigger>();
             SetObject(trigger, "session", session);
             SetObject(trigger, "spawner", spawner);
+            CreateWorldLabel(root, name + "_Label", "ENEMY WAVE", new Vector3(0f, 2.4f, z));
             marker.SetActive(true);
         }
 
@@ -349,6 +353,7 @@ namespace Overworldly.EditorTools
             marker.transform.SetParent(root, false);
             marker.transform.localPosition = new Vector3(0f, 1f, z);
             marker.transform.localScale = new Vector3(8f, 2f, 1f);
+            marker.GetComponent<Renderer>().enabled = false;
 
             Collider collider = marker.GetComponent<Collider>();
             collider.isTrigger = true;
@@ -360,6 +365,7 @@ namespace Overworldly.EditorTools
             SetObject(trigger, "session", session);
             SetEnum(trigger, "outcome", (int)outcome);
             SetObject(trigger, "requiredBossSpawner", requiredBossSpawner);
+            CreateWorldLabel(root, name + "_Label", outcome == RunOutcome.Clear ? "FINISH" : "DANGER", new Vector3(0f, 2.4f, z));
             marker.SetActive(true);
         }
 
@@ -382,7 +388,23 @@ namespace Overworldly.EditorTools
             BridgeBossSpawnTrigger trigger = marker.AddComponent<BridgeBossSpawnTrigger>();
             SetObject(trigger, "session", session);
             SetObject(trigger, "spawner", spawner);
+            CreateWorldLabel(root, name + "_Label", "BOSS ENCOUNTER", new Vector3(0f, 2.4f, z));
             marker.SetActive(true);
+        }
+
+        private static void CreateWorldLabel(Transform parent, string name, string value, Vector3 localPosition)
+        {
+            GameObject labelObject = new GameObject(name, typeof(TextMeshPro));
+            labelObject.transform.SetParent(parent, false);
+            labelObject.transform.localPosition = localPosition;
+            labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TextMeshPro label = labelObject.GetComponent<TextMeshPro>();
+            label.text = value;
+            label.fontSize = 24f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            if (TMP_Settings.defaultFontAsset != null)
+                label.font = TMP_Settings.defaultFontAsset;
         }
 
         private static BridgeEnemyHealth CreateEnemyPrefab()
@@ -399,6 +421,7 @@ namespace Overworldly.EditorTools
             GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             enemy.SetActive(false);
             enemy.name = "Enemy";
+            enemy.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Enemy_Crimson", new Color(0.78f, 0.18f, 0.22f));
             BridgeEnemyHealth health = enemy.AddComponent<BridgeEnemyHealth>();
             SetInt(health, "startingHealth", 3);
             enemy.SetActive(true);
@@ -422,6 +445,7 @@ namespace Overworldly.EditorTools
             GameObject projectile = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             projectile.name = "Projectile";
             projectile.transform.localScale = Vector3.one * 0.22f;
+            projectile.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Projectile_Cyan", new Color(0.2f, 0.85f, 1f));
             projectile.GetComponent<Collider>().isTrigger = true;
 
             Rigidbody body = projectile.AddComponent<Rigidbody>();
