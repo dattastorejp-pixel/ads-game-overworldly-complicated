@@ -61,7 +61,7 @@ Prefab assets (not scene children):
 2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8 so the camera shows the bridge ahead.
 3. Create a long, narrow Cube for the bridge at position (0, −0.25, 40) with scale about (8, 0.5, 90). Its top surface is Y=0 and its length runs along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
-5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off; use laneHalfWidth near 3 and forwardSpeed near 6.
+5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to both bindings and the collider-free SquadUnit prefab to BridgeSquadVisuals. Leave `moveOnStart` off; use laneHalfWidth near 3 and forwardSpeed near 6.
 6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
    - `Add +5`
    - `Subtract −3`
@@ -70,7 +70,7 @@ Prefab assets (not scene children):
    - `Subtract −1`
    - `Add +10`
 7. Build three gate rows at Z = 12, 28, and 44. Each row has a left and right trigger lane at approximately X = −1.5 and X = +1.5. Assign the row pairs as: Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Keep each trigger about 1.5–2 units wide so the hero can choose one lane without touching both. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
-8. Create a simple enemy Capsule prefab with a CapsuleCollider and `BridgeEnemyHealth`. Set starting health to 3. Create a small Sphere projectile prefab with a trigger SphereCollider, kinematic Rigidbody, and `BridgeProjectile`.
+8. Create a collider-free cyan Sphere prefab for `BridgeSquadVisuals`. Create a simple enemy Capsule prefab with a CapsuleCollider and `BridgeEnemyHealth`; set starting health to 3. Create a small Sphere projectile prefab with a trigger SphereCollider, kinematic Rigidbody, and `BridgeProjectile`.
 9. Add an empty `EnemyWaveSpawner` object with `BridgeEnemyWaveSpawner`. Assign the session, hero Transform, and enemy prefab. Start with three enemies and lane offsets −2, 0, +2.
 10. Add wave marker volumes at Z = 18 and Z = 38. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Set spawnDistance near 18 so each marker creates a group ahead of the hero without overlapping the next gate row.
 11. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add `BridgeAutoWeapon` to the hero and assign the session, muzzle, and projectile prefab. Set fire interval near 0.45 seconds and projectile speed near 24.
