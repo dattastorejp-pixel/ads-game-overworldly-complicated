@@ -61,7 +61,7 @@ namespace Overworldly.Gameplay.BridgeRun
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerStay(Collider other)
         {
             if (!launched || session == null || session.Phase != RunPhase.Running)
                 return;
