@@ -15,5 +15,17 @@ check("World contract creation",()=>{engine.worldEvent("contract");return state.
 check("World weather event",()=>{engine.worldEvent("weather");return ["Acid Rain","EMP Fog","Blackout Surge"].includes(state.world.weather)});
 check("Kill resolves reward and bestiary",()=>{const e={hp:0,type:"Elite",statuses:[]};engine.resolveKills([e]);return e.resolved&&state.combat.kills===1&&state.world.bestiary.includes("Elite")});
 check("Rebirth prestige",()=>engine.prestige("Rebirth")&&state.progression.rebirths===1&&state.level===1);
+check("Relic purchase affects build",()=>{state.resources.cores=2;return engine.equipRelic("Test Relic")&&state.relic==="Test Relic"&&engine.stats().damage>1});
+check("Implant calibration",()=>{state.resources.scrap=5;return engine.calibrateImplant()&&state.implants.calibration===1});
+check("Passive respec",()=>{state.resources.essence=1;state.passiveNodes.push("Test Node");return engine.respecBuild()&&state.passiveNodes.length===0});
+check("Companion bonding",()=>{state.resources.scrap=5;return engine.bondCompanion(0)&&state.companions[0].bond===1});
+check("Companion evolution",()=>{state.companions[0].level=3;state.resources.cores=1;return engine.evolveCompanion(0)&&state.companions[0].level===4});
+check("Contract completion reward",()=>{state.world.contracts[0].ready=true;const g=state.gold;return engine.completeContract()&&state.gold===g+20});
+check("Faction trade",()=>{const g=state.gold;return engine.trade("buy")&&state.resources.scrap>=5&&state.gold===g-8});
+check("Simulation mode selection",()=>engine.setSimulation("Chaos")&&state.meta.simulation==="Chaos");
+check("Lineage unlock",()=>{state.resources.essence=2;return engine.unlockLineage()&&state.progression.legacyPoints===1});
+check("Idle worker assignment",()=>{const n=state.idle.workers;return engine.assignWorker()&&state.idle.workers===n+1});
+check("Idle production queue",()=>{state.idle.materials.raw=10;engine.queueProduction("refine");for(let i=0;i<12;i++)engine.tickIdle();return state.idle.queues.length===0&&state.idle.materials.refined>0});
+
 const offlineState=fixture();offlineState.idle={lastSeen:Date.now()-36*3600000,offlineCapHours:8,workers:1,morale:100,materials:{raw:0,refined:0,crafted:0},queues:[],log:[],research:0,patrols:0};const idleEngine=createEngines(offlineState,()=>.9,()=>{});check("Offline rewards are capped",()=>{const v=idleEngine.collectOffline();return v.hours===8&&v.raw===16});
 return {passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results};}
