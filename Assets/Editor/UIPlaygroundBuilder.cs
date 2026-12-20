@@ -107,6 +107,7 @@ namespace Overworldly.EditorTools
             SetObject(actions, "settingsBackButton", settings.transform.Find("BackButton").GetComponent<GameButton>());
             SetObject(actions, "sampleUpgradeButton", character.transform.Find("UpgradeButton").GetComponent<GameButton>());
             SetObject(actions, "sampleBuyButton", character.transform.Find("BuyButton").GetComponent<GameButton>());
+            SetObject(actions, "runPreviewButton", hub.transform.Find("RunPreviewButton").GetComponent<GameButton>());
 
             if (TMP_Settings.defaultFontAsset == null)
                 Debug.LogWarning("TextMeshPro default font is missing. Import TMP Essential Resources before validating the UI Playground.");
