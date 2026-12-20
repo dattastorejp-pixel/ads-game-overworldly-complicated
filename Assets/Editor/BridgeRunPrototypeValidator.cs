@@ -145,6 +145,8 @@ namespace Overworldly.EditorTools
             {
                 CheckReference(waveSpawners, "hero", motors.Length == 1 ? motors[0].transform : null, Error);
                 CheckReference(waves, "spawner", waveSpawners[0], Error);
+                CheckObjectReference(waveSpawners[0], "enemyPrefab", Error, "Wave spawner has no enemy prefab.");
+                CheckObjectReference(waveSpawners[0], "hostileProjectilePrefab", Error, "Wave spawner has no hostile projectile prefab.");
             }
 
             if (gates.Length == 6)
@@ -218,6 +220,8 @@ namespace Overworldly.EditorTools
             if (squadPrefab == null) Error("SquadUnit.prefab is missing.");
             if (enemyPrefab == null || enemyPrefab.GetComponent<BridgeEnemyHealth>() == null)
                 Error("Enemy.prefab is missing or has no BridgeEnemyHealth.");
+            else if (enemyPrefab.GetComponent<BridgeEnemyRangedAttack>() == null)
+                Error("Enemy.prefab is missing BridgeEnemyRangedAttack.");
             if (projectilePrefab == null || projectilePrefab.GetComponent<BridgeProjectile>() == null)
                 Error("Projectile.prefab is missing or has no BridgeProjectile.");
             if (bossPrefab == null || bossPrefab.GetComponent<BridgeBossController>() == null)
