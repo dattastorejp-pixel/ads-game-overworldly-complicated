@@ -24,7 +24,7 @@ UI/UX has its own implementation handoff document so design/build agents can wor
 
 - **[UI_UX.md](UI_UX.md)** — screen-by-screen requirements, navigation, HUD, gate choices, visual direction, touch/accessibility, responsive Android layouts, Unity implementation structure, UI performance rules, acceptance criteria, and explicit instructions for AI Studio/AI coding agents.\n- **[Assets/_Project/UI/UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md)** — generated UI Playground scene, sample layouts, and validation checklist.
 
-Any AI agent implementing UI/UX must read `UI_UX.md` and this README before changing project files. UI presentation must remain separate from gameplay/domain logic.
+- **[Assets/_Project/UI/UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md)** — generated UI Playground scene, reusable components, and validation workflow.\n\nAny AI agent implementing UI/UX must read `UI_UX.md` and this README before changing project files. UI presentation must remain separate from gameplay/domain logic.
 
 ---
 
