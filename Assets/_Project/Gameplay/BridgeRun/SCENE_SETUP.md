@@ -62,9 +62,9 @@ Prefab assets (not scene children):
 2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8.
 3. Create a long Cube bridge at position (0, −0.25, 52) with scale about (8, 0.5, 110). Its top surface is Y=0 and its length runs along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
-5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeHeroHealth`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to the health, motor binding, and squad visuals; assign the collider-free SquadUnit prefab to BridgeSquadVisuals. Use laneHalfWidth near 3 and forwardSpeed near 6.
+5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, `BridgeHeroHealth`, `BridgeRunMotorBinding`, and `BridgeSquadVisuals`. Assign the session to the health, motor binding, and squad visuals; assign the collider-free SquadUnit prefab to BridgeSquadVisuals. Use laneHalfWidth near 3, forwardSpeed near 6, and lateralSpeed near 10.
 6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**: Add +5, Subtract −3, Multiply ×2, Add +2, Add +10, and Subtract −1.
-7. Build gate rows at Z = 12, 28, and 44. Each row has left/right trigger lanes at X = −1.5 and X = +1.5. Assign Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Use trigger volumes about 1.6 × 2 × 1.2 units; add a kinematic Rigidbody and GateTrigger to each, then assign the GateDefinition and session.
+7. Build gate rows at Z = 12, 28, and 44. Each row has left/right trigger lanes at X = −1.7 and X = +1.7. Assign Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Use trigger volumes about 2 × 2.2 × 2.8 units for forgiving touch selection; add a kinematic Rigidbody and GateTrigger to each, then assign the GateDefinition and session.
 8. Create the collider-free cyan SquadUnit sphere prefab. Create an Enemy Capsule prefab with CapsuleCollider and BridgeEnemyHealth (3 health), and a Projectile Sphere prefab with trigger SphereCollider, kinematic Rigidbody, and BridgeProjectile.
 9. Add an `EnemyWaveSpawner` object with BridgeEnemyWaveSpawner. Assign session, hero, and enemy prefab. Use three enemies, lane offsets −2 / 0 / +2, spawn distance 18.
 10. Add wave trigger volumes at Z = 18 and Z = 38. Add BridgeEnemyWaveTrigger and assign session/spawner.
@@ -74,7 +74,7 @@ Prefab assets (not scene children):
 14. Add BridgeRunPauseCommands and BridgeRunReplayCommands to the persistent scene root and assign the session. Wire PauseButton to Pause(), ResumeButton to Resume(), and RetryButton to Replay().
 15. Add a finish-volume Cube near Z = 94 with BridgeRunOutcomeTrigger. Assign session, set Outcome to Clear, and assign BossSpawner as the required boss spawner. Optional hazard volumes can use Outcome = Fail.
 16. Add a Screen Space - Overlay Canvas with CanvasScaler and GraphicRaycaster. Use landscape reference resolution 1920 × 1080. Add SafeAreaFitter to the full-screen HUD root and keep PauseButton inside that root.
-17. Add a transparent Image named TouchSteeringZone as the first Canvas child, covering the lower gameplay area. Keep alpha 0 and Raycast Target enabled. Add BridgeRunTouchSteering and assign session/motor. Keep HUD controls above it.
+17. Add a transparent Image named TouchSteeringZone as the first Canvas child, covering the lower gameplay area. Keep alpha 0 and Raycast Target enabled. Add BridgeRunTouchSteering and assign session/motor; use steering sensitivity near 6 so a short horizontal drag can reach either gate. Keep HUD controls above it.
 18. Add one EventSystem with InputSystemUIInputModule.
 19. Add BridgeRunHudPresenter to HUD and assign session, hero health, boss spawner, SquadCount, BossStatus, RunStatus, Kills, HeroHealth, Reward, SteerHint, ResultTitle, PausePanel, and ResultPanel.
 20. Save the scene and test with mouse drag in Editor, then touch drag on Android.
