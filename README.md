@@ -15,7 +15,7 @@
 
 ## Unity project bootstrap
 
-- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the Unity 6 URP Android project without guessing the Editor patch, install required packages, merge the existing source, and validate the first device build.
+- **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the pinned Unity 6.7 LTS URP Android project, install required packages, merge the existing source, and validate the first device build.
 
 ## Dedicated UI/UX specification
 
