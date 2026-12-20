@@ -1,0 +1,62 @@
+# Bridge Run — temporary scene setup
+
+This guide creates a small test scene for the first bridge-run source slice. It uses Unity primitives and a Canvas touch surface; it is a prototype harness, not final art or production UI.
+
+## Scene hierarchy
+
+```text
+BridgeRun_Prototype
+├── Directional Light
+├── Main Camera
+├── BridgeRun_Root
+│   ├── Session (BridgeRunSession)
+│   ├── Hero (Capsule)
+│   │   ├── CapsuleCollider
+│   │   ├── BridgeRunnerMotor
+│   │   └── BridgeRunMotorBinding
+│   ├── Bridge (Cube)
+│   ├── Gate_Add (Cube trigger)
+│   │   └── GateTrigger
+│   ├── Gate_Multiply (Cube trigger)
+│   │   └── GateTrigger
+│   └── Gate_Subtract (Cube trigger)
+│       └── GateTrigger
+├── Canvas
+│   ├── HUD
+│   │   ├── SquadCount (TextMeshProUGUI)
+│   │   └── RunStatus (TextMeshProUGUI)
+│   └── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
+└── EventSystem
+```
+
+## Build the temporary scene
+
+1. Create a new scene at `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
+2. Add a directional light and a camera looking down the Z axis at a slight downward angle. Use a perspective camera; keep the hero and upcoming gate readable.
+3. Create a long, narrow Cube for the bridge. Set its top surface at Y=0 and its length along positive Z.
+4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
+5. Add a Capsule hero at approximately (0, 1, 0). Add its Collider, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off. Tune forward speed and lane width to the bridge dimensions.
+6. Create three GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
+   - Add gate: Add 5.
+   - Multiply gate: Multiply 2.
+   - Subtract gate: Subtract 3.
+7. Create gate-volume Cubes across the bridge at increasing Z positions. Make them wide enough that the hero reliably crosses one. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
+8. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
+9. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
+10. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
+11. Bind `BridgeRunSession.SquadCountChanged` and `PhaseChanged` to a small HUD presenter that updates TMP labels. Keep this presenter read-only; it must not own the run rules.
+12. Save the scene and test with mouse drag in Editor, then touch drag on Android.
+
+## Expected first-play behavior
+
+- Scene loads with the hero stationary and the session in Ready.
+- First pointer contact on the steering zone starts the run.
+- Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
+- Crossing the +5, ×2, and −3 gates updates the supporting squad count.
+- Gate effects are one-shot and only apply during Running.
+- Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
+- The lead hero remains the movement authority and stays visually distinct from the squad count.
+
+## Current limitations
+
+This harness does not yet include enemy waves, hero attacks, squad visuals, pickups, boss encounters, reward calculation, persistent saves, camera follow, animation, or production pause/results screens. Add those as separate vertical slices after this loop is stable. Do not hide missing gameplay behind placeholder UI.
