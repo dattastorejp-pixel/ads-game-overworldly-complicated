@@ -1,6 +1,6 @@
 # Bridge Run — first gameplay source slice
 
-This folder is the first small runtime gameplay slice for the advertised bridge loop. It includes run lifecycle, hero auto-movement, left/right gate choices, basic forward auto-fire, lane-based enemy waves, a temporary result summary, and replay.
+This folder is the first small runtime gameplay slice for the advertised bridge loop. It includes run lifecycle, hero auto-movement, left/right gate choices, allocation-free forward-cone auto-targeting and auto-fire, lane-based enemy waves, a temporary result summary, and replay.
 
 ## Included
 
@@ -22,7 +22,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `GateTrigger`: applies one gate when the lead hero crosses its trigger; re-arms between attempts.
 - `Combat/BridgeEnemyHealth`: minimal enemy health and death event.
 - `Combat/BridgeProjectile`: kinematic forward projectile with one-target damage.
-- `Combat/BridgeAutoWeapon`: automatic forward fire while the run is active.
+- `Combat/BridgeAutoWeapon`: nearest valid enemy/boss targeting inside a forward cone using a fixed non-allocating physics query buffer; automatic fire while the run is active.
 - `Combat/BridgeEnemyWaveSpawner`: lane-based enemy group spawning and kill tracking.
 - `Combat/BridgeEnemyWaveTrigger`: re-armable wave marker trigger.
 
@@ -38,7 +38,8 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 - Gate arithmetic affects supporting squad count only in this first slice; squad count is clamped to 0–999.
 - A run begins in Ready and only accepts gates, wave triggers, and combat while Running.
 - Gates and wave markers are consumed once per attempt and re-arm when the session returns to Ready.
-- Auto-fire creates projectiles only while Running; each projectile damages at most one enemy.
+- Auto-fire targets the nearest enemy or boss in a forward cone, falling back to straight-ahead fire when no target is found; each projectile damages at most one enemy.
+- Replay restores the hero to the authored start transform, not merely the session counters.
 - Finish/fail triggers transition only from Running; Won/Lost are terminal until Retry.
 - Prototype rewards are 10 credits per defeat plus 25 for a clear, or 5 per defeat on failure. These are tuning placeholders and are not persistent currency.
 - Retry restores hero health and starting squad count, clears run statistics/reward preview, removes remaining enemies/boss/projectiles, and re-arms gates/waves/boss/finish triggers.
@@ -54,7 +55,8 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) or use the Editor builder to create the 
 - Any result above 999 clamps to 999; large multiplication must not overflow.
 - Gates reject input while Ready, Paused, Won, or Lost.
 - Wave markers reject input outside Running.
-- A consumed gate/wave marker re-arms after ResetForNextRun.
+- A consumed gate/wave/boss/finish marker re-arms after ResetForNextRun.
+- A drag remains active when the pointer leaves the touch zone and releases only on pointer-up or zone disable.
 - Each hero projectile damages no more than one enemy.
 - Boss projectiles damage only the lead hero and pause with the run.
 - The finish trigger cannot clear a run before the required boss is defeated.
