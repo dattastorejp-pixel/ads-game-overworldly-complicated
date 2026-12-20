@@ -45,8 +45,13 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void HandlePhaseChanged(RunPhase phase)
         {
-            if (motor != null)
-                motor.SetRunning(phase == RunPhase.Running);
+            if (motor == null)
+                return;
+
+            if (phase == RunPhase.Ready)
+                motor.ResetForRun();
+
+            motor.SetRunning(phase == RunPhase.Running);
         }
     }
 }
