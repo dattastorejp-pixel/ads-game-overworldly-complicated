@@ -83,7 +83,7 @@ Use this after the Unity project compiles and the Editor scene generator has com
 ## Known prototype limitations
 
 - The scene uses primitive placeholder geometry and simple materials.
-- Regular enemies are static targets and do not attack.
+- Regular enemies hold their spawn lanes and fire simple aimed shots.
 - The boss is stationary and uses a simple two-phase projectile pattern.
 - Squad followers are presentation-only; they do not yet attack independently.
 - Rewards are temporary run summaries and are not saved to persistent progression.
