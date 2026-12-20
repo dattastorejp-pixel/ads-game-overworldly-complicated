@@ -1,0 +1,1 @@
+{"name":"overworldly-complicated","private":true,"type":"module","scripts":{"test:engines":"node --input-type=module -e \"import('./web/js/engine-tests.js').then(({runEngineTests})=>{const r=runEngineTests();console.log(r.results);if(r.failed)process.exit(1);console.log(r.passed+' engine checks passed')})\""}}
