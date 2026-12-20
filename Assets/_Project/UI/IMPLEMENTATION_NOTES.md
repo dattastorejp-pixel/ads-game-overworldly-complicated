@@ -51,8 +51,8 @@ The navigator manages preloaded screen roots; it is not an asynchronous scene lo
 - Text is passed in directly; connect localization keys through the project's localization service when one exists.
 - Navigation and modal coordinators are intentionally small and do not implement scene loading, focus restoration, transition animation, or unsaved-change policy.
 - The Input System path listens for Escape/Backspace keyboard events. Verify Android device Back mapping on the chosen device; if the platform delivers a different control, adapt this input bridge without changing the coordinators.
-- Create actual prefabs and the UI Playground scene in the Unity Editor.
+- Run the committed UI Playground generator and validator in the Unity Editor; create production prefabs after the visual system is approved.
 - Add EditMode/PlayMode tests for disabled/loading states, repeated taps, navigation history, modal order, safe-area updates, and callback invocation.
 - Verify compilation in the pinned Unity 6 project and validate touch behavior/performance on a physical Android device.
 
-No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed by these source commits.
+The UI Playground generator and validator are committed but not executed. No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed.
