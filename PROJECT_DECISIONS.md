@@ -38,7 +38,7 @@ The device models above define test classes, not a claim that those exact physic
 ## Unity 6.7 package policy
 
 - Create the project from the Universal 3D template and retain its Editor-resolved URP package version.
-- Install/verify uGUI and TextMeshPro through Package Manager.
+- Install/verify uGUI through Package Manager; Unity 6.7 includes TextMesh Pro in uGUI.
 - Unity 6.7 includes the Input System as an Editor core package. Do not attempt to independently upgrade or pin the Input System package outside the Editor version. [Unity 6.7 release notes](https://unity.com/releases/editor/whats-new/6000.7.0f1)
 - Commit the Editor-generated `Packages/manifest.json` and `Packages/packages-lock.json` after project creation.
 - Do not hand-author generated `ProjectSettings`, package locks, or `.meta` files.
