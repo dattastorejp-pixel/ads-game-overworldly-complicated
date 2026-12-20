@@ -39,7 +39,10 @@ BridgeRun_Prototype
 │   │   ├── Kills (TextMeshProUGUI)
 │   │   ├── Reward (TextMeshProUGUI)
 │   │   ├── BridgeRunHudPresenter
-│   │   └── ResultPanel (with Retry button)
+│   │   └── ResultPanel
+│   │       ├── ResultTitle (TextMeshProUGUI)
+│   │       └── RetryButton
+│   ├── PauseButton
 │   └── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
 └── EventSystem
 ```
@@ -86,7 +89,7 @@ Prefab assets (not scene children):
 - Wave markers spawn enemies ahead of the hero; the hero automatically fires forward while the run is active.
 - Projectiles damage enemy health and destroy defeated targets.
 - Crossing the finish marker transitions the attempt to Won and stops movement/fire; a Fail marker transitions it to Lost.
-- The result panel shows kills and prototype credits; Retry resets the run, squad baseline, waves, and gate triggers.
+- The result panel shows kills and prototype credits (10 per kill plus 25 for a clear; 5 per kill on failure); Retry resets the run, squad baseline, waves, and gate triggers. These credits are a temporary run result, not yet persistent currency.
 - Gate effects are one-shot per attempt, only apply during Running, and re-arm when the session resets to Ready.
 - Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
 - The lead hero remains the movement authority and stays visually distinct from the squad count.
