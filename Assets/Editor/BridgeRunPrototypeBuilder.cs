@@ -346,7 +346,7 @@ namespace Overworldly.EditorTools
             body.isKinematic = true;
             body.useGravity = false;
 
-            BridgeProjectile projectileComponent = projectile.AddComponent<BridgeProjectile>();
+            projectile.AddComponent<BridgeProjectile>();
             BridgeProjectile prefab = PrefabUtility.SaveAsPrefabAsset(projectile, path)
                 .GetComponent<BridgeProjectile>();
             Object.DestroyImmediate(projectile);
