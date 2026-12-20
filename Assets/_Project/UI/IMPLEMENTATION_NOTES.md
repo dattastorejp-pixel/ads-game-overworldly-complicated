@@ -7,6 +7,7 @@ This folder contains the first reusable runtime UI source components for the Uni
 - `GameButton`: shared button visual state, style, label, and click event.
 - `BuyButton`: cost/affordability presentation wrapper.
 - `UpgradeButton`: cost and before/after presentation wrapper.
+- `BackButton`: consistent back-action presentation.
 - `ConfirmationDialog`: reusable consequence dialog with Confirm and Cancel actions.
 
 ## Unity setup
@@ -16,8 +17,9 @@ This folder contains the first reusable runtime UI source components for the Uni
 3. Create a button prefab with a Unity UI Button, background Image, TMP label, and optional loading indicator.
 4. Add `GameButton`, assign its references, and configure its style colours.
 5. Add `BuyButton` or `UpgradeButton` to wrapper objects and assign the shared `GameButton` plus cost/preview TMP labels.
-6. Build a modal panel with title/message TMP labels and two shared buttons; add `ConfirmationDialog` and wire its serialized UnityEvents to the owning screen/presenter.
-7. Create prefab variants for the common roles; do not fork the underlying button implementation.
+6. Build a modal panel with title/message TMP labels and two shared buttons; place `ConfirmationDialog` on an always-active controller object (not on the panel object it disables), then wire its serialized UnityEvents to the owning screen/presenter.
+7. Add `BackButton` to a wrapper and bind its shared button click event to the navigation presenter. Back navigation must not silently discard unsaved changes.
+8. Create prefab variants for the common roles; do not fork the underlying button implementation.
 
 ## Integration contract
 
