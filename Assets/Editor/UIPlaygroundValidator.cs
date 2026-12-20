@@ -46,15 +46,10 @@ namespace Overworldly.EditorTools
                 : previous;
             int errors = 0;
 
-            foreach (string prefabName in new[] { "GameButton_Base", "BuyButton", "UpgradeButton", "BackButton" })
-            {
-                string prefabPath = "Assets/_Project/UI/Prefabs/" + prefabName + ".prefab";
-                if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
-                {
-                    Debug.LogError("Required shared UI prefab is missing: " + prefabPath);
-                    errors++;
-                }
-            }
+            ValidateButtonPrefab("GameButton_Base", null, ref errors);
+            ValidateButtonPrefab("BuyButton", typeof(BuyButton), ref errors);
+            ValidateButtonPrefab("UpgradeButton", typeof(UpgradeButton), ref errors);
+            ValidateButtonPrefab("BackButton", typeof(BackButton), ref errors);
 
             try
             {
@@ -168,6 +163,43 @@ namespace Overworldly.EditorTools
             }
 
             return errors == 0;
+        }
+
+        private static void ValidateButtonPrefab(string prefabName, System.Type wrapperType, ref int errors)
+        {
+            string prefabPath = "Assets/_Project/UI/Prefabs/" + prefabName + ".prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null)
+            {
+                Debug.LogError("Required shared UI prefab is missing: " + prefabPath);
+                errors++;
+                return;
+            }
+
+            Button button = prefab.GetComponent<Button>();
+            Image image = prefab.GetComponent<Image>();
+            GameButton gameButton = prefab.GetComponent<GameButton>();
+            if (button == null || image == null || gameButton == null)
+            {
+                Debug.LogError(prefabName + " must contain Button, Image, and GameButton components.");
+                errors++;
+                return;
+            }
+
+            SerializedObject serialized = new SerializedObject(gameButton);
+            if (serialized.FindProperty("button").objectReferenceValue != button ||
+                serialized.FindProperty("background").objectReferenceValue != image ||
+                serialized.FindProperty("label").objectReferenceValue == null)
+            {
+                Debug.LogError(prefabName + " has incomplete GameButton serialized references.");
+                errors++;
+            }
+
+            if (wrapperType != null && prefab.GetComponent(wrapperType) == null)
+            {
+                Debug.LogError(prefabName + " is missing its " + wrapperType.Name + " wrapper.");
+                errors++;
+            }
         }
 
         private static GameObject FindRoot(Scene scene, string name)
