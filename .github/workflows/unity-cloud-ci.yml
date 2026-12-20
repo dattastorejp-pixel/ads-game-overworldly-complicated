@@ -1,0 +1,160 @@
+name: Unity Cloud Test and Android Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  preflight:
+    name: Check Unity project and license readiness
+    runs-on: ubuntu-latest
+    outputs:
+      project_ready: ${{ steps.check.outputs.project_ready }}
+      license_ready: ${{ steps.check.outputs.license_ready }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check prerequisites without exposing secrets
+        id: check
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          project_ready=true
+          for required_file in \
+            ProjectSettings/ProjectVersion.txt \
+            Packages/manifest.json \
+            Packages/packages-lock.json; do
+            if [ ! -s "$required_file" ]; then
+              echo "::notice::Unity project prerequisite is missing: $required_file"
+              project_ready=false
+            fi
+          done
+
+          license_ready=true
+          if [ -z "$UNITY_LICENSE" ] || [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            license_ready=false
+          fi
+
+          echo "project_ready=$project_ready" >> "$GITHUB_OUTPUT"
+          echo "license_ready=$license_ready" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Unity cloud build readiness"
+            if [ "$project_ready" = true ]; then
+              echo "- Unity project files: present"
+            else
+              echo "- Unity project files: **not ready** — create the Unity 6.7 project and commit the Editor-generated ProjectVersion and package manifest/lock files."
+            fi
+            if [ "$license_ready" = true ]; then
+              echo "- Unity Personal CI secrets: present (values are not displayed)"
+            else
+              echo "- Unity Personal CI secrets: **not configured** — add UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD as GitHub Actions secrets, or use a separately configured Unity license service."
+            fi
+            echo
+            echo "No Unity tests or builds are reported as passing unless the corresponding GameCI jobs actually run."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  blocked:
+    name: Explain why Unity execution is blocked
+    needs: preflight
+    if: needs.preflight.outputs.project_ready != 'true' || needs.preflight.outputs.license_ready != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write next requirements
+        shell: bash
+        run: |
+          {
+            echo "## Unity execution not started"
+            echo "This repository is currently a source foundation, not yet a complete Unity Editor project."
+            echo "The cloud runner did not attempt compilation, tests, or an Android build."
+            echo "Complete the missing project/license prerequisites, then run this workflow again."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  editmode-tests:
+    name: Run Unity EditMode tests
+    needs: preflight
+    if: needs.preflight.outputs.project_ready == 'true' && needs.preflight.outputs.license_ready == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: unity-library-6000.7.0f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            unity-library-6000.7.0f1-
+
+      - name: Run EditMode tests
+        id: tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.7.0f1
+          testMode: EditMode
+          coverageEnabled: false
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Overworldly EditMode Tests
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-editmode-test-results
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          if-no-files-found: warn
+          retention-days: 14
+
+  android-development-apk:
+    name: Build Android development APK
+    needs: [preflight, editmode-tests]
+    if: needs.editmode-tests.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: unity-library-android-6000.7.0f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            unity-library-android-6000.7.0f1-
+
+      - name: Generate prototype scene and build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.7.0f1
+          targetPlatform: Android
+          buildMethod: Overworldly.EditorTools.BridgeRunCIBuilder.BuildAndroid
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: overworldly-android-development-apk
+          path: build/Overworldly-Android.apk
+          if-no-files-found: error
+          retention-days: 14
