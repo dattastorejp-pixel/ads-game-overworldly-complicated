@@ -12,10 +12,12 @@ This is the first code foundation for the Unity 6 runtime UI. It is presentation
 - PrimaryActionGroup — consistent primary/secondary hierarchy.
 - ScreenView / NavigationCoordinator — preloaded-screen lifecycle and navigation stack.
 - ModalCoordinator — prevents modal overlap and manages a dimmer.
-- AndroidBackInput — routes device Back to modal dismissal before screen history.
+- AndroidBackInput — routes device Back to modal dismissal before screen history; supports the new Input System and legacy input backend.
 - SafeAreaFitter — fits full-screen UI inside the device safe area.
 
 ## Scene setup order
+
+Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation scene, sample screen layouts, and run the acceptance checklist.
 
 1. Create a persistent UI root with Canvas, CanvasScaler, GraphicRaycaster, and EventSystem.
 2. Add a safe-area container under the Canvas and attach SafeAreaFitter.
