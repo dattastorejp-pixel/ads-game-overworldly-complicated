@@ -1,0 +1,37 @@
+# Runtime UI source foundation
+
+This is the first code foundation for the Unity 6 runtime UI. It is presentation-only.
+
+## Components
+
+- GameButton — common button styling and visual state.
+- BuyButton / UpgradeButton — cost, availability, and progression presentation.
+- BackButton — shared back-button styling.
+- ConfirmationDialog — shared confirm/cancel consequence dialog.
+- CostDisplay / StateBadge — reusable economy and status presentation.
+- PrimaryActionGroup — consistent primary/secondary hierarchy.
+- ScreenView / NavigationCoordinator — preloaded-screen lifecycle and navigation stack.
+- ModalCoordinator — prevents modal overlap and manages a dimmer.
+- AndroidBackInput — routes device Back to modal dismissal before screen history.
+- SafeAreaFitter — fits full-screen UI inside the device safe area.
+
+## Scene setup order
+
+1. Create a persistent UI root with Canvas, CanvasScaler, GraphicRaycaster, and EventSystem.
+2. Add a safe-area container under the Canvas and attach SafeAreaFitter.
+3. Register preloaded screen roots in NavigationCoordinator, assign stable IDs, and set an initial screen.
+4. Put ModalCoordinator and AndroidBackInput on a persistent active object.
+5. Build the shared button prefab and assign all GameButton references in the Inspector.
+6. Create Buy/Upgrade prefab variants by adding their wrapper components; do not duplicate base interaction logic.
+7. Add the shared confirmation modal. Keep its controller active while it hides/shows the panel child.
+8. Wire button click events to screen presenters/use cases. Wire confirmation events to validated commands.
+9. Add components to a UI Playground scene and verify safe areas, back handling, modal stacking, and touch targets.
+
+## Integration notes
+
+- The navigator operates on preloaded screen roots; it is not an asynchronous scene loader.
+- Modal stack entries close in LIFO order. Do not deactivate the object hosting ModalCoordinator.
+- SafeAreaFitter belongs on the root RectTransform intended to fill the safe area.
+- AndroidBackInput uses Unity's legacy Input.GetKeyDown path. If the project disables the old Input Manager, replace this adapter with an Input System action; keep the coordinators unchanged.
+- Purchases, upgrades, inventory changes, and saves belong to application/domain use cases, never UI components.
+- No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed by this source-only commit.
