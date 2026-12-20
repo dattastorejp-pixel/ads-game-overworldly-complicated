@@ -14,7 +14,7 @@ check("Weapon module upgrade",()=>{state.resources.scrap=5;return engine.upgrade
 check("Alignment affects build state",()=>engine.setAlignment("Glitch")&&state.alignment==="Glitch");
 
 check("Job change succeeds",()=>engine.setJob("Technomancer")&&state.job==="Technomancer");
-check("Neural chip consumes scrap and installs",()=>{const n=state.neural.chips.length;return engine.installChip()&&state.neural.chips.length===n+1&&state.resources.scrap===5});
+check("Neural chip consumes scrap and installs",()=>{state.resources.scrap=10;const n=state.neural.chips.length;return engine.installChip()&&state.neural.chips.length===n+1&&state.resources.scrap===5});
 check("Companion recruitment",()=>engine.recruit("Support")&&state.companions.length===1);
 check("Research consumes currency and advances",()=>{const n=state.progression.research;return engine.research()&&state.progression.research===n+1});
 check("World contract creation",()=>{engine.worldEvent("contract");return state.world.contracts.length===1});
