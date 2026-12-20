@@ -46,6 +46,16 @@ namespace Overworldly.EditorTools
                 : previous;
             int errors = 0;
 
+            foreach (string prefabName in new[] { "GameButton_Base", "BuyButton", "UpgradeButton", "BackButton" })
+            {
+                string prefabPath = "Assets/_Project/UI/Prefabs/" + prefabName + ".prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+                {
+                    Debug.LogError("Required shared UI prefab is missing: " + prefabPath);
+                    errors++;
+                }
+            }
+
             try
             {
                 GameObject root = FindRoot(scene, "UI_Root");
