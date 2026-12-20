@@ -79,7 +79,11 @@ Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and 
 8. Build an Android development APK and install it on the reference device class.
 9. Record exact Editor/package versions, device model, OS version, resolution, temperature, frame-time observations, and warnings.
 
-## Cloud build path\n\nA manual GitHub Actions workflow is available at `.github/workflows/unity-cloud-ci.yml`. Once the Editor-generated project files and Unity Personal CI secrets are present, it runs EditMode tests, generates the Bridge Run scene, and builds an unsigned Android development APK. The workflow intentionally stops at preflight while the repository is source-only. See [CLOUD_BUILD_SETUP.md](CLOUD_BUILD_SETUP.md) for the no-PC caveat: GameCI's documented Personal-license setup still requires a one-time Unity Hub activation to create a `.ulf` file.\n\n## Repository hygiene
+## Cloud build path
+
+A manual GitHub Actions workflow is available at `.github/workflows/unity-cloud-ci.yml`. Once the Editor-generated project files and Unity Personal CI secrets are present, it runs EditMode tests, generates the Bridge Run scene, and builds an unsigned Android development APK. The workflow intentionally stops at preflight while the repository is source-only. See [CLOUD_BUILD_SETUP.md](CLOUD_BUILD_SETUP.md) for the no-PC caveat: GameCI's documented Personal-license setup still requires a one-time Unity Hub activation to create a `.ulf` file.
+
+## Repository hygiene
 
 - Commit Unity `.meta` files alongside their assets.
 - Keep generated `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, and local build output out of Git.
