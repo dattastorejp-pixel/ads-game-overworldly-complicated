@@ -16,26 +16,23 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private string displayName = "Recruit";
         [SerializeField] private GateOperation operation = GateOperation.Add;
         [SerializeField, Min(1)] private int operand = 5;
-        [SerializeField] private string shortLabel = "+5";
 
         public string DisplayName => displayName;
         public GateOperation Operation => operation;
         public int Operand => operand;
-        public string ShortLabel => shortLabel;
+        public string ShortLabel => operation switch
+        {
+            GateOperation.Add => $"+{operand}",
+            GateOperation.Multiply => $"×{operand}",
+            GateOperation.Subtract => $"−{operand}",
+            _ => operand.ToString()
+        };
 
         private void OnValidate()
         {
             operand = Mathf.Max(1, operand);
             if (string.IsNullOrWhiteSpace(displayName))
                 displayName = operation.ToString();
-            if (string.IsNullOrWhiteSpace(shortLabel))
-                shortLabel = operation switch
-                {
-                    GateOperation.Add => $"+{operand}",
-                    GateOperation.Multiply => $"×{operand}",
-                    GateOperation.Subtract => $"−{operand}",
-                    _ => operand.ToString()
-                };
         }
     }
 }
