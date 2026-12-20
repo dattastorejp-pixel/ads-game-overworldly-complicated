@@ -100,9 +100,9 @@ namespace Overworldly.Tests.EditMode
                 session.CompleteRun();
 
                 Assert.That(session.ResetForNextRun(), Is.True);
-            Assert.That(session.Phase, Is.EqualTo(RunPhase.Ready));
-            Assert.That(session.SquadCount, Is.EqualTo(3));
-            Assert.That(session.EnemiesDefeated, Is.Zero);
+                Assert.That(session.Phase, Is.EqualTo(RunPhase.Ready));
+                Assert.That(session.SquadCount, Is.EqualTo(3));
+                Assert.That(session.EnemiesDefeated, Is.Zero);
                 Assert.That(session.RewardCredits, Is.Zero);
             }
             finally
