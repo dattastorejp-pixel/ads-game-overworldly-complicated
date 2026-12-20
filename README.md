@@ -22,9 +22,10 @@
 
 UI/UX has its own implementation handoff document so design/build agents can work on the interface independently of the gameplay systems:
 
-- **[UI_UX.md](UI_UX.md)** — screen-by-screen requirements, navigation, HUD, gate choices, visual direction, touch/accessibility, responsive Android layouts, Unity implementation structure, UI performance rules, acceptance criteria, and explicit instructions for AI Studio/AI coding agents.\n- **[Assets/_Project/UI/UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md)** — generated UI Playground scene, sample layouts, and validation checklist.
+- **[UI_UX.md](UI_UX.md)** — screen-by-screen requirements, navigation, HUD, gate choices, visual direction, touch/accessibility, responsive Android layouts, Unity implementation structure, UI performance rules, acceptance criteria, and explicit instructions for AI Studio/AI coding agents.
+- **[Assets/_Project/UI/UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md)** — generated UI Playground scene, sample layouts, and validation checklist.
 
-- **[Assets/_Project/UI/UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md)** — generated UI Playground scene, reusable components, and validation workflow.\n\nAny AI agent implementing UI/UX must read `UI_UX.md` and this README before changing project files. UI presentation must remain separate from gameplay/domain logic.
+Any AI agent implementing UI/UX must read `UI_UX.md` and this README before changing project files. UI presentation must remain separate from gameplay/domain logic.
 
 ---
 
@@ -36,7 +37,7 @@ The first gameplay C# slice now lives under [Assets/_Project/Gameplay/BridgeRun]
 
 ## Runtime UI source foundation
 
-The first reusable Unity UI source slice now lives under [Assets/_Project/UI](Assets/_Project/UI/README.md). It includes shared button, Buy/Upgrade/Back, confirmation, cost/status, navigation, modal, Android Back, and safe-area components. These are source files and setup notes. See [UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md) for the concrete scene hierarchy and validation checklist. Actual Unity prefabs, scenes, compilation, and device validation remain to be completed in the Unity project.
+The first reusable Unity UI source slice now lives under [Assets/_Project/UI](Assets/_Project/UI/README.md). It includes shared button, Buy/Upgrade/Back, confirmation, cost/status, navigation, modal, Android Back, and safe-area components. These are source files, setup notes, and an Editor scene generator. See [UI_PLAYGROUND_SETUP.md](Assets/_Project/UI/UI_PLAYGROUND_SETUP.md) for the generated sample scene and validation checklist. The generator, scene, compilation, and device behavior still need real Unity validation.
 
 ## 1. Product vision
 
