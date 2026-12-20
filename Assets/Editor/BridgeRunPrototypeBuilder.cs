@@ -260,12 +260,12 @@ namespace Overworldly.EditorTools
             gateRenderer.sharedMaterial = GetGateMaterial(definition.Operation);
 
             GameObject labelObject = new GameObject("GateLabel", typeof(TextMeshPro));
-            labelObject.transform.SetParent(gate.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            labelObject.transform.SetParent(parent, false);
+            labelObject.transform.localPosition = new Vector3(x, 2.15f, 0f);
             labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             TextMeshPro gateLabel = labelObject.GetComponent<TextMeshPro>();
             gateLabel.text = definition.ShortLabel;
-            gateLabel.fontSize = 3f;
+            gateLabel.fontSize = 36f;
             gateLabel.alignment = TextAlignmentOptions.Center;
             gateLabel.color = Color.white;
             if (TMP_Settings.defaultFontAsset != null)
