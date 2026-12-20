@@ -9,6 +9,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField, Min(0.1f)] private float maxLifetime = 4f;
 
         private Rigidbody body;
+        private BridgeRunSession session;
         private Vector3 direction;
         private float speed;
         private int damage;
@@ -26,8 +27,20 @@ namespace Overworldly.Gameplay.BridgeRun
             hitbox.isTrigger = true;
         }
 
-        public void Launch(Vector3 travelDirection, float travelSpeed, int damageAmount)
+        public void Launch(Vector3 travelDirection, float travelSpeed, int damageAmount, BridgeRunSession runSession)
         {
+            session = runSession;
+            if (session != null)
+            {
+                session.PhaseChanged.AddListener(HandlePhaseChanged);
+                if (session.Phase == RunPhase.Ready || session.Phase == RunPhase.Won ||
+                    session.Phase == RunPhase.Lost)
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+
             direction = travelDirection.sqrMagnitude > 0.001f
                 ? travelDirection.normalized
                 : transform.forward;
@@ -39,7 +52,8 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void FixedUpdate()
         {
-            if (!launched || body == null)
+            if (!launched || body == null ||
+                (session != null && session.Phase != RunPhase.Running))
                 return;
 
             body.MovePosition(body.position + direction * (speed * Time.fixedDeltaTime));
@@ -53,7 +67,7 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!launched)
+            if (!launched || (session != null && session.Phase != RunPhase.Running))
                 return;
 
             BridgeEnemyHealth enemy = other.GetComponentInParent<BridgeEnemyHealth>();
@@ -63,6 +77,21 @@ namespace Overworldly.Gameplay.BridgeRun
             launched = false;
             enemy.TakeDamage(damage);
             Destroy(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            if (session != null)
+                session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+        }
+
+        private void HandlePhaseChanged(RunPhase phase)
+        {
+            if (phase == RunPhase.Ready || phase == RunPhase.Won || phase == RunPhase.Lost)
+            {
+                launched = false;
+                Destroy(gameObject);
+            }
         }
 
         private void OnValidate()
