@@ -42,9 +42,9 @@ usage-cost cautions.
 ## UI Playground generator
 
 - `UIPlaygroundBuilder.cs` creates the presentation-only Hub, Character, Settings,
-  navigation, confirmation modal, and sample control scene.
-- `UIPlaygroundValidator.cs` checks the generated scene's core references and
-  required UI services.
+  navigation, confirmation modal, sample controls, and shared GameButton/Buy/Upgrade/Back prefabs.
+- `UIPlaygroundValidator.cs` checks the generated scene's core references, shared
+  prefab assets, and required UI services.
 - Run **Tools → Overworldly → Build UI Playground**, then
   **Tools → Overworldly → Validate UI Playground**.
 - The sample scene does not connect to or modify authoritative player state.
