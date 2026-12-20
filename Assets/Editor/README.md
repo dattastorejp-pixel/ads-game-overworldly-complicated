@@ -4,7 +4,7 @@ The repository includes a prototype scene generator at `Assets/Editor/BridgeRunP
 
 After the Unity 6.7 project is opened and the runtime assemblies compile:
 
-1. Import **TMP Essential Resources** if TextMeshPro reports a missing default font.
+1. Verify the uGUI package's bundled TextMesh Pro default resources are available. Unity 6.7 uGUI ships the default font, materials, shaders, and TMP Settings; do not import the retired standalone TMP package.
 2. Select **Tools → Overworldly → Build Bridge Run Prototype**.
 3. The generator creates the bridge scene, six gate data assets, gate/squad/boss materials, ranged-enemy/player-projectile/squad-unit/boss/hostile-projectile prefabs, wave markers, touch zone, HUD, pause/result panels, boss health and encounter wiring, retry wiring, and registers the scene in Build Settings.
 4. The builder automatically runs the scene validator after generation; it also remains available as **Tools → Overworldly → Validate Bridge Run Prototype**.
