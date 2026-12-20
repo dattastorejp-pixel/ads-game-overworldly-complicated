@@ -32,7 +32,7 @@ namespace Overworldly.UI
         [Header("Events")]
         [SerializeField] private UnityEvent onClicked = new UnityEvent();
 
-        private GameButtonStyle style;
+        [SerializeField] private GameButtonStyle style = GameButtonStyle.Primary;
         private GameButtonState state = GameButtonState.Normal;
         private GameButtonState stateBeforeLoading = GameButtonState.Normal;
 
