@@ -22,7 +22,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 4. Create GateDefinition assets from **Assets → Create → Overworldly → Bridge Run → Gate Definition**.
 5. Add `GateTrigger` to gate volumes, assign a GateDefinition and the active session. Its Reset/OnValidate methods configure the trigger Collider and kinematic Rigidbody.
 6. Add a transparent UI Image as the touch zone, attach `BridgeRunTouchSteering`, and assign the session and motor. The first touch starts the run; horizontal drag steers the hero.
-7. Call `BridgeRunnerMotor.SetRunning` and the session's Pause/Resume methods from the run presenter.
+7. Use the session's Pause/Resume methods from the run presenter; `BridgeRunMotorBinding` automatically starts and stops the motor.
 8. Add `BridgeRunHudPresenter` to a HUD object, assign the session and TMP labels, and keep presentation read-only. Do not store persistent player progress in this component.
 
 ## Locked prototype rules
