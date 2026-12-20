@@ -29,7 +29,7 @@ Unity 6.7 LTS was selected as the current Unity 6 LTS baseline. It provides two 
 4. Use a clean working copy of this repository as the project location. If the repository already contains files, create the project in a temporary sibling directory first, then merge the Editor-generated project files into the repository. Do not overwrite or delete the existing source.
 5. Open the project and wait for initial import and package resolution.
 6. Verify the URP version resolved by the template. Do not independently upgrade it during the first prototype.
-7. Install/verify **Unity UI (uGUI)**, **TextMeshPro**, and **Test Framework** through Package Manager. The EditMode test assembly under `Assets/Tests/EditMode` uses the Unity Test Framework; do not remove its `TestAssemblies` reference.
+7. Install/verify **uGUI** through Package Manager. In Unity 6.7, TextMesh Pro is included with uGUI; do not install or pin the retired standalone TMP package. Verify that the Unity Test Framework and Test Runner are available; the Test Framework is a Unity 6.7 core package tied to the Editor version. The EditMode test assemblies under `Assets/Tests/EditMode` use the framework; do not remove their `TestAssemblies` references.
 8. Unity 6.7 includes the Input System as an Editor core package. Verify it is available; do not try to independently upgrade or pin it outside the Editor version.
 9. In Project Settings → Player, set Active Input Handling to **Input System Package (New)**.
 10. Set default orientation to Landscape.
@@ -63,16 +63,16 @@ Packages/
 ProjectSettings/
 ```
 
-The `Overworldly.UI` assembly references `Unity.TextMeshPro`, `Unity.UGUI`, and `Unity.InputSystem`; `Overworldly.Gameplay` references `Unity.TextMeshPro` and `Unity.UGUI`. If `Unity.TextMeshPro` or `Unity.UGUI` is missing, install/enable that package through Package Manager. If `Unity.InputSystem` is missing, verify the Unity 6.7 Editor installation and its core packages; do not add an independent Input System package version or remove the assembly reference as a workaround.
+The `Overworldly.UI` assembly references `Unity.TextMeshPro`, `Unity.UGUI`, and `Unity.InputSystem`; `Overworldly.Gameplay` references `Unity.TextMeshPro` and `Unity.UGUI`. In Unity 6.7, TextMesh Pro is delivered with uGUI, while Input System and Test Framework are core packages tied to the Editor version. Verify those assemblies are available after import; do not add retired or independently pinned package versions as a workaround.
 
 Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and `Packages/packages-lock.json`. Do not hand-author or guess their contents.
 
 ## First Editor validation
 
 1. Open the Console and resolve all compile errors before scene work.
-2. Confirm `Overworldly.UI`, `Overworldly.Gameplay`, and `Overworldly.Tests.EditMode` assemblies compile.
+2. Confirm `Overworldly.UI`, `Overworldly.Gameplay`, `Overworldly.Tests.EditMode`, and `Overworldly.Tests.UI` assemblies compile.
 3. Open **Window → General → Test Runner**, select EditMode, and run the gate arithmetic and run-session lifecycle tests.
-4. Follow `Assets/_Project/UI/UI_PLAYGROUND_SETUP.md` to create the UI Playground scene.
+4. Run **Tools → Overworldly → Build UI Playground**, then **Tools → Overworldly → Validate UI Playground**. Follow `Assets/_Project/UI/UI_PLAYGROUND_SETUP.md` for the sample scene checks.
 5. Run **Tools → Overworldly → Build Bridge Run Prototype**. The builder automatically invokes the scene validator. See `Assets/Editor/README.md`; use `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md` for the generated hierarchy and manual fallback.
 6. Review the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) checklist. Run **Tools → Overworldly → Validate Bridge Run Prototype** manually after any scene edits. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, button states, touch steering, gate selection, enemy/boss combat, pause/resume, results, and replay.
 7. Save scenes and prefabs; commit all generated `.unity`, `.prefab`, and `.meta` files.
