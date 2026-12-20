@@ -299,8 +299,8 @@ namespace Overworldly.EditorTools
             if (!inBuildSettings)
                 Warning("Bridge Run scene is not enabled in Build Settings.");
 
-            if (TMP_Settings.defaultFontAsset == null)
-                Warning("TMP default font is missing; verify uGUI and its bundled TMP resources before Play Mode.");
+            if (TMP_Settings.instance == null || TMP_Settings.defaultFontAsset == null)
+                Warning("TMP default font is missing; verify that TMP Essential Resources are imported before Play Mode.");
 
             if (report.Count == 0)
                 Debug.Log("Bridge Run prototype validation passed. All expected scene components and references are present.");
