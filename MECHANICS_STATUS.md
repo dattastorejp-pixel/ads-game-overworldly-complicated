@@ -69,4 +69,4 @@ Infrastructure: data-driven definitions; stable-ID/version System Registry; sche
 - Prototype numbers, capacities and formulas are placeholders, not balance approvals.
 
 ## Verification
-This pass has not been Unity-built, Android-packaged or device-tested. `web/tests.html` and `web/js/engine-tests.js` contain 25 smoke checks across the six engine APIs. They have not yet been executed in a browser or CI run. The game and tests must be run on browser and Android before they can be called verified. Status labels are intentionally conservative.
+This pass has not been Unity-built, Android-packaged or device-tested. `web/tests.html` and `web/js/engine-tests.js` contain 32 smoke checks across the six engine APIs. They have not yet been executed in a browser or CI run. The game and tests must be run on browser and Android before they can be called verified. Status labels are intentionally conservative.
