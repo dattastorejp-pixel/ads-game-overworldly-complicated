@@ -1,8 +1,6 @@
 #if UNITY_EDITOR
-using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
-using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -113,7 +111,6 @@ namespace Overworldly.EditorTools
                 Debug.LogWarning("TextMeshPro default font is missing. Import TMP Essential Resources before validating the UI Playground.");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
@@ -374,21 +371,6 @@ namespace Overworldly.EditorTools
             AssetDatabase.CreateFolder(parent, folder);
         }
 
-        private static void AddSceneToBuildSettings(string scenePath)
-        {
-            List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            for (int i = 0; i < scenes.Count; i++)
-            {
-                if (scenes[i].path == scenePath)
-                {
-                    scenes[i] = new EditorBuildSettingsScene(scenePath, true);
-                    EditorBuildSettings.scenes = scenes.ToArray();
-                    return;
-                }
-            }
-            scenes.Add(new EditorBuildSettingsScene(scenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
     }
 }
 #endif
