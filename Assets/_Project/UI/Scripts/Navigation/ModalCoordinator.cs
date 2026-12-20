@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Overworldly.UI
 {
-    /// <summary>Serializes modal presentation so two blocking dialogs cannot overlap accidentally.</summary>
+    /// <summary>Serializes modal presentation so blocking dialogs close in last-in, first-out order.</summary>
     public sealed class ModalCoordinator : MonoBehaviour
     {
         [SerializeField] private GameObject dimmer;
@@ -22,8 +22,18 @@ namespace Overworldly.UI
         public bool CloseTop()
         {
             if (modalStack.Count == 0) return false;
-            GameObject modal = modalStack.Pop();
-            if (modal != null) modal.SetActive(false);
+            CloseEntry(modalStack.Pop());
+            RefreshDimmer();
+            return true;
+        }
+
+        /// <summary>Closes a modal only when it is the current top entry.</summary>
+        public bool Close(GameObject modal)
+        {
+            if (modal == null || modalStack.Count == 0 || modalStack.Peek() != modal)
+                return false;
+
+            CloseEntry(modalStack.Pop());
             RefreshDimmer();
             return true;
         }
@@ -31,11 +41,14 @@ namespace Overworldly.UI
         public void CloseAll()
         {
             while (modalStack.Count > 0)
-            {
-                GameObject modal = modalStack.Pop();
-                if (modal != null) modal.SetActive(false);
-            }
+                CloseEntry(modalStack.Pop());
+
             RefreshDimmer();
+        }
+
+        private static void CloseEntry(GameObject modal)
+        {
+            if (modal != null) modal.SetActive(false);
         }
 
         private void RefreshDimmer()
