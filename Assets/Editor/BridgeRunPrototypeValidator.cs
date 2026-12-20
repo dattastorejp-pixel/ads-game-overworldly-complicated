@@ -72,6 +72,10 @@ namespace Overworldly.EditorTools
             BridgeBossSpawner[] bossSpawners = FindAll<BridgeBossSpawner>(roots);
             BridgeRunTouchSteering[] touchZones = FindAll<BridgeRunTouchSteering>(roots);
             BridgeRunHudPresenter[] hudPresenters = FindAll<BridgeRunHudPresenter>(roots);
+            BridgeRunPauseCommands[] pauseCommands = FindAll<BridgeRunPauseCommands>(roots);
+            BridgeRunReplayCommands[] replayCommands = FindAll<BridgeRunReplayCommands>(roots);
+            GameButton[] gameButtons = FindAll<GameButton>(roots);
+            Button[] buttons = FindAll<Button>(roots);
             GateTrigger[] gates = FindAll<GateTrigger>(roots);
             BridgeEnemyWaveTrigger[] waves = FindAll<BridgeEnemyWaveTrigger>(roots);
             BridgeBossSpawnTrigger[] bossTriggers = FindAll<BridgeBossSpawnTrigger>(roots);
@@ -87,6 +91,10 @@ namespace Overworldly.EditorTools
             RequireCount(bossSpawners.Length, 1, "BridgeBossSpawner", Error);
             RequireCount(touchZones.Length, 1, "BridgeRunTouchSteering", Error);
             RequireCount(hudPresenters.Length, 1, "BridgeRunHudPresenter", Error);
+            RequireCount(pauseCommands.Length, 1, "BridgeRunPauseCommands", Error);
+            RequireCount(replayCommands.Length, 1, "BridgeRunReplayCommands", Error);
+            RequireCount(gameButtons.Length, 3, "GameButton", Error);
+            RequireCount(buttons.Length, 3, "uGUI Button", Error);
             RequireCount(gates.Length, 6, "GateTrigger", Error);
             RequireCount(waves.Length, 2, "BridgeEnemyWaveTrigger", Error);
             RequireCount(bossTriggers.Length, 1, "BridgeBossSpawnTrigger", Error);
@@ -102,6 +110,8 @@ namespace Overworldly.EditorTools
                 CheckReference(bossSpawners, "session", sessions[0], Error);
                 CheckReference(touchZones, "session", sessions[0], Error);
                 CheckReference(hudPresenters, "session", sessions[0], Error);
+                CheckReference(pauseCommands, "session", sessions[0], Error);
+                CheckReference(replayCommands, "session", sessions[0], Error);
                 CheckReference(gates, "session", sessions[0], Error);
                 CheckReference(waves, "session", sessions[0], Error);
                 CheckReference(bossTriggers, "session", sessions[0], Error);
@@ -150,6 +160,34 @@ namespace Overworldly.EditorTools
             {
                 CheckObjectReference(bossSpawners[0], "bossPrefab", Error, "Boss spawner has no boss prefab.");
                 CheckObjectReference(bossSpawners[0], "projectilePrefab", Error, "Boss spawner has no projectile prefab.");
+            }
+
+            if (hudPresenters.Length == 1)
+            {
+                CheckObjectReference(hudPresenters[0], "bossStatusLabel", Error, "HUD has no boss status label.");
+                CheckObjectReference(hudPresenters[0], "healthLabel", Error, "HUD has no hero health label.");
+                CheckObjectReference(hudPresenters[0], "squadCountLabel", Error, "HUD has no squad count label.");
+                CheckObjectReference(hudPresenters[0], "phaseLabel", Error, "HUD has no phase label.");
+                CheckObjectReference(hudPresenters[0], "killsLabel", Error, "HUD has no kill label.");
+                CheckObjectReference(hudPresenters[0], "rewardLabel", Error, "HUD has no reward label.");
+                CheckObjectReference(hudPresenters[0], "resultPanel", Error, "HUD has no result panel.");
+                CheckObjectReference(hudPresenters[0], "pausePanel", Error, "HUD has no pause panel.");
+            }
+
+            for (int i = 0; i < gameButtons.Length; i++)
+            {
+                CheckObjectReference(gameButtons[i], "button", Error, "GameButton has no uGUI Button reference.");
+                CheckObjectReference(gameButtons[i], "background", Error, "GameButton has no background Image reference.");
+                CheckObjectReference(gameButtons[i], "label", Error, "GameButton has no TMP label reference.");
+                SerializedProperty styleProperty = new SerializedObject(gameButtons[i]).FindProperty("style");
+                if (styleProperty == null)
+                    Error("GameButton style is not serialized and cannot be configured by the Editor builder.");
+            }
+
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i].onClick.GetPersistentEventCount() == 0)
+                    Error("Button '" + buttons[i].name + "' has no persistent click action.");
             }
 
             SafeAreaFitter[] safeAreaFitters = FindAll<SafeAreaFitter>(roots);
