@@ -40,6 +40,8 @@ BridgeRun_Prototype
 │   │   ├── Kills (TextMeshProUGUI)
 │   │   ├── Reward (TextMeshProUGUI)
 │   │   ├── BridgeRunHudPresenter
+│   │   ├── PausePanel
+│   │   │   └── ResumeButton
 │   │   └── ResultPanel
 │   │       ├── ResultTitle (TextMeshProUGUI)
 │   │       └── RetryButton
@@ -70,13 +72,13 @@ Prefab assets (not scene children):
 9. Add an empty `EnemyWaveSpawner` object with `BridgeEnemyWaveSpawner`. Assign the session, hero Transform, and enemy prefab. Start with three enemies and lane offsets −2, 0, +2.
 10. Add one or two wave marker volumes along the bridge after the first gate row. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Each marker spawns a group ahead of the hero.
 11. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add `BridgeAutoWeapon` to the hero and assign the session, muzzle, and projectile prefab. Set fire interval near 0.45 seconds and projectile speed near 24.
-12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire Pause/Resume UI buttons to its void methods.
+12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire PauseButton to `Pause()` and ResumeButton to `Resume()`.
 13. Add `BridgeRunReplayCommands` to the persistent scene root, assign the session, and wire the result-panel Retry button to `Replay()`.
 14. Add a finish-volume Cube at the end of the bridge with `BridgeRunOutcomeTrigger`, assign the session, and set Outcome to Clear. Optional hazard volumes can use the same component with Outcome set to Fail.
 15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
 16. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
 17. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
-18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, ResultTitle, and ResultPanel references. It subscribes to the session events and remains read-only.
+18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, ResultTitle, PausePanel, and ResultPanel references. It subscribes to session events and only controls overlay visibility/text.
 19. Save the scene and test with mouse drag in Editor, then touch drag on Android.
 
 ## Expected first-play behavior
