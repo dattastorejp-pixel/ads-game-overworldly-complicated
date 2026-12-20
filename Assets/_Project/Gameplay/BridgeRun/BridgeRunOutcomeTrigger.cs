@@ -43,6 +43,13 @@ namespace Overworldly.Gameplay.BridgeRun
             ClearForwardBlock();
         }
 
+        private void Update()
+        {
+            if (blockedMotor != null && requiredBossSpawner != null &&
+                requiredBossSpawner.BossDefeated)
+                ClearForwardBlock();
+        }
+
         private void Reset()
         {
             Collider trigger = GetComponent<Collider>();
@@ -100,12 +107,6 @@ namespace Overworldly.Gameplay.BridgeRun
                 triggerCollider.enabled = false;
         }
 
-        private void OnTriggerExit(Collider other)
-        {
-            BridgeRunnerMotor motor = other.GetComponentInParent<BridgeRunnerMotor>();
-            if (motor != null && motor == blockedMotor)
-                ClearForwardBlock();
-        }
 
         private void HandlePhaseChanged(RunPhase phase)
         {
