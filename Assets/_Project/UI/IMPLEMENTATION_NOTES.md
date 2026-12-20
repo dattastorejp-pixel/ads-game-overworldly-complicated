@@ -1,6 +1,6 @@
 # UI Foundation — Implementation Notes
 
-This folder contains reusable Unity 6 runtime UI source components. The code is a presentation foundation, not a complete UI implementation.
+This folder contains reusable Unity 6.7 runtime UI source components. The code is a presentation foundation, not a complete UI implementation.
 
 ## Included source
 
@@ -22,7 +22,7 @@ This folder contains reusable Unity 6 runtime UI source components. The code is 
 
 ## Unity setup
 
-1. Use a Unity 6 project with **Unity UI (uGUI)** and **TextMeshPro** available.
+1. Use Unity Editor 6000.7.0f1 with **Unity UI (uGUI)**, **TextMeshPro**, and the Unity 6.7 core **Input System** available.
 2. Create one persistent UI root with a Screen Space - Overlay Canvas, CanvasScaler, GraphicRaycaster, and one EventSystem.
 3. Create a full-stretch safe-area child under the Canvas and attach `SafeAreaFitter`.
 4. Create the shared button prefab with a uGUI Button, target Image, TMP label, optional loading indicator, and `GameButton`.
