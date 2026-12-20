@@ -63,7 +63,7 @@ Packages/
 ProjectSettings/
 ```
 
-The `Overworldly.UI` and `Overworldly.Gameplay` assembly definitions reference `Unity.TextMeshPro` and `Unity.UGUI`. If Unity reports either reference missing, install/enable the corresponding packages through Package Manager; do not remove the assembly references as a workaround.
+The `Overworldly.UI` assembly references `Unity.TextMeshPro`, `Unity.UGUI`, and `Unity.InputSystem`; `Overworldly.Gameplay` references `Unity.TextMeshPro` and `Unity.UGUI`. If Unity reports either reference missing, install/enable the corresponding packages through Package Manager; do not remove the assembly references as a workaround.
 
 Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and `Packages/packages-lock.json`. Do not hand-author or guess their contents.
 
