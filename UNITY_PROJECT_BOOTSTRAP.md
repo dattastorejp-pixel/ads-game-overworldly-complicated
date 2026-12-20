@@ -1,36 +1,42 @@
 # Unity Project Bootstrap
 
-This repository currently contains design handoffs plus reusable C# UI and bridge-run gameplay source. It is not yet a complete Unity project. Use this guide to create the Editor-owned project files without guessing an unapproved Unity patch or package lock.
+The repository contains design handoffs plus reusable C# UI and bridge-run gameplay source. It is not yet a complete Unity project. The first prototype defaults are now selected in [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md).
 
-## Decisions to pin before the first project commit
+## Pinned project defaults
 
-Record these in the project README or a short decision record when selected:
+- **Unity Editor:** Unity 6.7 LTS, version `6000.7.0f1`.
+- **Template:** Universal 3D.
+- **Render pipeline:** URP version resolved by the Unity 6.7 template.
+- **Platform:** Android first.
+- **Minimum API:** 29 (Android 10).
+- **Target API:** 36 (Android 16).
+- **Scripting:** IL2CPP, ARM64.
+- **Graphics APIs:** Vulkan preferred, OpenGLES3 compatibility fallback.
+- **Input:** Unity Input System.
+- **Orientation:** Landscape for the first prototype.
+- **Reference performance class:** Galaxy S23 / Snapdragon 8 Gen 2 class, 8 GB RAM.
+- **Minimum performance class:** Snapdragon 778G-class, 6 GB RAM; stable 30 FPS compatibility target.
 
-- Exact Unity 6 Editor version (including patch).
-- Matching URP package version installed by that Editor.
-- Android minimum OS/API level and target API level.
-- Android graphics API policy (Vulkan/OpenGLES compatibility decision).
-- Reference Android device and minimum supported device class.
-- Landscape-only versus multi-orientation support.
+Google Play requires new apps and app updates to target Android 16 / API 36 from August 31, 2026. Re-check this policy before each release. See [Google Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878).
 
-Do not hand-author ProjectVersion.txt, Packages/packages-lock.json, or generated ProjectSettings assets. Let the selected Unity Editor create and serialize them.
+Unity 6.7 LTS was selected as the current Unity 6 LTS baseline. It provides two years of regular bug-fix patches and critical platform updates. See [Unity's 6.7 LTS announcement](https://unity.com/blog/unity-6.7-lts-is-now-available) and [6000.7.0f1 release notes](https://unity.com/releases/editor/whats-new/6000.7.0f1).
 
 ## Create the project
 
-1. Install the selected Unity 6 Editor through Unity Hub.
+1. Install Unity Editor **6000.7.0f1** through Unity Hub.
 2. Install that Editor's **Android Build Support**, including Android SDK & NDK Tools and OpenJDK.
-3. In Unity Hub, create a **Universal 3D** project using the selected Editor.
-4. Set the project location to a clean working copy of this repository. If the repository already contains files, do not overwrite or delete them; create the project in a temporary sibling directory first, then merge the Editor-generated project files into the repository.
-5. Open the project and wait for the initial import and package resolution to finish.
-6. Confirm the installed URP version in Package Manager and record it. Do not update packages independently of the pinned Editor without testing.
-7. Install/verify:
-   - Universal Render Pipeline (template dependency).
-   - Unity UI (uGUI).
-   - TextMeshPro.
-   - Input System.
-8. In Project Settings → Player → Active Input Handling, select **Input System Package (New)** or **Both**. The UI Back adapter has compile-time support for either backend; prefer the new Input System for new UI actions.
-9. Set the default orientation to Landscape for the first bridge-combat prototype, while keeping the product decision marked provisional until tested.
-10. Switch the active build platform to Android and verify that the project compiles before importing gameplay assets.
+3. In Unity Hub, create a **Universal 3D** project using Editor 6000.7.0f1.
+4. Use a clean working copy of this repository as the project location. If the repository already contains files, create the project in a temporary sibling directory first, then merge the Editor-generated project files into the repository. Do not overwrite or delete the existing source.
+5. Open the project and wait for initial import and package resolution.
+6. Verify the URP version resolved by the template. Do not independently upgrade it during the first prototype.
+7. Install/verify **Unity UI (uGUI)** and **TextMeshPro** through Package Manager.
+8. Unity 6.7 includes the Input System as an Editor core package. Verify it is available; do not try to independently upgrade or pin it outside the Editor version.
+9. In Project Settings → Player, set Active Input Handling to **Input System Package (New)**.
+10. Set default orientation to Landscape.
+11. Set Minimum API Level to API 29 and Target API Level to API 36.
+12. Set Scripting Backend to IL2CPP and Target Architectures to ARM64.
+13. Enable Vulkan and keep OpenGLES3 as the compatibility fallback.
+14. Switch the active build platform to Android and verify that the project compiles before scene work.
 
 ## Merge this repository's source
 
@@ -59,30 +65,33 @@ ProjectSettings/
 
 The `Overworldly.UI` and `Overworldly.Gameplay` assembly definitions reference `Unity.TextMeshPro` and `Unity.UGUI`. If Unity reports either reference missing, install/enable the corresponding packages through Package Manager; do not remove the assembly references as a workaround.
 
+Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and `Packages/packages-lock.json`. Do not hand-author or guess their contents.
+
 ## First Editor validation
 
 1. Open the Console and resolve all compile errors before scene work.
-2. Confirm the Overworldly.UI assembly compiles.
-3. Follow Assets/_Project/UI/UI_PLAYGROUND_SETUP.md to create the UI Playground scene.
-4. Create a temporary Bridge Run scene using `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md`. Keep it separate until the UI and gameplay slices are both validated.
-5. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, and button states.
-6. Save the scene and commit the generated .unity and .meta files.
-7. Make an empty Android development build and install it on the reference device.
-8. Record the Editor version, package versions, device model, OS version, resolution, and any warnings.
+2. Confirm both `Overworldly.UI` and `Overworldly.Gameplay` assemblies compile.
+3. Follow `Assets/_Project/UI/UI_PLAYGROUND_SETUP.md` to create the UI Playground scene.
+4. Follow `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md` to create the temporary Bridge Run scene, prefabs, gates, waves, touch zone, HUD, and replay flow.
+5. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, button states, touch steering, gate selection, combat hits, pause/resume, results, and replay.
+6. Save scenes and prefabs; commit all generated `.unity`, `.prefab`, and `.meta` files.
+7. Build an Android development APK and install it on the reference device class.
+8. Record exact Editor/package versions, device model, OS version, resolution, temperature, frame-time observations, and warnings.
 
 ## Repository hygiene
 
-- Commit Unity .meta files alongside their assets.
-- Keep generated Library/, Temp/, Obj/, Logs/, UserSettings/, and local build output out of Git.
-- Use a Unity-appropriate .gitignore; review it before committing.
+- Commit Unity `.meta` files alongside their assets.
+- Keep generated `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/`, and local build output out of Git.
+- Review the Unity-oriented `.gitignore`.
 - Do not commit signing keys, keystores, passwords, SDK paths, or machine-specific credentials.
 - Do not claim Android support based only on an Editor play session.
 
 ## Bootstrap exit criteria
 
 The project bootstrap is complete only when:
-- The exact Unity Editor and package versions are recorded.
-- A clean checkout opens without missing package or script errors.
-- The UI assembly compiles.
+- A clean checkout opens in Editor 6000.7.0f1 without missing package or script errors.
+- Both runtime assemblies compile.
 - The UI Playground scene exists and passes its checklist.
-- A development APK builds and launches on the reference Android device.
+- The Bridge Run prototype scene runs through gates, waves, combat, pause, finish, result, and retry.
+- A development APK builds and launches on a physical Android device.
+- Sustained performance is measured against the selected 60/30 FPS tiers.
