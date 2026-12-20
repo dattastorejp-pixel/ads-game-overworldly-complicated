@@ -34,7 +34,9 @@ UI_Playground
 │   └── UI_Services
 │       ├── NavigationCoordinator
 │       ├── ModalCoordinator
+│       ├── ConfirmationDialog
 │       └── AndroidBackInput
+└── UI_PlaygroundActions
 ```
 
 ## Canvas configuration
