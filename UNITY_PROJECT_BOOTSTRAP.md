@@ -1,6 +1,6 @@
 # Unity Project Bootstrap
 
-This repository currently contains design handoffs and reusable C# UI source. It is not yet a complete Unity project. Use this guide to create the Editor-owned project files without guessing an unapproved Unity patch or package lock.
+This repository currently contains design handoffs plus reusable C# UI and bridge-run gameplay source. It is not yet a complete Unity project. Use this guide to create the Editor-owned project files without guessing an unapproved Unity patch or package lock.
 
 ## Decisions to pin before the first project commit
 
