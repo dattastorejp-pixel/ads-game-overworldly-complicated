@@ -27,13 +27,19 @@ instead of starting a misleading test or empty-player build.
 ## Unity Build Automation route
 
 Unity Build Automation can build from a Git repository and supports Android.
-The setup can be performed from the Unity Dashboard in a mobile browser, subject
-to the account's Unity DevOps access and free usage allowance.
+The setup is managed in the Unity Dashboard website, subject to the account's
+Unity DevOps access and free usage allowance. A phone browser may be sufficient
+for basic settings, but Unity does not guarantee every dashboard workflow is
+optimized for mobile screens.
 
 1. Sign in to the [Unity Dashboard](https://dashboard.unity.com/).
-2. Open **Development → Build Automation** and connect this GitHub repository.
-   Public Git repositories can be connected directly; private repositories
-   require an authorized GitHub token or SSH key.
+2. Open **Development → Build Automation**, configure Git as the source
+   control provider, and authorize GitHub. Unity documents Personal Access
+   Tokens or SSH keys for this connection. For a fine-grained GitHub token,
+   grant **Contents: Read-only** for this repository; grant **Webhooks: Read
+   and write** only if you enable automatic builds. For a classic token, use
+   `public_repo` for a public repository or `repo` for a private repository.
+   Never paste the token into this chat or commit it to the repository.
 3. Create an Android build target and select Unity **6000.7.0f1**. Auto-detect
    can be enabled after `ProjectSettings/ProjectVersion.txt` exists.
 4. In the target's **Advanced Settings → Pre-Export Method**, enter exactly:
