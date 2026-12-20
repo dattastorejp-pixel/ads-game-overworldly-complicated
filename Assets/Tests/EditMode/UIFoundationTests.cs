@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -87,7 +88,7 @@ namespace Overworldly.Tests.UI
             serialized.FindProperty("initialScreenId").stringValue = "hub";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            navigation.SendMessage("Awake");
+            InvokeLifecycle(navigation, "Awake");
             navigationHost.SetActive(true);
 
             Assert.That(navigation.CurrentScreenId, Is.EqualTo("hub"));
@@ -154,9 +155,17 @@ namespace Overworldly.Tests.UI
             serialized.FindProperty("label").objectReferenceValue = labelObject.GetComponent<TMP_Text>();
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            gameButton.SendMessage("Awake");
+            InvokeLifecycle(gameButton, "Awake");
             buttonHost.SetActive(true);
             return gameButton;
+        }
+
+        private static void InvokeLifecycle(MonoBehaviour component, string methodName)
+        {
+            MethodInfo method = component.GetType().GetMethod(
+                methodName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, component.GetType().Name + "." + methodName + " must exist.");
+            method.Invoke(component, null);
         }
 
         private static void ConfigureScreen(SerializedProperty entry, string id, ScreenView view)
