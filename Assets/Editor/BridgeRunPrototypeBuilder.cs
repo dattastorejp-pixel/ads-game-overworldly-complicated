@@ -120,6 +120,18 @@ namespace Overworldly.EditorTools
             bridge.transform.localScale = new Vector3(8f, 0.5f, 110f);
             bridge.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Bridge_Slate", new Color(0.055f, 0.09f, 0.15f));
 
+            Material bridgeTrim = CreateMaterialAsset("Bridge_Cyan", new Color(0.08f, 0.62f, 0.78f));
+            CreateVisualCube(root.transform, "BridgeRail_Left",
+                new Vector3(-3.9f, 0.55f, 52f), new Vector3(0.18f, 1.1f, 110f),
+                CreateMaterialAsset("Bridge_Rail", new Color(0.10f, 0.16f, 0.23f)));
+            CreateVisualCube(root.transform, "BridgeRail_Right",
+                new Vector3(3.9f, 0.55f, 52f), new Vector3(0.18f, 1.1f, 110f),
+                CreateMaterialAsset("Bridge_Rail", new Color(0.10f, 0.16f, 0.23f)));
+            CreateVisualCube(root.transform, "BridgeTrim_Left",
+                new Vector3(-3.78f, 1.12f, 52f), new Vector3(0.08f, 0.06f, 110f), bridgeTrim);
+            CreateVisualCube(root.transform, "BridgeTrim_Right",
+                new Vector3(3.78f, 1.12f, 52f), new Vector3(0.08f, 0.06f, 110f), bridgeTrim);
+
             CreateGateRow(root.transform, session, 12f, addFive, subtractThree, "GateRow_01");
             CreateGateRow(root.transform, session, 28f, multiplyTwo, addTwo, "GateRow_02");
             CreateGateRow(root.transform, session, 44f, addTen, subtractOne, "GateRow_03");
@@ -277,6 +289,20 @@ namespace Overworldly.EditorTools
             SetObject(steering, "session", session);
             SetObject(steering, "motor", motor);
             SetFloat(steering, "steeringSensitivity", 6f);
+        }
+
+        private static void CreateVisualCube(Transform parent, string name,
+            Vector3 localPosition, Vector3 localScale, Material material)
+        {
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visual.name = name;
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = localPosition;
+            visual.transform.localScale = localScale;
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+            Collider collider = visual.GetComponent<Collider>();
+            if (collider != null)
+                Object.DestroyImmediate(collider);
         }
 
         private static void CreateGateRow(Transform root, BridgeRunSession session, float z,
