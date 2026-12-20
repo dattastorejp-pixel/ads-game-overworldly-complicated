@@ -231,6 +231,7 @@ namespace Overworldly.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath);
             AssetDatabase.Refresh();
+            BridgeRunPrototypeValidator.Validate();
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
             Debug.Log("Bridge Run prototype generated at " + ScenePath);
         }
