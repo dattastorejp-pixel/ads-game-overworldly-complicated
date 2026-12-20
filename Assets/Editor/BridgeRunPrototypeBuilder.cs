@@ -541,7 +541,8 @@ namespace Overworldly.EditorTools
             if (existing != null)
             {
                 BridgeBossController existingBoss = existing.GetComponent<BridgeBossController>();
-                if (existingBoss != null)
+                BridgeEnemyHealth existingHealth = existing.GetComponent<BridgeEnemyHealth>();
+                if (existingBoss != null && existingHealth != null && existingHealth.StartingHealth > 3)
                     return existingBoss;
             }
 
