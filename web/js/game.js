@@ -51,12 +51,31 @@ idle:["IDLE ENGINE",'<p>Raw '+state.idle.materials.raw+' · Refined '+state.idle
 systems:["ENGINE REGISTRY",'<div class="system-grid">'+engines.registry.map(m=>'<div class="system"><b>'+m.name+'</b><small>v'+m.version+' · '+m.interactions.length+' interactions</small></div>').join("")+'</div><p>Interaction contracts: '+engines.interactions.length+' · seed '+state.seed+' · saved chronicle '+state.meta.chronicle.length+'</p><p>Combat: '+state.combat.heatBand+' heat · momentum '+Math.round(state.combat.momentum)+' · combo '+state.combat.combo+' · kills '+state.combat.kills+'</p><p>Registered catalogue: '+mechanics.map(m=>m[0]).join(" · ")+'</p><button id="chaos">Declare Chaos for next run</button><button id="omen">Generate Prophecy</button><button id="patron">Accept Patron Boon</button>']};
 const [title,html]=views[id];panel.innerHTML="<h2>"+title+"</h2>"+html;
 if(id==="build")panel.insertAdjacentHTML("beforeend",'<p>Weapons: '+definitions.weapons.map(w=>'<button data-weapon="'+w+'">'+w+'</button>').join("")+'</p><button data-skill="barrier">Unlock Barrier (1 Job Point)</button><button data-skill="parry">Unlock Parry (1 Job Point)</button>');
+if(id==="build")panel.insertAdjacentHTML("beforeend",'<button id="calibrate">Calibrate Implant (3 scrap + 5 CR)</button><button id="relic">Equip Chrono Relic (2 cores)</button><button id="respec">Respec Passives (1 essence)</button>');
+if(id==="companions"&&state.companions.length)panel.insertAdjacentHTML("beforeend",state.companions.map((c,i)=>'<div class="system"><b>'+c.role+' · Lv '+c.level+' · Loyalty '+c.loyalty+'</b><button data-bond="'+i+'">Bond (2 scrap)</button><button data-evolve="'+i+'">Evolve (Lv 3+, 1 core)</button></div>').join(""));
+if(id==="world")panel.insertAdjacentHTML("beforeend",'<button id="tradeBuy">Trade: buy 5 scrap (8 CR)</button><button id="tradeSell">Trade: sell 5 scrap (8 CR)</button>');
+if(id==="progression")panel.insertAdjacentHTML("beforeend",'<button id="lineage">Unlock Legacy Node (2 essence)</button><button id="ascend">Ascension (10 cores, Paragon 5)</button><p>Simulation: '+state.meta.simulation+'</p>'+definitions.simulationModes.map(m=>'<button data-mode="'+m+'">'+m+'</button>').join(""));
+if(id==="idle")panel.insertAdjacentHTML("beforeend",'<button id="queueRefine">Queue Refining</button><button id="queueCraft">Queue Crafting</button>');
+
 panel.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{if(engines.purchase(b.dataset.up)){updateHud();showPanel("build")}});
 panel.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{engines.setJob(b.dataset.job);showPanel("build")});
 panel.querySelectorAll("[data-recruit]").forEach(b=>b.onclick=()=>{if(engines.recruit(b.dataset.recruit)){updateHud();showPanel("companions")}});
 panel.querySelectorAll("[data-prestige]").forEach(b=>b.onclick=()=>{if(engines.prestige(b.dataset.prestige)){updateHud();showPanel("progression")}});
 const bind=(s,fn)=>{const el=$(s);if(el)el.onclick=fn};
 bind("#chip",()=>{if(engines.installChip())showPanel("build")});
+bind("#calibrate",()=>{if(engines.calibrateImplant())showPanel("build")});
+bind("#relic",()=>{if(engines.equipRelic("Chrono Relic"))showPanel("build")});
+bind("#respec",()=>{if(engines.respecBuild())showPanel("build")});
+panel.querySelectorAll("[data-bond]").forEach(b=>b.onclick=()=>{if(engines.bondCompanion(Number(b.dataset.bond)))showPanel("companions")});
+panel.querySelectorAll("[data-evolve]").forEach(b=>b.onclick=()=>{if(engines.evolveCompanion(Number(b.dataset.evolve)))showPanel("companions")});
+panel.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(engines.setSimulation(b.dataset.mode))showPanel("progression")});
+bind("#tradeBuy",()=>{if(engines.trade("buy"))showPanel("world")});
+bind("#tradeSell",()=>{if(engines.trade("sell"))showPanel("world")});
+bind("#lineage",()=>{if(engines.unlockLineage())showPanel("progression")});
+bind("#ascend",()=>{if(engines.ascend())showPanel("progression")});
+bind("#queueRefine",()=>{if(engines.queueProduction("refine"))showPanel("idle")});
+bind("#queueCraft",()=>{if(engines.queueProduction("craft"))showPanel("idle")});
+
  panel.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{engines.setWeapon(b.dataset.weapon);showPanel("build")});
  panel.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{if(engines.unlockSkill(b.dataset.skill))showPanel("build")});
 bind("#saveLoadout",()=>{state.loadouts[state.activeLoadout]={job:state.job,attributes:{...state.attributes},upgrades:{...state.upgrades},weapon:state.weapon};save();$("#runNote").textContent="Loadout saved"});
@@ -67,10 +86,10 @@ bind("#formation",()=>{state.formation=definitions.formations[(definitions.forma
 bind("#weather",()=>{engines.worldEvent("weather");showPanel("world")});
 bind("#contract",()=>{engines.worldEvent("contract");showPanel("world")});
 bind("#worldstate",()=>{engines.worldEvent("state");showPanel("world")});
-bind("#contractComplete",()=>{const c=state.world.contracts.find(x=>!x.done&&x.ready);if(c){c.done=true;state.gold+=c.reward;state.world.factions.Transit+=2;engines.log("contract","Bounty completed");save();showPanel("world")}});
-bind("#worker",()=>{if(state.gold>=5){state.gold-=5;state.idle.workers++;showPanel("idle");save()}});
-bind("#refine",()=>{if(state.idle.materials.raw>=5){state.idle.materials.raw-=5;state.idle.materials.refined+=3;showPanel("idle");save()}});
-bind("#craft",()=>{if(state.idle.materials.refined>=3){state.idle.materials.refined-=3;state.idle.materials.crafted++;state.gold+=4;showPanel("idle");save()}});
+bind("#contractComplete",()=>{if(engines.completeContract())showPanel("world")});
+bind("#worker",()=>{if(engines.assignWorker())showPanel("idle")});
+bind("#refine",()=>{if(engines.refineMaterials())showPanel("idle")});
+bind("#craft",()=>{if(engines.craftMaterials())showPanel("idle")});
 bind("#offline",()=>{const r=engines.collectOffline();$("#runNote").textContent="Offline: "+r.hours.toFixed(1)+"h · "+r.raw+" raw materials";showPanel("idle")});
 bind("#chaos",()=>{const v=["Enemy haste","Double credits","Low visibility","Heat surge"][Math.floor(rand()*4)];state.meta.chaos={value:v,declared:true};state.modifiers.push({type:"chaos",value:v,declared:true});engines.log("chaos","Declared "+v);save();showPanel("systems")});
 bind("#omen",()=>{state.meta.omen="An elite guards the next cache; prepare burst damage.";engines.log("omen",state.meta.omen);$("#runNote").textContent="PROPHECY: "+state.meta.omen;save()});
