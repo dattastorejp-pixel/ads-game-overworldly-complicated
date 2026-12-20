@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Overworldly.Gameplay.BridgeRun
 {
     /// <summary>Prototype boss: a slow single shot followed by a three-shot fan at half health.</summary>
+    [RequireComponent(typeof(BridgeEnemyHealth))]
     public sealed class BridgeBossController : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float firstPhaseInterval = 1.6f;
