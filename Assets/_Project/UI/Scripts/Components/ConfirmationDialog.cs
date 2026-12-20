@@ -8,6 +8,7 @@ namespace Overworldly.UI
     public sealed class ConfirmationDialog : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
+        [SerializeField] private ModalCoordinator modalCoordinator;
         [SerializeField] private TMP_Text titleLabel;
         [SerializeField] private TMP_Text messageLabel;
         [SerializeField] private GameButton confirmButton;
@@ -19,7 +20,7 @@ namespace Overworldly.UI
         {
             if (confirmButton != null) confirmButton.Clicked.AddListener(Confirm);
             if (cancelButton != null) cancelButton.Clicked.AddListener(Cancel);
-            CloseWithoutCallback();
+            if (panel != null) panel.SetActive(false);
         }
 
         private void OnDestroy()
@@ -48,24 +49,29 @@ namespace Overworldly.UI
                 cancelButton.SetState(GameButtonState.Normal);
             }
 
-            if (panel != null) panel.SetActive(true);
+            if (modalCoordinator != null)
+                modalCoordinator.Open(panel);
+            else if (panel != null)
+                panel.SetActive(true);
         }
 
-        public void CloseWithoutCallback()
+        private bool TryClosePanel()
         {
-            if (panel != null) panel.SetActive(false);
+            if (panel == null) return false;
+            if (modalCoordinator != null) return modalCoordinator.Close(panel);
+
+            panel.SetActive(false);
+            return true;
         }
 
         private void Confirm()
         {
-            CloseWithoutCallback();
-            onConfirmed.Invoke();
+            if (TryClosePanel()) onConfirmed.Invoke();
         }
 
         private void Cancel()
         {
-            CloseWithoutCallback();
-            onCancelled.Invoke();
+            if (TryClosePanel()) onCancelled.Invoke();
         }
     }
 }
