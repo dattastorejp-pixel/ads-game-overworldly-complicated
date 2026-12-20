@@ -14,7 +14,11 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `BridgeRunHudPresenter`: read-only squad, phase, kill, reward, and result presentation.
 - `BridgeRunCameraFollow`: lightweight camera follow without a Cinemachine dependency.
 - `BridgeRunPauseCommands` / `BridgeRunReplayCommands`: UI-callable pause, resume, and retry adapters.
-- `BridgeRunOutcomeTrigger`: finish/fail trigger that closes the current attempt.
+- `BridgeRunOutcomeTrigger`: finish/fail trigger that closes the current attempt; clear can require boss defeat.
+- `BridgeHeroHealth`: transient hero health; zero health fails the attempt.
+- `Combat/BridgeBossSpawner` / `BridgeBossSpawnTrigger`: spawn and track the final encounter.
+- `Combat/BridgeBossController`: stationary two-phase boss with single-shot and fan attacks.
+- `Combat/BridgeBossProjectile`: pause-aware projectile that damages the lead hero.
 - `GateTrigger`: applies one gate when the lead hero crosses its trigger; re-arms between attempts.
 - `Combat/BridgeEnemyHealth`: minimal enemy health and death event.
 - `Combat/BridgeProjectile`: kinematic forward projectile with one-target damage.
@@ -38,6 +42,8 @@ Follow [SCENE_SETUP.md](SCENE_SETUP.md) to create the temporary Unity scene, pro
 - Finish/fail triggers transition only from Running; Won/Lost are terminal until Retry.
 - Prototype rewards are 10 credits per defeat plus 25 for a clear, or 5 per defeat on failure. These are tuning placeholders and are not persistent currency.
 - Retry restores the starting squad count, clears run statistics/reward preview, removes remaining spawned enemies, and re-arms gates/waves/outcome triggers.
+- The boss must be defeated before the finish trigger clears the run; its health threshold switches from a single shot to a three-projectile fan.
+- Hero health resets on Retry; boss projectiles stop during pause and are cleared on terminal/replay states.
 - The session reports temporary results but does not write persistent currency or saves.
 
 ## Quick rule checks
