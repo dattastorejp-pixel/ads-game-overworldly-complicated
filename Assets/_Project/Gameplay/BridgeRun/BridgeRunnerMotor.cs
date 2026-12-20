@@ -17,11 +17,13 @@ namespace Overworldly.Gameplay.BridgeRun
         private CharacterController characterController;
         private float steering;
         private bool isRunning;
+        private bool forwardBlocked;
         private Vector3 initialPosition;
         private Quaternion initialRotation;
 
         public float ForwardSpeed => forwardSpeed;
         public float Steering => steering;
+        public bool IsForwardBlocked => forwardBlocked;
 
         private void Awake()
         {
@@ -46,7 +48,7 @@ namespace Overworldly.Gameplay.BridgeRun
                 -laneHalfWidth,
                 laneHalfWidth);
 
-            Vector3 motion = Vector3.forward * forwardSpeed;
+            Vector3 motion = Vector3.forward * (forwardBlocked ? 0f : forwardSpeed);
             motion.x = (nextX - position.x) / deltaTime;
             characterController.Move(motion * deltaTime);
         }
@@ -55,6 +57,7 @@ namespace Overworldly.Gameplay.BridgeRun
         public void ResetForRun()
         {
             steering = 0f;
+            forwardBlocked = false;
             isRunning = false;
             if (characterController != null)
                 characterController.enabled = false;
@@ -75,6 +78,12 @@ namespace Overworldly.Gameplay.BridgeRun
             isRunning = value;
             if (!value)
                 steering = 0f;
+        }
+
+        /// <summary>Stops forward progress while preserving lateral steering, for boss-gated finish lines.</summary>
+        public void SetForwardBlocked(bool value)
+        {
+            forwardBlocked = value;
         }
 
         private void OnValidate()
