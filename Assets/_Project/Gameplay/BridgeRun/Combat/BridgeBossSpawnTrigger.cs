@@ -9,6 +9,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private BridgeBossSpawner spawner;
 
         private Collider triggerCollider;
+        private BridgeRunnerMotor blockedMotor;
         private bool consumed;
 
         private void Awake()
@@ -30,6 +31,14 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             if (session != null)
                 session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+
+            ClearForwardBlock();
+        }
+
+        private void Update()
+        {
+            if (blockedMotor != null && spawner != null && spawner.BossDefeated)
+                ClearForwardBlock();
         }
 
         private void Reset()
@@ -61,10 +70,13 @@ namespace Overworldly.Gameplay.BridgeRun
                 other.GetComponentInParent<BridgeRunnerMotor>() == null)
                 return;
 
+            BridgeRunnerMotor motor = other.GetComponentInParent<BridgeRunnerMotor>();
             if (!spawner.SpawnBoss())
                 return;
 
             consumed = true;
+            blockedMotor = motor;
+            blockedMotor.SetForwardBlocked(true);
             if (triggerCollider != null)
                 triggerCollider.enabled = false;
         }
@@ -77,9 +89,18 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void ResetTrigger()
         {
+            ClearForwardBlock();
             consumed = false;
             if (triggerCollider != null)
                 triggerCollider.enabled = true;
+        }
+
+        private void ClearForwardBlock()
+        {
+            if (blockedMotor != null)
+                blockedMotor.SetForwardBlocked(false);
+
+            blockedMotor = null;
         }
     }
 }
