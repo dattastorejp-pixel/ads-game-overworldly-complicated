@@ -574,7 +574,88 @@ The engine needs compatibility validation, bounded values, deterministic orderin
 
 ---
 
-## 8. UI, readability, and mobile constraints
+## 8. Android technical target and performance plan
+
+### Locked project decisions
+
+- **Engine:** Unity 6.
+- **Render pipeline:** Universal Render Pipeline (URP).
+- **First platform:** Android.
+- **Graphics target:** Balanced.
+- **Primary implementation language:** C#.
+- **Input:** Unity Input System.
+- **Orientation:** Landscape is the current recommendation for the bridge combat layout; confirm during the first playable prototype.
+- **Frame-rate policy:** target 60 FPS on the reference device, with a stable 30 FPS fallback tier for supported lower-capability devices.
+
+These are project direction decisions. Exact Unity editor patch, Android minimum OS/API level, graphics API compatibility, and reference-device model must be pinned before release builds.
+
+### Initial frame-time budgets
+
+| Target | Frame time | Engineering policy |
+|---|---:|---|
+| 60 FPS | 16.67 ms | Aim for approximately 11–13 ms of game work on the reference device, leaving headroom for pacing and platform overhead |
+| 30 FPS fallback | 33.33 ms | Aim for approximately 21–22 ms of game work to preserve thermal and scheduling headroom |
+
+The 60 FPS target is not a promise that every Android phone will sustain 60 FPS. Validate long sessions, not only short benchmark runs. Android guidance recommends keeping average core-game frame time below 21 ms to help avoid overheating; Unity also emphasizes thermal headroom and profiling on actual devices. See [Android game development with Unity](https://developer.android.com/games/engines/unity/start-in-unity) and [Unity profiling best practices](https://unity.com/how-to/best-practices-for-profiling-game-performance).
+
+### Prototype guardrails
+
+These are initial profiling limits to test and revise, not universal hardware guarantees:
+
+- Start stress tests with **30–50 visible active enemies** plus the hero, companions, projectiles, and effects.
+- Use **one gameplay camera** wherever possible.
+- Use URP Forward rendering as the baseline.
+- Use one main directional light; avoid real-time shadow casting from additional lights.
+- Start with main-light shadows at a modest mobile resolution and short distance.
+- Keep HDR, Opaque Texture, Depth Texture, SSAO, decals, and other costly renderer features off unless a measured visual requirement justifies them.
+- Enable SRP Batcher and use GPU instancing for repeated meshes/materials where compatible.
+- Use LODs, frustum/distance culling, and pooled objects.
+- Start with a 0.9–1.0 render scale; allow a lower dynamic-resolution tier if profiling proves it necessary.
+- Start with 2× MSAA only if the reference device has sufficient GPU headroom; otherwise use no MSAA.
+- Prefer baked lighting for static environments and simple lit shaders for dynamic mobile objects.
+- Use platform texture compression, mipmaps, and sensible texture sizes. Reserve high-resolution textures for assets where they are visibly needed.
+- Avoid recurring managed allocations in combat hot paths; use reusable buffers and pools.
+- Do not simulate distant or inactive entities at full frequency.
+
+Unity's URP guidance identifies render passes, render scale, depth/opaque textures, shadow settings, additional lights, and draw calls as important mobile performance levers. See [URP performance configuration](https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/introduction/configure-for-better-performance) and [URP performance overview](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/understand-performance).
+
+### Runtime architecture for performance
+
+- **Simulation/render separation:** authoritative combat and progression state must not depend on frame rate or presentation objects.
+- **Fixed-step combat simulation:** use a deliberate simulation tick for gameplay where deterministic behavior is useful; render interpolation can smooth presentation between ticks.
+- **Tiered AI updates:** nearby threats update frequently; distant, off-screen, or low-priority agents update less often.
+- **Object pooling:** reuse enemies, projectiles, damage numbers, hit effects, pickups, and temporary UI elements.
+- **Data-oriented hot paths:** keep large repeated combat calculations allocation-free; evaluate Unity Jobs/Burst or Entities only after profiling identifies a real bottleneck.
+- **Event-driven progression:** stats, unlocks, and idle systems update when their inputs change or on scheduled ticks, not every rendered frame.
+- **Bounded effects:** cap simultaneous particles, trails, decals, audio voices, and damage-number instances.
+- **Save isolation:** saving and serialization happen outside latency-sensitive combat operations; use versioned schemas and migration tests.
+
+### Quality tiers and thermal behavior
+
+- **Balanced default:** 60 FPS target on the reference device, moderate effects, controlled shadows, and automatic fallback when sustained performance or thermal state requires it.
+- **Compatibility tier:** stable 30 FPS target, reduced render scale/effects/shadow quality, lower active entity and particle budgets where needed.
+- **High-capability option:** higher visual quality only when profiling confirms sufficient sustained headroom; do not make it the default.
+
+Evaluate Unity Adaptive Performance on supported Android devices. Its automatic control can respond to frame-rate and thermal feedback; keep a simple, tested fallback path for devices/providers without the required support. See [Unity CPU/GPU performance control](https://docs.unity.com/en-us/engine/6000.3/manual/analysis/runtime-performance-scaling/adaptive-performance/performance-optimization-strategies/cpu-gpu-performance-control).
+
+### Performance acceptance tests
+
+Run on physical Android devices, including the reference device and at least one lower-capability device:
+
+1. 20–30 minute continuous combat session to expose thermal throttling.
+2. Maximum planned enemy, companion, projectile, and particle load.
+3. Boss encounter with peak effects and multiple simultaneous abilities.
+4. Sector transitions, loading, and return-to-hub flow.
+5. Background/resume and low-memory recovery.
+6. Battery/temperature and frame-time capture, not FPS alone.
+7. Memory and allocation tracking over repeated runs.
+8. Compare development and release builds; Editor performance is not the acceptance benchmark.
+
+Record CPU main-thread, render-thread, GPU, memory, frame-time percentiles, device temperature/thermal state, and dropped-frame behavior. A feature is not performance-approved until it passes on-device tests.
+
+---
+
+## 9. UI, readability, and mobile constraints
 
 A complex simulation must not become a complex-looking screen at all times.
 
@@ -591,7 +672,7 @@ A complex simulation must not become a complex-looking screen at all times.
 
 ---
 
-## 9. Monetization and player protections
+## 10. Monetization and player protections
 
 ### Advertising
 
@@ -612,7 +693,7 @@ A complex simulation must not become a complex-looking screen at all times.
 
 ---
 
-## 10. Risks and countermeasures
+## 11. Risks and countermeasures
 
 | Risk | Countermeasure |
 |---|---|
@@ -633,13 +714,16 @@ Chaos and Anomaly systems are not substitutes for balance. They can add variety,
 
 ---
 
-## 11. Proposed development roadmap
+## 12. Proposed development roadmap
 
 This is a planning sequence, not a commitment to implement every listed feature.
 
 ### Phase 0 — Project foundation
 
-- Confirm target platform, engine, language, and build pipeline.
+- Pin the Unity 6 editor patch and URP package version.
+- Install Android Build Support (SDK/NDK and OpenJDK) and verify a reproducible device build.
+- Create the URP Android project template, quality tiers, and baseline profiling scene.
+- Select and document the reference Android device and minimum supported device class.
 - Establish repository conventions and contribution workflow.
 - Define architecture boundaries and coding standards.
 - Set up automated formatting, linting, and tests.
@@ -719,7 +803,7 @@ Only after the main game is stable:
 
 ---
 
-## 12. Initial vertical-slice scope
+## 13. Initial vertical-slice scope
 
 The first playable build should be deliberately small. Suggested scope:
 
@@ -739,7 +823,7 @@ This slice tests the most important product promise before the project commits t
 
 ---
 
-## 13. Design governance
+## 14. Design governance
 
 To keep the project understandable as it grows, every proposed system should have a short design record containing:
 
@@ -766,13 +850,13 @@ No catalogue entry should be described as implemented unless the repository cont
 
 ---
 
-## 14. Open decisions
+## 15. Open decisions
 
 The following decisions remain open unless recorded in a later design decision:
 
-- Game engine and primary language.
-- Target devices and minimum performance baseline.
-- Portrait or landscape orientation.
+- Exact reference Android device and minimum supported Android hardware/OS baseline.
+- Portrait or landscape orientation (landscape recommended; confirm in prototype).
+- Exact Unity 6 editor patch, URP package version, Android API level, and graphics API policy.
 - Exact combat control scheme and degree of auto-fire.
 - Exact gate math, limits, and edge cases.
 - Squad size and on-screen entity budget.
@@ -787,7 +871,7 @@ The following decisions remain open unless recorded in a later design decision:
 
 ---
 
-## 15. Current project status
+## 16. Current project status
 
 At the time this README is created, this repository is being used to establish the design and technical direction. The catalogue contains both prior concepts and newly proposed expansion ideas. Most systems are **candidates**, not implemented features.
 
