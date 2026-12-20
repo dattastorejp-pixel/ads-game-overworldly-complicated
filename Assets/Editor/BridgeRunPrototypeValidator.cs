@@ -22,10 +22,21 @@ namespace Overworldly.EditorTools
         [MenuItem("Tools/Overworldly/Validate Bridge Run Prototype")]
         public static void Validate()
         {
+            ValidateInternal();
+        }
+
+        /// <summary>Returns false when the generated prototype scene has any validation errors.</summary>
+        public static bool ValidateForCI()
+        {
+            return ValidateInternal();
+        }
+
+        private static bool ValidateInternal()
+        {
             if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
             {
                 Debug.LogError("Bridge Run scene is missing. Run Build Bridge Run Prototype first.");
-                return;
+                return false;
             }
 
             Scene scene = SceneManager.GetSceneByPath(ScenePath);
@@ -41,7 +52,7 @@ namespace Overworldly.EditorTools
             catch (System.Exception exception)
             {
                 Debug.LogError("Could not open Bridge Run prototype scene: " + exception.Message);
-                return;
+                return false;
             }
 
             int errors = 0;
@@ -305,6 +316,8 @@ namespace Overworldly.EditorTools
 
             if (openedByValidator)
                 EditorSceneManager.CloseScene(scene, true);
+
+            return errors == 0;
         }
 
         private static void ValidateTriggerPhysics<T>(T[] triggers, System.Action<string> error)
