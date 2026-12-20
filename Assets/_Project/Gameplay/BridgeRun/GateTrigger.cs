@@ -10,7 +10,29 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private BridgeRunSession session;
         [SerializeField] private bool disableAfterUse = true;
 
+        private Collider triggerCollider;
         private bool consumed;
+
+        private void Awake()
+        {
+            triggerCollider = GetComponent<Collider>();
+        }
+
+        private void OnEnable()
+        {
+            if (session != null)
+            {
+                session.PhaseChanged.AddListener(HandlePhaseChanged);
+                if (session.Phase == RunPhase.Ready)
+                    ResetGate();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (session != null)
+                session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+        }
 
         private void Reset()
         {
@@ -38,7 +60,7 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void OnTriggerEnter(Collider other)
         {
-            if (consumed || gate == null || session == null)
+            if (consumed || gate == null || session == null || session.Phase != RunPhase.Running)
                 return;
 
             if (other.GetComponentInParent<BridgeRunnerMotor>() == null)
@@ -48,8 +70,21 @@ namespace Overworldly.Gameplay.BridgeRun
                 return;
 
             consumed = true;
-            if (disableAfterUse)
-                gameObject.SetActive(false);
+            if (disableAfterUse && triggerCollider != null)
+                triggerCollider.enabled = false;
+        }
+
+        private void HandlePhaseChanged(RunPhase phase)
+        {
+            if (phase == RunPhase.Ready)
+                ResetGate();
+        }
+
+        private void ResetGate()
+        {
+            consumed = false;
+            if (triggerCollider != null)
+                triggerCollider.enabled = true;
         }
     }
 }
