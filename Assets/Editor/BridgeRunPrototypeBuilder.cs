@@ -51,7 +51,7 @@ namespace Overworldly.EditorTools
             if (GetDefaultFontAsset() != null)
                 return;
 
-            PackageInfo packageInfo = PackageInfo.FindForAssembly(typeof(TMP_Text).Assembly);
+            UnityEditor.PackageManager.PackageInfo packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(TMP_Text).Assembly);
             if (packageInfo == null)
                 throw new System.InvalidOperationException(
                     "Could not locate the uGUI package that contains TextMesh Pro.");
