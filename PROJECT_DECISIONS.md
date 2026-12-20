@@ -49,7 +49,7 @@ The device models above define test classes, not a claim that those exact physic
 - The hero auto-runs forward and uses horizontal touch drag to steer across the bridge.
 - First touch on the gameplay touch zone starts a Ready run.
 - Gate rows offer left/right lanes and apply +, ×, or − effects to supporting squad count.
-- Supporting squad count is clamped to 0–999 in the prototype.
+- Supporting squad count is clamped to 0–999 in the prototype; up to 18 visible followers are shown behind the hero from a fixed pool.
 - The hero auto-fires forward while the run is active.
 - Enemy waves spawn in lane-distributed groups; prototype projectiles damage one target each.
 - Finish and fail volumes end an attempt. Retry resets the temporary run state and re-arms triggers.
