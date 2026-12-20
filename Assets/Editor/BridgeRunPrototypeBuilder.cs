@@ -78,6 +78,8 @@ namespace Overworldly.EditorTools
             characterController.stepOffset = 0.3f;
 
             BridgeRunnerMotor motor = hero.AddComponent<BridgeRunnerMotor>();
+            SetFloat(motor, "lateralSpeed", 10f);
+            SetFloat(motor, "laneHalfWidth", 3f);
             BridgeHeroHealth heroHealth = hero.AddComponent<BridgeHeroHealth>();
             SetObject(heroHealth, "session", session);
             BridgeRunMotorBinding motorBinding = hero.AddComponent<BridgeRunMotorBinding>();
@@ -270,6 +272,7 @@ namespace Overworldly.EditorTools
             BridgeRunTouchSteering steering = zone.AddComponent<BridgeRunTouchSteering>();
             SetObject(steering, "session", session);
             SetObject(steering, "motor", motor);
+            SetFloat(steering, "steeringSensitivity", 6f);
         }
 
         private static void CreateGateRow(Transform root, BridgeRunSession session, float z,
@@ -279,8 +282,8 @@ namespace Overworldly.EditorTools
             row.transform.SetParent(root, false);
             row.transform.localPosition = new Vector3(0f, 0f, z);
 
-            CreateGateVolume(row.transform, session, leftGate, -1.5f, "Gate_Left");
-            CreateGateVolume(row.transform, session, rightGate, 1.5f, "Gate_Right");
+            CreateGateVolume(row.transform, session, leftGate, -1.7f, "Gate_Left");
+            CreateGateVolume(row.transform, session, rightGate, 1.7f, "Gate_Right");
         }
 
         private static void CreateGateVolume(Transform parent, BridgeRunSession session,
@@ -290,8 +293,8 @@ namespace Overworldly.EditorTools
             gate.SetActive(false);
             gate.name = name;
             gate.transform.SetParent(parent, false);
-            gate.transform.localPosition = new Vector3(x, 1f, 0f);
-            gate.transform.localScale = new Vector3(1.6f, 2f, 1.2f);
+            gate.transform.localPosition = new Vector3(x, 1.1f, 0f);
+            gate.transform.localScale = new Vector3(2f, 2.2f, 2.8f);
 
             Collider collider = gate.GetComponent<Collider>();
             collider.isTrigger = true;
@@ -304,7 +307,7 @@ namespace Overworldly.EditorTools
 
             GameObject labelObject = new GameObject("GateLabel", typeof(TextMeshPro));
             labelObject.transform.SetParent(parent, false);
-            labelObject.transform.localPosition = new Vector3(x, 2.15f, 0f);
+            labelObject.transform.localPosition = new Vector3(x, 2.4f, 0f);
             labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             TextMeshPro gateLabel = labelObject.GetComponent<TextMeshPro>();
             gateLabel.text = definition.ShortLabel;
