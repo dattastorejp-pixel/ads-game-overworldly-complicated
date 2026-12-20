@@ -47,6 +47,8 @@ namespace Overworldly.EditorTools
 
             BridgeEnemyHealth enemyPrefab = CreateEnemyPrefab();
             BridgeProjectile projectilePrefab = CreateProjectilePrefab();
+            BridgeBossController bossPrefab = CreateBossPrefab();
+            BridgeBossProjectile bossProjectilePrefab = CreateBossProjectilePrefab();
             GameObject squadUnitPrefab = CreateSquadUnitPrefab();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -74,6 +76,8 @@ namespace Overworldly.EditorTools
             characterController.stepOffset = 0.3f;
 
             BridgeRunnerMotor motor = hero.AddComponent<BridgeRunnerMotor>();
+            BridgeHeroHealth heroHealth = hero.AddComponent<BridgeHeroHealth>();
+            SetObject(heroHealth, "session", session);
             BridgeRunMotorBinding motorBinding = hero.AddComponent<BridgeRunMotorBinding>();
             BridgeSquadVisuals squadVisuals = hero.AddComponent<BridgeSquadVisuals>();
             SetObject(squadVisuals, "session", session);
@@ -87,6 +91,8 @@ namespace Overworldly.EditorTools
             SetObject(weapon, "session", session);
             SetObject(weapon, "muzzle", muzzleObject.transform);
             SetObject(weapon, "projectilePrefab", projectilePrefab);
+            SetFloat(weapon, "fireInterval", 0.35f);
+            SetInt(weapon, "damage", 2);
             SetObject(motorBinding, "session", session);
 
             GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
@@ -101,8 +107,8 @@ namespace Overworldly.EditorTools
             GameObject bridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
             bridge.name = "Bridge";
             bridge.transform.SetParent(root.transform, false);
-            bridge.transform.position = new Vector3(0f, -0.25f, 40f);
-            bridge.transform.localScale = new Vector3(8f, 0.5f, 90f);
+            bridge.transform.position = new Vector3(0f, -0.25f, 52f);
+            bridge.transform.localScale = new Vector3(8f, 0.5f, 110f);
 
             CreateGateRow(root.transform, session, 12f, addFive, subtractThree, "GateRow_01");
             CreateGateRow(root.transform, session, 28f, multiplyTwo, addTwo, "GateRow_02");
@@ -121,7 +127,17 @@ namespace Overworldly.EditorTools
 
             CreateWaveMarker(root.transform, session, spawner, 18f, "WaveMarker_01");
             CreateWaveMarker(root.transform, session, spawner, 38f, "WaveMarker_02");
-            CreateOutcomeMarker(root.transform, session, 76f, "FinishMarker", RunOutcome.Clear);
+
+            GameObject bossSpawnerObject = new GameObject("BossSpawner");
+            bossSpawnerObject.transform.SetParent(root.transform, false);
+            BridgeBossSpawner bossSpawner = bossSpawnerObject.AddComponent<BridgeBossSpawner>();
+            SetObject(bossSpawner, "session", session);
+            SetObject(bossSpawner, "hero", hero.transform);
+            SetObject(bossSpawner, "bossPrefab", bossPrefab);
+            SetObject(bossSpawner, "projectilePrefab", bossProjectilePrefab);
+            SetFloat(bossSpawner, "spawnDistance", 24f);
+            CreateBossMarker(root.transform, session, bossSpawner, 60f, "BossMarker");
+            CreateOutcomeMarker(root.transform, session, 94f, "FinishMarker", RunOutcome.Clear, bossSpawner);
 
             BridgeRunPauseCommands pauseCommands = root.AddComponent<BridgeRunPauseCommands>();
             SetObject(pauseCommands, "session", session);
@@ -143,6 +159,9 @@ namespace Overworldly.EditorTools
             TMP_Text killsLabel = CreateText("Kills", hudObject.transform, "DEFEATED  00",
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -128f),
                 new Vector2(300f, 40f), 22f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text healthLabel = CreateText("HeroHealth", hudObject.transform, "HERO  100",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -216f),
+                new Vector2(320f, 40f), 22f, TextAlignmentOptions.MidlineLeft);
             TMP_Text rewardLabel = CreateText("Reward", hudObject.transform, "CREDITS  +000",
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -172f),
                 new Vector2(320f, 40f), 22f, TextAlignmentOptions.MidlineLeft);
@@ -172,6 +191,8 @@ namespace Overworldly.EditorTools
 
             BridgeRunHudPresenter hudPresenter = hudObject.AddComponent<BridgeRunHudPresenter>();
             SetObject(hudPresenter, "session", session);
+            SetObject(hudPresenter, "heroHealth", heroHealth);
+            SetObject(hudPresenter, "healthLabel", healthLabel);
             SetObject(hudPresenter, "squadCountLabel", squadLabel);
             SetObject(hudPresenter, "phaseLabel", phaseLabel);
             SetObject(hudPresenter, "killsLabel", killsLabel);
@@ -301,7 +322,7 @@ namespace Overworldly.EditorTools
         }
 
         private static void CreateOutcomeMarker(Transform root, BridgeRunSession session,
-            float z, string name, RunOutcome outcome)
+            float z, string name, RunOutcome outcome, BridgeBossSpawner requiredBossSpawner = null)
         {
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
             marker.name = name;
@@ -318,6 +339,27 @@ namespace Overworldly.EditorTools
             BridgeRunOutcomeTrigger trigger = marker.AddComponent<BridgeRunOutcomeTrigger>();
             SetObject(trigger, "session", session);
             SetEnum(trigger, "outcome", (int)outcome);
+            SetObject(trigger, "requiredBossSpawner", requiredBossSpawner);
+        }
+
+        private static void CreateBossMarker(Transform root, BridgeRunSession session,
+            BridgeBossSpawner spawner, float z, string name)
+        {
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.name = name;
+            marker.transform.SetParent(root, false);
+            marker.transform.localPosition = new Vector3(0f, 1f, z);
+            marker.transform.localScale = new Vector3(8f, 2f, 1f);
+
+            Collider collider = marker.GetComponent<Collider>();
+            collider.isTrigger = true;
+            Rigidbody body = marker.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            BridgeBossSpawnTrigger trigger = marker.AddComponent<BridgeBossSpawnTrigger>();
+            SetObject(trigger, "session", session);
+            SetObject(trigger, "spawner", spawner);
         }
 
         private static BridgeEnemyHealth CreateEnemyPrefab()
@@ -402,6 +444,56 @@ namespace Overworldly.EditorTools
             material.color = color;
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static BridgeBossController CreateBossPrefab()
+        {
+            string path = PrefabFolder + "/Boss.prefab";
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                BridgeBossController existingBoss = existing.GetComponent<BridgeBossController>();
+                if (existingBoss != null)
+                    return existingBoss;
+            }
+
+            GameObject boss = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            boss.name = "BridgeBoss";
+            boss.transform.localScale = Vector3.one * 2f;
+            BridgeEnemyHealth health = boss.AddComponent<BridgeEnemyHealth>();
+            SetInt(health, "startingHealth", 12);
+            boss.AddComponent<BridgeBossController>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(boss, path);
+            BridgeBossController result = prefab.GetComponent<BridgeBossController>();
+            Object.DestroyImmediate(boss);
+            return result;
+        }
+
+        private static BridgeBossProjectile CreateBossProjectilePrefab()
+        {
+            string path = PrefabFolder + "/BossProjectile.prefab";
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                BridgeBossProjectile existingProjectile = existing.GetComponent<BridgeBossProjectile>();
+                if (existingProjectile != null)
+                    return existingProjectile;
+            }
+
+            GameObject projectile = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            projectile.name = "BossProjectile";
+            projectile.transform.localScale = Vector3.one * 0.35f;
+            projectile.GetComponent<Collider>().isTrigger = true;
+            Rigidbody body = projectile.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            projectile.AddComponent<BridgeBossProjectile>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(projectile, path);
+            BridgeBossProjectile result = prefab.GetComponent<BridgeBossProjectile>();
+            Object.DestroyImmediate(projectile);
+            return result;
         }
 
         private static GameObject CreateSquadUnitPrefab()
