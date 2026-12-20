@@ -24,10 +24,6 @@ namespace Overworldly.Gameplay.BridgeRun
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
-        }
-
-        private void Start()
-        {
             isRunning = moveOnStart;
         }
 
