@@ -146,6 +146,9 @@ namespace Overworldly.EditorTools
             TMP_Text rewardLabel = CreateText("Reward", hudObject.transform, "CREDITS  +000",
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -172f),
                 new Vector2(320f, 40f), 22f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text steerHint = CreateText("SteerHint", hudObject.transform, "TOUCH & DRAG TO STEER",
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 78f),
+                new Vector2(560f, 48f), 24f, TextAlignmentOptions.Center);
 
             GameObject pausePanel = CreatePanel("PausePanel", hudObject.transform,
                 new Vector2(500f, 280f), new Color(0.035f, 0.055f, 0.08f, 0.96f));
@@ -174,6 +177,7 @@ namespace Overworldly.EditorTools
             SetObject(hudPresenter, "killsLabel", killsLabel);
             SetObject(hudPresenter, "rewardLabel", rewardLabel);
             SetObject(hudPresenter, "resultTitleLabel", resultTitle);
+            SetObject(hudPresenter, "steerHintLabel", steerHint);
             SetObject(hudPresenter, "resultPanel", resultPanel);
             SetObject(hudPresenter, "pausePanel", pausePanel);
 
