@@ -19,7 +19,11 @@ namespace Overworldly.Gameplay.BridgeRun
         private void OnEnable()
         {
             if (session != null)
+            {
                 session.PhaseChanged.AddListener(HandlePhaseChanged);
+                if (session.Phase == RunPhase.Ready)
+                    ResetBoss();
+            }
         }
 
         private void OnDisable()
