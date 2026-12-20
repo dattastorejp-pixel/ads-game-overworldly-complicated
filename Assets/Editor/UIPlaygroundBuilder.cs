@@ -113,6 +113,8 @@ namespace Overworldly.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            if (!UIPlaygroundValidator.ValidateScene())
+                Debug.LogError("UI Playground was generated, but validation reported errors. See the Console.");
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
             Debug.Log("UI Playground generated at " + ScenePath);
         }
