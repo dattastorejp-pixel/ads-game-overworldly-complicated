@@ -46,7 +46,7 @@ namespace Overworldly.EditorTools
         /// Unity 6 ships TMP inside uGUI, but the TMP Settings and default font assets still need
         /// to be imported into the project before TMP components can initialize.
         /// </summary>
-        private static void EnsureTmpEssentialResources()
+        internal static void EnsureTmpEssentialResources()
         {
             if (GetDefaultFontAsset() != null)
                 return;
@@ -74,7 +74,7 @@ namespace Overworldly.EditorTools
                     "Check the Unity build log for AssetDatabase import errors before retrying.");
         }
 
-        private static TMP_FontAsset GetDefaultFontAsset()
+        internal static TMP_FontAsset GetDefaultFontAsset()
         {
             TMP_Settings settings = TMP_Settings.instance;
             return settings != null ? TMP_Settings.defaultFontAsset : null;
