@@ -584,6 +584,7 @@ namespace Overworldly.EditorTools
             labelText.text = label;
             labelText.fontSize = 25f;
             labelText.alignment = TextAlignmentOptions.Center;
+            labelText.raycastTarget = false;
             if (TMP_Settings.defaultFontAsset != null)
                 labelText.font = TMP_Settings.defaultFontAsset;
 
@@ -618,6 +619,7 @@ namespace Overworldly.EditorTools
             text.fontSize = fontSize;
             text.color = Color.white;
             text.alignment = alignment;
+            text.raycastTarget = false;
             if (TMP_Settings.defaultFontAsset != null)
                 text.font = TMP_Settings.defaultFontAsset;
             return text;
