@@ -366,3 +366,140 @@ When an AI agent implements UI/UX from this repository, it must:
 - Minimum Android resolution/aspect-ratio support.
 
 **North star:** make a very complicated game feel immediately understandable, while giving advanced players deep information when they ask for it.
+
+## 14. Reusable UI component library
+
+Build a shared component library before creating lots of individual screens. Common actions must look, feel, and behave consistently everywhere. Do not create a separate one-off Buy button, Upgrade button, Back button, Confirm button, or Cancel button for every screen.
+
+### 14.1 Button foundations
+
+Create a reusable button prefab/component (working name: `GameButton`) with configurable:
+- **Action style:** Primary, Secondary, Tertiary/Ghost, Destructive, IconOnly, and Economy/Reward.
+- **Size:** Large, Medium, Small, and Compact; use Large for critical mobile actions.
+- **Content:** localized label, optional leading/trailing icon, optional cost/reward value, optional notification marker.
+- **State:** Normal, Pressed, Selected, Disabled, Loading, Success (brief feedback), and Error (brief feedback where appropriate).
+- **Layout:** label-only, icon + label, icon-only, or label + resource cost.
+- **Accessibility:** accessible label, readable contrast, and touch target sizing.
+
+Use shared theme tokens for color, typography, corner radius, border, spacing, icon size, and pressed feedback. Button variants should be skins/configurations of the same reusable foundation, not unrelated implementations.
+
+### 14.2 Standard button roles
+
+| Role | Default style | Expected use |
+|---|---|---|
+| Primary action | Primary | Main positive action on a screen, such as Start Run or Continue |
+| Secondary action | Secondary | Supporting, non-destructive action |
+| Back | Tertiary/Ghost or icon button | Navigate to the previous screen; never silently discard unsaved changes |
+| Confirm | Primary | Explicitly accept the action described in the confirmation panel |
+| Cancel | Secondary | Close the confirmation panel without performing the action |
+| Destructive | Destructive | Reset, delete, abandon, or other high-impact action; always requires a clear explanation and confirmation |
+| Buy | Economy/Reward or Primary | Purchase an item after showing its price and affordability |
+| Upgrade | Primary or Economy/Reward | Apply an upgrade after showing cost and resulting effect |
+| Claim | Primary or Reward | Claim an earned reward; distinguish free claim from optional ad bonus |
+| Equip / Select | Secondary or Primary | Apply a selection and clearly show the selected state |
+| Info / Details | IconOnly or Tertiary | Open an explanation panel; never make an essential action depend on an unexplained icon |
+
+A screen should normally have one visually dominant primary action. Do not style every button as Primary.
+
+### 14.3 Required shared components
+
+Create reusable prefabs/components for:
+- `GameButton` — common button foundation and visual states.
+- `IconButton` — compact icon action with accessible label and tooltip/help text where appropriate.
+- `BuyButton` — displays item/action label and exact cost with resource icon; supports affordable, insufficient-funds, locked, and loading states.
+- `UpgradeButton` — displays upgrade action, cost, and optionally current → next value; supports max-level and insufficient-resource states.
+- `BackButton` — consistent navigation action integrated with the navigation service.
+- `ConfirmButton` and `CancelButton` — standard actions used inside confirmation dialogs.
+- `ButtonGroup` — consistent spacing and hierarchy for paired or grouped actions.
+- `ConfirmationDialog` — title, concise consequence summary, optional cost/preview, Confirm, and Cancel.
+- `CostDisplay` — resource icon, formatted amount, and affordability indicator.
+- `StateBadge` — labels such as Owned, Equipped, Locked, Max Level, New, or Available.
+
+Specialized components should compose or configure the shared foundation rather than duplicate its rendering, input, and state logic.
+
+### 14.4 Buy and Upgrade behaviour
+
+**Buy**
+- Show the exact price and resource type before the player commits.
+- If affordable, enable the action and show immediate pressed/loading feedback.
+- If unaffordable, disable the action or present a clearly explained way to obtain the missing resource; show the shortfall where useful.
+- If locked, explain the unlock requirement instead of pretending it is a currency problem.
+- Prevent double purchases from repeated taps while a transaction is processing.
+- On success, refresh the displayed ownership, balance, and relevant progression state from authoritative game state.
+- Never silently spend premium currency or hide a cost.
+
+**Upgrade**
+- Show current level and next level, plus the meaningful before → after effect.
+- Show exact cost and resource type.
+- Clearly distinguish available, insufficient resources, locked prerequisite, and maximum level.
+- Prevent repeated submissions while processing.
+- Refresh from authoritative progression state after success; do not locally invent a successful upgrade.
+- If an upgrade has a permanent, rare, or irreversible consequence, show a confirmation preview before committing.
+
+### 14.5 Confirmation and cancellation rules
+
+- Confirmation text must name the action and its consequence. Avoid vague prompts such as “Are you sure?”
+- For spending, show what is being purchased and the exact cost.
+- For destructive actions, explain what will be lost and whether it can be recovered.
+- Confirm is the primary action; Cancel is the secondary action.
+- For destructive confirmations, the destructive Confirm button uses the Destructive style.
+- Cancel, close, and Android Back dismiss the dialog without performing the action.
+- Do not treat tapping outside a dialog as confirmation. For high-impact dialogs, outside-tap dismissal may be disabled.
+- Never preselect or default-focus a destructive confirmation.
+- Do not show confirmation for harmless, reversible navigation; avoid needless friction.
+
+### 14.6 Reusable component implementation contract
+
+Each button component must:
+- Receive a presentation model/configuration and an explicit command/callback from its presenter or owning screen.
+- Never directly modify currency, inventory, player stats, equipment, save data, or progression state.
+- Have a single clear action; do not attach multiple conflicting actions to one button.
+- Support localization without clipping or breaking layout.
+- Support safe-area/responsive layouts and minimum touch target requirements.
+- Expose state changes to UI automation tests.
+- Handle rapid repeated taps safely and provide visible feedback for disabled/loading states.
+- Unsubscribe from events and release listeners correctly when disabled or destroyed.
+
+Suggested conceptual API (adapt names to the existing project conventions):
+
+```csharp
+public enum ButtonVisualStyle
+{
+    Primary, Secondary, Tertiary, Destructive, Economy, IconOnly
+}
+
+public enum ButtonVisualState
+{
+    Normal, Pressed, Selected, Disabled, Loading, Success, Error
+}
+
+public sealed class ButtonViewData
+{
+    public string LabelKey;
+    public string IconKey;
+    public ButtonVisualStyle Style;
+    public bool IsInteractable;
+    public bool IsLoading;
+    public string AccessibilityLabelKey;
+}
+
+// The view raises an intent/event. The presenter/use case validates
+// and executes it; the view does not mutate game state.
+```
+
+This is an illustrative contract, not a requirement to introduce these exact classes if the project already has an equivalent architecture.
+
+### 14.7 UI playground and acceptance tests
+
+Create a UI component showcase scene (for example, `UIPlayground.unity`) containing every shared button role and state. It should make it easy to review visual consistency and test touch behaviour without launching a full run.
+
+Acceptance checks:
+- All screens use the shared components unless a documented exception is approved.
+- Buy and Upgrade show cost, affordability, locked, loading, and success states correctly.
+- Confirm and Cancel are visually and behaviourally consistent across dialogs.
+- Back navigation never accidentally confirms or discards changes.
+- Repeated taps cannot trigger duplicate purchases/upgrades.
+- Long localized labels and different aspect ratios do not clip critical controls.
+- Buttons remain readable and tappable during gameplay and on physical Android devices.
+
+**AI implementation instruction:** build and validate the shared button foundation and confirmation dialog first, then implement specialized Buy/Upgrade/Back/Confirm/Cancel variants using that foundation. Do not scatter hard-coded button styles across individual screens.
