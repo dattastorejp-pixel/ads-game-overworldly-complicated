@@ -20,6 +20,11 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private GameObject pausePanel;
 
+        private BridgeBossController trackedBoss;
+        private int trackedBossHealth = -1;
+        private bool trackedBossDefeated;
+        private bool bossStatusInitialized;
+
         private void Update()
         {
             UpdateBossStatus();
@@ -78,11 +83,39 @@ namespace Overworldly.Gameplay.BridgeRun
                 return;
 
             if (bossSpawner.BossDefeated)
-                bossStatusLabel.text = "BOSS  DEFEATED";
-            else if (bossSpawner.ActiveBoss != null && bossSpawner.ActiveBoss.Health != null)
-                bossStatusLabel.text = $"BOSS  {bossSpawner.ActiveBoss.Health.CurrentHealth:00}/{bossSpawner.ActiveBoss.Health.StartingHealth:00}";
-            else
-                bossStatusLabel.text = "BOSS  INCOMING";
+            {
+                if (!bossStatusInitialized || !trackedBossDefeated)
+                    bossStatusLabel.text = "BOSS  DEFEATED";
+
+                trackedBoss = null;
+                trackedBossHealth = -1;
+                trackedBossDefeated = true;
+                bossStatusInitialized = true;
+                return;
+            }
+
+            BridgeBossController activeBoss = bossSpawner.ActiveBoss;
+            if (activeBoss == null || activeBoss.Health == null)
+            {
+                if (!bossStatusInitialized || trackedBoss != null || trackedBossHealth != -1 || trackedBossDefeated)
+                    bossStatusLabel.text = "BOSS  INCOMING";
+
+                trackedBoss = null;
+                trackedBossHealth = -1;
+                trackedBossDefeated = false;
+                bossStatusInitialized = true;
+                return;
+            }
+
+            int health = activeBoss.Health.CurrentHealth;
+            if (!bossStatusInitialized || activeBoss != trackedBoss ||
+                health != trackedBossHealth || trackedBossDefeated)
+                bossStatusLabel.text = $"BOSS  {health:00}/{activeBoss.Health.StartingHealth:00}";
+
+            trackedBoss = activeBoss;
+            trackedBossHealth = health;
+            trackedBossDefeated = false;
+            bossStatusInitialized = true;
         }
 
         private void UpdateHealth(int health)
