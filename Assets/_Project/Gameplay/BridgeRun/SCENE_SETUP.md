@@ -12,30 +12,26 @@ BridgeRun_Prototype
 │   ├── Session (BridgeRunSession)
 │   ├── EnemyWaveSpawner (BridgeEnemyWaveSpawner)
 │   ├── PauseCommands (BridgeRunPauseCommands)
-│   └── ReplayCommands (BridgeRunReplayCommands)
+│   ├── ReplayCommands (BridgeRunReplayCommands)
 │   ├── Hero (Capsule)
 │   │   ├── CharacterController
 │   │   ├── BridgeRunnerMotor
 │   │   ├── BridgeRunMotorBinding
 │   │   ├── BridgeAutoWeapon
 │   │   └── Muzzle (Transform)
-│   ├── ProjectilePrefab (Sphere prefab)
-│   │   ├── SphereCollider (trigger)
-│   │   ├── Rigidbody (kinematic)
-│   │   └── BridgeProjectile
-│   ├── EnemyPrefab (Capsule prefab)
-│   │   ├── CapsuleCollider
-│   │   └── BridgeEnemyHealth
-│   ├── WaveMarker_01 (Cube trigger + BridgeEnemyWaveTrigger)
-│   └── WaveMarker_02 (Cube trigger + BridgeEnemyWaveTrigger)
-
 │   ├── Bridge (Cube)
-│   ├── Gate_Add (Cube trigger)
-│   │   └── GateTrigger
-│   ├── Gate_Multiply (Cube trigger)
-│   │   └── GateTrigger
-│   └── Gate_Subtract (Cube trigger)
-│       └── GateTrigger
+│   ├── GateRow_01
+│   │   ├── Gate_Left_Add (Cube trigger + GateTrigger)
+│   │   └── Gate_Right_Subtract (Cube trigger + GateTrigger)
+│   ├── GateRow_02
+│   │   ├── Gate_Left_Multiply (Cube trigger + GateTrigger)
+│   │   └── Gate_Right_Add (Cube trigger + GateTrigger)
+│   ├── GateRow_03
+│   │   ├── Gate_Left_Add (Cube trigger + GateTrigger)
+│   │   └── Gate_Right_Subtract (Cube trigger + GateTrigger)
+│   ├── WaveMarker_01 (Cube trigger + BridgeEnemyWaveTrigger)
+│   ├── WaveMarker_02 (Cube trigger + BridgeEnemyWaveTrigger)
+│   └── FinishMarker (Cube trigger + BridgeRunOutcomeTrigger)
 ├── Canvas
 │   ├── HUD
 │   │   ├── SquadCount (TextMeshProUGUI)
@@ -47,6 +43,10 @@ BridgeRun_Prototype
 │   └── TouchSteeringZone (transparent Image + BridgeRunTouchSteering)
 └── EventSystem
 ```
+
+Prefab assets (not scene children):
+- `Assets/_Project/Prefabs/BridgeRun/Projectile.prefab`: SphereCollider (trigger), kinematic Rigidbody, BridgeProjectile.
+- `Assets/_Project/Prefabs/BridgeRun/Enemy.prefab`: CapsuleCollider and BridgeEnemyHealth.
 
 ## Build the temporary scene
 
@@ -67,14 +67,14 @@ BridgeRun_Prototype
 9. Add an empty `EnemyWaveSpawner` object with `BridgeEnemyWaveSpawner`. Assign the session, hero Transform, and enemy prefab. Start with three enemies and lane offsets −2, 0, +2.
 10. Add one or two wave marker volumes along the bridge after the first gate row. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Each marker spawns a group ahead of the hero.
 11. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add `BridgeAutoWeapon` to the hero and assign the session, muzzle, and projectile prefab. Set fire interval near 0.45 seconds and projectile speed near 24.
-12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire the Pause/Resume UI buttons to its void methods.
+12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire Pause/Resume UI buttons to its void methods.
 13. Add `BridgeRunReplayCommands` to the persistent scene root, assign the session, and wire the result-panel Retry button to `Replay()`.
 14. Add a finish-volume Cube at the end of the bridge with `BridgeRunOutcomeTrigger`, assign the session, and set Outcome to Clear. Optional hazard volumes can use the same component with Outcome set to Fail.
-14. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
-15. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
-16. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
-17. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, and RunStatus TMP references. It subscribes to the session events and remains read-only.
-18. Save the scene and test with mouse drag in Editor, then touch drag on Android.
+15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
+16. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
+17. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
+18. Add `BridgeRunHudPresenter` to the HUD, assign the session, SquadCount, RunStatus, Kills, Reward, ResultTitle, and ResultPanel references. It subscribes to the session events and remains read-only.
+19. Save the scene and test with mouse drag in Editor, then touch drag on Android.
 
 ## Expected first-play behavior
 
