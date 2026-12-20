@@ -39,6 +39,8 @@ Preserve the existing repository folders and import/copy the Editor-generated pr
 ```text
 Assets/
 └── _Project/
+    ├── Gameplay/
+    │   └── BridgeRun/
     └── UI/
         ├── Scripts/
         │   ├── Overworldly.UI.asmdef
