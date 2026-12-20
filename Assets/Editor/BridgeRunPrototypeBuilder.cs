@@ -5,6 +5,7 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Events;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -39,12 +40,53 @@ namespace Overworldly.EditorTools
             BuildInternal(false);
         }
 
+
+        /// <summary>
+        /// Imports TextMesh Pro's Essential Resources when the project has not imported them yet.
+        /// Unity 6 ships TMP inside uGUI, but the TMP Settings and default font assets still need
+        /// to be imported into the project before TMP components can initialize.
+        /// </summary>
+        private static void EnsureTmpEssentialResources()
+        {
+            if (GetDefaultFontAsset() != null)
+                return;
+
+            PackageInfo packageInfo = PackageInfo.FindForAssembly(typeof(TMP_Text).Assembly);
+            if (packageInfo == null)
+                throw new System.InvalidOperationException(
+                    "Could not locate the uGUI package that contains TextMesh Pro.");
+
+            string packagePath = Path.Combine(packageInfo.resolvedPath,
+                "Package Resources", "TMP Essential Resources.unitypackage");
+            if (!File.Exists(packagePath))
+                throw new FileNotFoundException(
+                    "TextMesh Pro Essential Resources package was not found.", packagePath);
+
+            Debug.Log("Importing TextMesh Pro Essential Resources from " + packagePath);
+#pragma warning disable CS0618
+            AssetDatabase.ImportPackage(packagePath, false);
+#pragma warning restore CS0618
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            if (GetDefaultFontAsset() == null)
+                throw new System.InvalidOperationException(
+                    "TextMesh Pro Essential Resources import did not expose a default font. " +
+                    "Check the Unity build log for AssetDatabase import errors before retrying.");
+        }
+
+        private static TMP_FontAsset GetDefaultFontAsset()
+        {
+            TMP_Settings settings = TMP_Settings.instance;
+            return settings != null ? TMP_Settings.defaultFontAsset : null;
+        }
+
         private static void BuildInternal(bool promptToSaveCurrentScenes)
         {
             if (promptToSaveCurrentScenes &&
                 !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
+            EnsureTmpEssentialResources();
             EnsureFolder(Root + "/Scenes");
             EnsureFolder(GateFolder);
             EnsureFolder(PrefabFolder);
@@ -256,8 +298,8 @@ namespace Overworldly.EditorTools
             GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
             eventSystemObject.AddComponent<InputSystemUIInputModule>();
 
-            if (TMP_Settings.defaultFontAsset == null)
-                Debug.LogWarning("TextMeshPro default font is missing. Verify uGUI is resolved and its bundled TMP resources are available, then rebuild the prototype scene.");
+            if (GetDefaultFontAsset() == null)
+                Debug.LogWarning("TextMeshPro default font is missing. Verify the TMP Essential Resources import.");
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -356,8 +398,9 @@ namespace Overworldly.EditorTools
             gateLabel.fontSize = 36f;
             gateLabel.alignment = TextAlignmentOptions.Center;
             gateLabel.color = Color.white;
-            if (TMP_Settings.defaultFontAsset != null)
-                gateLabel.font = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = GetDefaultFontAsset();
+            if (defaultFont != null)
+                gateLabel.font = defaultFont;
 
             GateTrigger trigger = gate.AddComponent<GateTrigger>();
             SetObject(trigger, "gate", definition);
@@ -450,8 +493,9 @@ namespace Overworldly.EditorTools
             label.fontSize = 24f;
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
-            if (TMP_Settings.defaultFontAsset != null)
-                label.font = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = GetDefaultFontAsset();
+            if (defaultFont != null)
+                label.font = defaultFont;
         }
 
         private static BridgeEnemyHealth CreateEnemyPrefab()
@@ -683,8 +727,9 @@ namespace Overworldly.EditorTools
             labelText.fontSize = 25f;
             labelText.alignment = TextAlignmentOptions.Center;
             labelText.raycastTarget = false;
-            if (TMP_Settings.defaultFontAsset != null)
-                labelText.font = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = GetDefaultFontAsset();
+            if (defaultFont != null)
+                labelText.font = defaultFont;
 
             SerializedObject serialized = new SerializedObject(gameButton);
             serialized.FindProperty("button").objectReferenceValue = button;
@@ -718,8 +763,9 @@ namespace Overworldly.EditorTools
             text.color = Color.white;
             text.alignment = alignment;
             text.raycastTarget = false;
-            if (TMP_Settings.defaultFontAsset != null)
-                text.font = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = GetDefaultFontAsset();
+            if (defaultFont != null)
+                text.font = defaultFont;
             return text;
         }
 
