@@ -13,5 +13,6 @@ This assembly is intentionally small and tests deterministic rules without requi
 
 - `GateMathTests`: additive, multiplicative, subtractive, clamping, negative inputs, non-positive operands, overflow-safe intermediates, and invalid operations.
 - `BridgeRunSessionTests`: initial state, valid/invalid phase transitions, gate application, clear/failure reward calculations, and replay reset.
+- `BridgeHeroHealthTests`: damage gating, zero-health failure, and health restoration on Retry.
 
 These tests have been committed as source but have not been executed in Unity in this environment. Passing them is necessary but not sufficient for the full Bridge Run Playtest checklist.
