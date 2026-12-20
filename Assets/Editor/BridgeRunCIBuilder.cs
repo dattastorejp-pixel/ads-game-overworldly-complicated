@@ -32,6 +32,9 @@ namespace Overworldly.EditorTools
                 // settings or package lock files.
                 BridgeRunPrototypeBuilder.Build();
 
+                if (!BridgeRunPrototypeValidator.ValidateForCI())
+                    throw new InvalidOperationException("Bridge Run prototype scene validation reported one or more errors.");
+
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
 
