@@ -343,6 +343,7 @@ namespace Overworldly.EditorTools
             float z, string name, RunOutcome outcome, BridgeBossSpawner requiredBossSpawner = null)
         {
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.SetActive(false);
             marker.name = name;
             marker.transform.SetParent(root, false);
             marker.transform.localPosition = new Vector3(0f, 1f, z);
@@ -365,6 +366,7 @@ namespace Overworldly.EditorTools
             BridgeBossSpawner spawner, float z, string name)
         {
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.SetActive(false);
             marker.name = name;
             marker.transform.SetParent(root, false);
             marker.transform.localPosition = new Vector3(0f, 1f, z);
