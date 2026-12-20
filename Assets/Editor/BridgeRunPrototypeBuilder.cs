@@ -126,6 +126,7 @@ namespace Overworldly.EditorTools
 
             GameObject hudObject = CreateRectObject("HUD", canvas.transform);
             Stretch((RectTransform)hudObject.transform);
+            hudObject.AddComponent<SafeAreaFitter>();
             TMP_Text squadLabel = CreateText("SquadCount", hudObject.transform, "SQUAD  003",
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -32f),
                 new Vector2(300f, 48f), 30f, TextAlignmentOptions.MidlineLeft);
@@ -169,7 +170,7 @@ namespace Overworldly.EditorTools
             SetObject(hudPresenter, "resultPanel", resultPanel);
             SetObject(hudPresenter, "pausePanel", pausePanel);
 
-            CreateButton("PauseButton", canvas.transform, "PAUSE",
+            CreateButton("PauseButton", hudObject.transform, "PAUSE",
                 new Vector2(1f, 1f), new Vector2(1f, 1f),
                 GameButtonStyle.Secondary, pauseCommands.Pause,
                 new Vector2(-36f, -34f), new Vector2(170f, 62f));
