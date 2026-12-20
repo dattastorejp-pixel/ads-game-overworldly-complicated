@@ -27,10 +27,15 @@ namespace Overworldly.EditorTools
                 return;
             }
 
-            Scene scene;
+            Scene scene = SceneManager.GetSceneByPath(ScenePath);
+            bool openedByValidator = false;
             try
             {
-                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+                if (!scene.IsValid() || !scene.isLoaded)
+                {
+                    scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+                    openedByValidator = true;
+                }
             }
             catch (System.Exception exception)
             {
@@ -145,6 +150,9 @@ namespace Overworldly.EditorTools
                 CheckObjectReference(bossSpawners[0], "projectilePrefab", Error, "Boss spawner has no projectile prefab.");
             }
 
+            SafeAreaFitter[] safeAreaFitters = FindAll<SafeAreaFitter>(roots);
+            RequireCount(safeAreaFitters.Length, 1, "SafeAreaFitter", Error);
+
             Canvas[] canvases = FindAll<Canvas>(roots);
             RequireCount(canvases.Length, 1, "Canvas", Error);
             if (canvases.Length == 1 && canvases[0].GetComponent<GraphicRaycaster>() == null)
@@ -203,7 +211,8 @@ namespace Overworldly.EditorTools
                     Debug.Log($"Bridge Run validation passed with {warnings} warning(s).");
             }
 
-            EditorSceneManager.CloseScene(scene, true);
+            if (openedByValidator)
+                EditorSceneManager.CloseScene(scene, true);
         }
 
         private static T[] FindAll<T>(GameObject[] roots) where T : Component
