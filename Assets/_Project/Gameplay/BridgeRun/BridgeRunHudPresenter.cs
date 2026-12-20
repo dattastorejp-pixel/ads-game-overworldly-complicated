@@ -8,6 +8,8 @@ namespace Overworldly.Gameplay.BridgeRun
     {
         [SerializeField] private BridgeRunSession session;
         [SerializeField] private BridgeHeroHealth heroHealth;
+        [SerializeField] private BridgeBossSpawner bossSpawner;
+        [SerializeField] private TMP_Text bossStatusLabel;
         [SerializeField] private TMP_Text healthLabel;
         [SerializeField] private TMP_Text squadCountLabel;
         [SerializeField] private TMP_Text phaseLabel;
@@ -17,6 +19,11 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private TMP_Text steerHintLabel;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private GameObject pausePanel;
+
+        private void Update()
+        {
+            UpdateBossStatus();
+        }
 
         private void OnEnable()
         {
@@ -37,6 +44,7 @@ namespace Overworldly.Gameplay.BridgeRun
             UpdatePhase(session.Phase);
             UpdateKills(session.EnemiesDefeated);
             UpdateReward(session.RewardCredits);
+            UpdateBossStatus();
         }
 
         private void OnDisable()
@@ -62,6 +70,19 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             if (killsLabel != null)
                 killsLabel.text = $"DEFEATED  {count:00}";
+        }
+
+        private void UpdateBossStatus()
+        {
+            if (bossStatusLabel == null || bossSpawner == null)
+                return;
+
+            if (bossSpawner.BossDefeated)
+                bossStatusLabel.text = "BOSS  DEFEATED";
+            else if (bossSpawner.ActiveBoss != null && bossSpawner.ActiveBoss.Health != null)
+                bossStatusLabel.text = $"BOSS  {bossSpawner.ActiveBoss.Health.CurrentHealth:00}/{bossSpawner.ActiveBoss.Health.StartingHealth:00}";
+            else
+                bossStatusLabel.text = "BOSS  INCOMING";
         }
 
         private void UpdateHealth(int health)
