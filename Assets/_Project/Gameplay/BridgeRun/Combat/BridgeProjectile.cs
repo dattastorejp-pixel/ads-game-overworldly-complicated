@@ -45,7 +45,10 @@ namespace Overworldly.Gameplay.BridgeRun
             body.MovePosition(body.position + direction * (speed * Time.fixedDeltaTime));
             age += Time.fixedDeltaTime;
             if (age >= maxLifetime)
+            {
+                launched = false;
                 Destroy(gameObject);
+            }
         }
 
         private void OnTriggerEnter(Collider other)
