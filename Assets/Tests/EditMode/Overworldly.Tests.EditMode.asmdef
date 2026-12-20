@@ -2,7 +2,8 @@
   "name": "Overworldly.Tests.EditMode",
   "rootNamespace": "Overworldly.Tests.EditMode",
   "references": [
-    "Overworldly.Gameplay"
+    "Overworldly.Gameplay",
+    "Unity.UGUI"
   ],
   "includePlatforms": [
     "Editor"
