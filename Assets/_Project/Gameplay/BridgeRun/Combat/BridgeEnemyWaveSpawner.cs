@@ -72,7 +72,7 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void HandlePhaseChanged(RunPhase phase)
         {
-            if (phase == RunPhase.Ready)
+            if (phase == RunPhase.Ready || phase == RunPhase.Won || phase == RunPhase.Lost)
                 ClearWave();
         }
 
