@@ -50,14 +50,14 @@ Use this after the Unity project compiles and the Editor scene generator has com
 
 ## 5. Boss and outcomes
 
-- [ ] Crossing the boss marker spawns one boss ahead of the hero.
+- [ ] Crossing the boss marker spawns one boss ahead of the hero and holds forward movement while preserving lateral steering.
 - [ ] The boss HUD shows its current and starting health.
 - [ ] The boss fires a single shot in its first phase.
 - [ ] At half health, the boss switches to a three-shot fan.
 - [ ] Boss projectiles damage only the lead hero and stop during pause.
 - [ ] Hero health reaching zero ends the run as Failed.
 - [ ] The finish marker does not clear the run while the boss remains alive.
-- [ ] If the hero reaches the finish before the boss is defeated, forward progress pauses at the finish while lateral steering and combat remain available; defeating the boss clears the run, and leaving the finish zone releases the forward block.
+- [ ] If the dedicated boss marker was missed, reaching the finish spawns the boss ahead and holds forward movement until it is defeated.
 - [ ] Defeating the boss updates the HUD to BOSS DEFEATED.
 - [ ] Crossing the finish after boss defeat ends the run as Cleared.
 
