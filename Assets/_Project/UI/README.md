@@ -11,7 +11,7 @@ This is the first code foundation for the Unity 6 runtime UI. It is presentation
 - CostDisplay / StateBadge — reusable economy and status presentation.
 - PrimaryActionGroup — consistent primary/secondary hierarchy.
 - ScreenView / NavigationCoordinator — preloaded-screen lifecycle and navigation stack.
-- ModalCoordinator — prevents modal overlap and manages a dimmer.
+- ModalCoordinator — prevents modal overlap, manages a dimmer, and prunes stale modal entries.
 - AndroidBackInput — routes device Back to modal dismissal before screen history; supports the new Input System and legacy input backend.
 - SafeAreaFitter — fits full-screen UI inside the device safe area.
 
@@ -36,4 +36,5 @@ Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation
 - SafeAreaFitter belongs on the root RectTransform intended to fill the safe area.
 - AndroidBackInput uses the new Input System when `ENABLE_INPUT_SYSTEM` is defined; otherwise it falls back to the legacy Input Manager. Verify Android device Back mapping on the chosen device.
 - Purchases, upgrades, inventory changes, and saves belong to application/domain use cases, never UI components.
+- `GameButton` restores its pre-loading state when loading ends; presenters should still provide the authoritative state after an action completes.
 - No Unity Editor compilation, prefab authoring, automated tests, or Android device validation is claimed by this source-only commit.
