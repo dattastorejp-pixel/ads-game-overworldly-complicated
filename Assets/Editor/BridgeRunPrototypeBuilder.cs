@@ -63,6 +63,7 @@ namespace Overworldly.EditorTools
             BridgeRunSession session = root.AddComponent<BridgeRunSession>();
 
             GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            hero.SetActive(false);
             hero.name = "Hero";
             hero.transform.SetParent(root.transform, false);
             hero.transform.position = new Vector3(0f, 1f, 0f);
@@ -91,9 +92,11 @@ namespace Overworldly.EditorTools
             SetObject(weapon, "session", session);
             SetObject(weapon, "muzzle", muzzleObject.transform);
             SetObject(weapon, "projectilePrefab", projectilePrefab);
+            SetFloat(weapon, "targetRange", 55f);
             SetFloat(weapon, "fireInterval", 0.35f);
             SetInt(weapon, "damage", 2);
             SetObject(motorBinding, "session", session);
+            hero.SetActive(true);
 
             GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
@@ -115,6 +118,7 @@ namespace Overworldly.EditorTools
             CreateGateRow(root.transform, session, 44f, addTen, subtractOne, "GateRow_03");
 
             GameObject spawnerObject = new GameObject("EnemyWaveSpawner");
+            spawnerObject.SetActive(false);
             spawnerObject.transform.SetParent(root.transform, false);
             BridgeEnemyWaveSpawner spawner = spawnerObject.AddComponent<BridgeEnemyWaveSpawner>();
             SetObject(spawner, "session", session);
@@ -124,11 +128,13 @@ namespace Overworldly.EditorTools
             SetFloat(spawner, "spawnDistance", 18f);
             SetFloat(spawner, "rowSpacing", 2f);
             SetFloatArray(spawner, "laneOffsets", new[] { -2f, 0f, 2f });
+            spawnerObject.SetActive(true);
 
             CreateWaveMarker(root.transform, session, spawner, 18f, "WaveMarker_01");
             CreateWaveMarker(root.transform, session, spawner, 38f, "WaveMarker_02");
 
             GameObject bossSpawnerObject = new GameObject("BossSpawner");
+            bossSpawnerObject.SetActive(false);
             bossSpawnerObject.transform.SetParent(root.transform, false);
             BridgeBossSpawner bossSpawner = bossSpawnerObject.AddComponent<BridgeBossSpawner>();
             SetObject(bossSpawner, "session", session);
@@ -136,6 +142,7 @@ namespace Overworldly.EditorTools
             SetObject(bossSpawner, "bossPrefab", bossPrefab);
             SetObject(bossSpawner, "projectilePrefab", bossProjectilePrefab);
             SetFloat(bossSpawner, "spawnDistance", 24f);
+            bossSpawnerObject.SetActive(true);
             CreateBossMarker(root.transform, session, bossSpawner, 60f, "BossMarker");
             CreateOutcomeMarker(root.transform, session, 94f, "FinishMarker", RunOutcome.Clear, bossSpawner);
 
@@ -148,6 +155,7 @@ namespace Overworldly.EditorTools
             CreateTouchZone(canvas.transform, session, motor);
 
             GameObject hudObject = CreateRectObject("HUD", canvas.transform);
+            hudObject.SetActive(false);
             Stretch((RectTransform)hudObject.transform);
             hudObject.AddComponent<SafeAreaFitter>();
             TMP_Text squadLabel = CreateText("SquadCount", hudObject.transform, "SQUAD  003",
@@ -211,6 +219,7 @@ namespace Overworldly.EditorTools
                 new Vector2(1f, 1f), new Vector2(1f, 1f),
                 GameButtonStyle.Secondary, pauseCommands.Pause,
                 new Vector2(-36f, -34f), new Vector2(170f, 62f));
+            hudObject.SetActive(true);
 
             GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
             eventSystemObject.AddComponent<InputSystemUIInputModule>();
@@ -275,6 +284,7 @@ namespace Overworldly.EditorTools
             GateDefinition definition, float x, string name)
         {
             GameObject gate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            gate.SetActive(false);
             gate.name = name;
             gate.transform.SetParent(parent, false);
             gate.transform.localPosition = new Vector3(x, 1f, 0f);
@@ -304,12 +314,14 @@ namespace Overworldly.EditorTools
             GateTrigger trigger = gate.AddComponent<GateTrigger>();
             SetObject(trigger, "gate", definition);
             SetObject(trigger, "session", session);
+            gate.SetActive(true);
         }
 
         private static void CreateWaveMarker(Transform root, BridgeRunSession session,
             BridgeEnemyWaveSpawner spawner, float z, string name)
         {
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            marker.SetActive(false);
             marker.name = name;
             marker.transform.SetParent(root, false);
             marker.transform.localPosition = new Vector3(0f, 1f, z);
@@ -324,6 +336,7 @@ namespace Overworldly.EditorTools
             BridgeEnemyWaveTrigger trigger = marker.AddComponent<BridgeEnemyWaveTrigger>();
             SetObject(trigger, "session", session);
             SetObject(trigger, "spawner", spawner);
+            marker.SetActive(true);
         }
 
         private static void CreateOutcomeMarker(Transform root, BridgeRunSession session,
@@ -345,6 +358,7 @@ namespace Overworldly.EditorTools
             SetObject(trigger, "session", session);
             SetEnum(trigger, "outcome", (int)outcome);
             SetObject(trigger, "requiredBossSpawner", requiredBossSpawner);
+            marker.SetActive(true);
         }
 
         private static void CreateBossMarker(Transform root, BridgeRunSession session,
@@ -365,6 +379,7 @@ namespace Overworldly.EditorTools
             BridgeBossSpawnTrigger trigger = marker.AddComponent<BridgeBossSpawnTrigger>();
             SetObject(trigger, "session", session);
             SetObject(trigger, "spawner", spawner);
+            marker.SetActive(true);
         }
 
         private static BridgeEnemyHealth CreateEnemyPrefab()
@@ -379,9 +394,11 @@ namespace Overworldly.EditorTools
             }
 
             GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            enemy.SetActive(false);
             enemy.name = "Enemy";
             BridgeEnemyHealth health = enemy.AddComponent<BridgeEnemyHealth>();
             SetInt(health, "startingHealth", 3);
+            enemy.SetActive(true);
             BridgeEnemyHealth prefab = PrefabUtility.SaveAsPrefabAsset(enemy, path)
                 .GetComponent<BridgeEnemyHealth>();
             Object.DestroyImmediate(enemy);
@@ -463,12 +480,14 @@ namespace Overworldly.EditorTools
             }
 
             GameObject boss = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            boss.SetActive(false);
             boss.name = "BridgeBoss";
             boss.transform.localScale = Vector3.one * 2f;
             boss.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Boss_Amber", new Color(0.78f, 0.22f, 0.12f));
             BridgeEnemyHealth health = boss.AddComponent<BridgeEnemyHealth>();
             SetInt(health, "startingHealth", 12);
             boss.AddComponent<BridgeBossController>();
+            boss.SetActive(true);
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(boss, path);
             BridgeBossController result = prefab.GetComponent<BridgeBossController>();
