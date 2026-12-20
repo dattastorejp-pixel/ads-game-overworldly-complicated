@@ -15,9 +15,13 @@ This is the first code foundation for the Unity 6 runtime UI. It is presentation
 - AndroidBackInput — routes device Back to modal dismissal before screen history; supports the new Input System and legacy input backend.
 - SafeAreaFitter — fits full-screen UI inside the device safe area.
 
-## UI Playground\n\nRun **Tools → Overworldly → Build UI Playground**, then **Tools → Overworldly → Validate UI Playground**. The generated scene demonstrates Hub, Character, Settings, navigation, modal confirmation, Buy/Upgrade wrappers, and status badges. All values and actions are preview-only; no player state is modified. See [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md).\n\n## Scene setup order
+## UI Playground
 
-Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation scene, sample screen layouts, and run the acceptance checklist.
+Run **Tools → Overworldly → Build UI Playground**, then **Tools → Overworldly → Validate UI Playground**. The generated scene demonstrates Hub, Character, Settings, navigation, modal confirmation, Buy/Upgrade wrappers, and status badges. All values and actions are preview-only; no player state is modified. See [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md).
+
+## Scene setup order
+
+Run the UI Playground generator and follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to validate the sample scene and acceptance checklist.
 
 1. Create a persistent UI root with Canvas, CanvasScaler, GraphicRaycaster, and EventSystem.
 2. Add a safe-area container under the Canvas and attach SafeAreaFitter.
@@ -27,7 +31,7 @@ Follow [UI_PLAYGROUND_SETUP.md](UI_PLAYGROUND_SETUP.md) to create the validation
 6. Create Buy/Upgrade prefab variants by adding their wrapper components; do not duplicate base interaction logic.
 7. Add the shared confirmation modal. Keep its controller active while it hides/shows the panel child.
 8. Wire button click events to screen presenters/use cases. Wire confirmation events to validated commands.
-9. Add components to a UI Playground scene and verify safe areas, back handling, modal stacking, and touch targets.
+9. Run the generated UI Playground and verify safe areas, back handling, modal stacking, and touch targets.
 
 ## Integration notes
 
