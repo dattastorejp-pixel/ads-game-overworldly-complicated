@@ -37,3 +37,15 @@ method in the Android target's Advanced Settings. It generates the prototype
 scene and throws if validation fails. See the root
 [CLOUD_BUILD_SETUP.md](../../CLOUD_BUILD_SETUP.md) for dashboard setup and
 usage-cost cautions.
+
+
+## UI Playground generator
+
+- `UIPlaygroundBuilder.cs` creates the presentation-only Hub, Character, Settings,
+  navigation, confirmation modal, and sample control scene.
+- `UIPlaygroundValidator.cs` checks the generated scene's core references and
+  required UI services.
+- Run **Tools → Overworldly → Build UI Playground**, then
+  **Tools → Overworldly → Validate UI Playground**.
+- The sample scene does not connect to or modify authoritative player state.
+  Neither generator nor validator has yet been executed in Unity.
