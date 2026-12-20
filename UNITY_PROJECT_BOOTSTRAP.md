@@ -29,7 +29,7 @@ Unity 6.7 LTS was selected as the current Unity 6 LTS baseline. It provides two 
 4. Use a clean working copy of this repository as the project location. If the repository already contains files, create the project in a temporary sibling directory first, then merge the Editor-generated project files into the repository. Do not overwrite or delete the existing source.
 5. Open the project and wait for initial import and package resolution.
 6. Verify the URP version resolved by the template. Do not independently upgrade it during the first prototype.
-7. Install/verify **Unity UI (uGUI)** and **TextMeshPro** through Package Manager.
+7. Install/verify **Unity UI (uGUI)**, **TextMeshPro**, and **Test Framework** through Package Manager. The EditMode test assembly under `Assets/Tests/EditMode` uses the Unity Test Framework; do not remove its `TestAssemblies` reference.
 8. Unity 6.7 includes the Input System as an Editor core package. Verify it is available; do not try to independently upgrade or pin it outside the Editor version.
 9. In Project Settings → Player, set Active Input Handling to **Input System Package (New)**.
 10. Set default orientation to Landscape.
@@ -70,13 +70,14 @@ Commit the Editor-generated `ProjectVersion.txt`, `Packages/manifest.json`, and 
 ## First Editor validation
 
 1. Open the Console and resolve all compile errors before scene work.
-2. Confirm both `Overworldly.UI` and `Overworldly.Gameplay` assemblies compile.
-3. Follow `Assets/_Project/UI/UI_PLAYGROUND_SETUP.md` to create the UI Playground scene.
-4. Run **Tools → Overworldly → Build Bridge Run Prototype**. The builder automatically invokes the scene validator. See `Assets/Editor/README.md`; use `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md` for the generated hierarchy and manual fallback.
-5. Review the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) checklist. Run **Tools → Overworldly → Validate Bridge Run Prototype** manually after any scene edits. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, button states, touch steering, gate selection, enemy/boss combat, pause/resume, results, and replay.
-6. Save scenes and prefabs; commit all generated `.unity`, `.prefab`, and `.meta` files.
-7. Build an Android development APK and install it on the reference device class.
-8. Record exact Editor/package versions, device model, OS version, resolution, temperature, frame-time observations, and warnings.
+2. Confirm `Overworldly.UI`, `Overworldly.Gameplay`, and `Overworldly.Tests.EditMode` assemblies compile.
+3. Open **Window → General → Test Runner**, select EditMode, and run the gate arithmetic and run-session lifecycle tests.
+4. Follow `Assets/_Project/UI/UI_PLAYGROUND_SETUP.md` to create the UI Playground scene.
+5. Run **Tools → Overworldly → Build Bridge Run Prototype**. The builder automatically invokes the scene validator. See `Assets/Editor/README.md`; use `Assets/_Project/Gameplay/BridgeRun/SCENE_SETUP.md` for the generated hierarchy and manual fallback.
+6. Review the [BRIDGE_RUN_PLAYTEST.md](BRIDGE_RUN_PLAYTEST.md) checklist. Run **Tools → Overworldly → Validate Bridge Run Prototype** manually after any scene edits. Verify navigation, modal LIFO behavior, confirmation actions, safe-area updates, button states, touch steering, gate selection, enemy/boss combat, pause/resume, results, and replay.
+7. Save scenes and prefabs; commit all generated `.unity`, `.prefab`, and `.meta` files.
+8. Build an Android development APK and install it on the reference device class.
+9. Record exact Editor/package versions, device model, OS version, resolution, temperature, frame-time observations, and warnings.
 
 ## Repository hygiene
 
