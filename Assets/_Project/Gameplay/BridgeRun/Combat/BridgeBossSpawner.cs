@@ -14,6 +14,7 @@ namespace Overworldly.Gameplay.BridgeRun
         private BridgeBossController activeBoss;
 
         public bool BossDefeated { get; private set; }
+        public BridgeBossController ActiveBoss => activeBoss;
 
         private void OnEnable()
         {
