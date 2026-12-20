@@ -3,8 +3,8 @@
 > **The promise:** the game shown in the ads is the game the player actually gets. Start playing the real core loop immediately; let depth accumulate around it rather than hiding it behind menus, tutorials, or unrelated mechanics.
 
 **Repository:** `dattastorejp-pixel/ads-game-overworldly-complicated`  
-**Project status:** concept and architecture definition  
-**Implementation status:** not yet established  
+**Project status:** design, architecture, and source foundation  
+**Implementation status:** reusable UI C# source committed; Unity project bootstrap and runtime validation pending  
 **Working title:** Ads Game: Overworldly Complicated
 
 ---
