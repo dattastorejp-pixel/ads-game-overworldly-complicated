@@ -7,6 +7,8 @@ namespace Overworldly.Gameplay.BridgeRun
     public sealed class BridgeRunHudPresenter : MonoBehaviour
     {
         [SerializeField] private BridgeRunSession session;
+        [SerializeField] private BridgeHeroHealth heroHealth;
+        [SerializeField] private TMP_Text healthLabel;
         [SerializeField] private TMP_Text squadCountLabel;
         [SerializeField] private TMP_Text phaseLabel;
         [SerializeField] private TMP_Text killsLabel;
@@ -25,6 +27,11 @@ namespace Overworldly.Gameplay.BridgeRun
             session.PhaseChanged.AddListener(UpdatePhase);
             session.EnemyDefeated.AddListener(UpdateKills);
             session.RewardCreditsChanged.AddListener(UpdateReward);
+            if (heroHealth != null)
+            {
+                heroHealth.HealthChanged.AddListener(UpdateHealth);
+                UpdateHealth(heroHealth.CurrentHealth);
+            }
 
             UpdateSquadCount(session.SquadCount);
             UpdatePhase(session.Phase);
@@ -41,6 +48,8 @@ namespace Overworldly.Gameplay.BridgeRun
             session.PhaseChanged.RemoveListener(UpdatePhase);
             session.EnemyDefeated.RemoveListener(UpdateKills);
             session.RewardCreditsChanged.RemoveListener(UpdateReward);
+            if (heroHealth != null)
+                heroHealth.HealthChanged.RemoveListener(UpdateHealth);
         }
 
         private void UpdateSquadCount(int count)
@@ -55,7 +64,7 @@ namespace Overworldly.Gameplay.BridgeRun
                 killsLabel.text = $"DEFEATED  {count:00}";
         }
 
-        private void UpdateReward(int credits)
+        private void UpdateHealth(int health)\n        {\n            if (healthLabel != null)\n                healthLabel.text = $\"HERO  {health:000}\";\n        }\n\n        private void UpdateReward(int credits)
         {
             if (rewardLabel != null)
                 rewardLabel.text = $"CREDITS  +{credits:000}";
