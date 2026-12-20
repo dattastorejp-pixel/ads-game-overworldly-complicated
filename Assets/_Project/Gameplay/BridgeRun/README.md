@@ -1,6 +1,6 @@
 # Bridge Run — first gameplay source slice
 
-This folder is the first small runtime gameplay slice for the advertised bridge loop. It is deliberately limited to run lifecycle, hero auto-movement, and data-driven squad gates.
+This folder is the first small runtime gameplay slice for the advertised bridge loop. It includes run lifecycle, hero auto-movement, left/right gate choices, a basic auto-fire weapon, and simple enemy waves.
 
 ## Included
 
@@ -13,7 +13,12 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `BridgeRunTouchSteering`: first touch starts the run; horizontal drag steers the hero.
 - `BridgeRunHudPresenter`: read-only phase and squad-count HUD binding.
 - `BridgeRunCameraFollow`: lightweight camera follow without a Cinemachine dependency.
-- `GateTrigger`: applies one gate when the lead hero crosses its trigger; configures a kinematic trigger Rigidbody.
+- `GateTrigger`: applies one gate when the lead hero crosses its trigger; configures a kinematic trigger Rigidbody and re-arms between attempts.
+- `Combat/BridgeEnemyHealth`: minimal enemy health and death handling.
+- `Combat/BridgeProjectile`: forward projectile trigger and damage application.
+- `Combat/BridgeAutoWeapon`: automatic forward fire while the run is active.
+- `Combat/BridgeEnemyWaveSpawner`: lane-based enemy group spawning.
+- `Combat/BridgeEnemyWaveTrigger`: re-armable wave marker trigger.
 
 ## Prototype integration
 
@@ -33,8 +38,10 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - Squad count is clamped to 0–999 to protect performance and readability.
 - A run begins in Ready and only accepts gates while Running.
 - A gate trigger is consumed once per attempt after a successful application and re-arms when the session returns to Ready.
+- Wave markers spawn a lane-distributed group only while Running and re-arm on Ready.
+- Auto-fire creates projectiles only while Running; a projectile damages at most one enemy.
 - Won/Lost are terminal for the attempt. ResetForNextRun returns to Ready and restores the prototype starting squad count.
-- This session does not award currencies, write saves, calculate damage, spawn enemies, or implement boss logic. Those belong to the owning gameplay/progression services and later slices.
+- This session does not award currencies, write saves, own combat damage, or implement boss logic. Combat helpers are prototype-only and use Instantiate/Destroy rather than production pooling. Those belong to the owning gameplay/progression services and later slices.
 
 ## Quick rule checks
 
