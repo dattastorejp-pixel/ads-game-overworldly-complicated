@@ -8,7 +8,7 @@ namespace Overworldly.Gameplay.BridgeRun
         [SerializeField] private Transform hero;
         [SerializeField] private BridgeBossController bossPrefab;
         [SerializeField] private BridgeBossProjectile projectilePrefab;
-        [SerializeField, Min(1f)] private float spawnDistance = 18f;
+        [SerializeField, Min(1f)] private float spawnDistance = 24f;
         [SerializeField] private float spawnHeight = 1f;
 
         private BridgeBossController activeBoss;
