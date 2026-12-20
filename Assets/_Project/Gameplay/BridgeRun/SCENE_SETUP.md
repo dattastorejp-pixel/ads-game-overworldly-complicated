@@ -37,11 +37,14 @@ BridgeRun_Prototype
 3. Create a long, narrow Cube for the bridge. Set its top surface at Y=0 and its length along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
 5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off. Tune forward speed and lane width to the bridge dimensions.
-6. Create three GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
-   - Add gate: Add 5.
-   - Multiply gate: Multiply 2.
-   - Subtract gate: Subtract 3.
-7. Create gate-volume Cubes across the bridge at increasing Z positions. Make them wide enough that the hero reliably crosses one. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
+6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
+   - `Add +5`
+   - `Subtract −3`
+   - `Multiply ×2`
+   - `Add +2`
+   - `Subtract −1`
+   - `Add +10`
+7. Build three gate rows at increasing Z positions. Each row has a left and right trigger lane at approximately X = −1.5 and X = +1.5. Assign the row pairs as: Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Keep each trigger about 1.5–2 units wide so the hero can choose one lane without touching both. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
 8. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
 9. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
 10. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
@@ -53,7 +56,8 @@ BridgeRun_Prototype
 - Scene loads with the hero stationary and the session in Ready.
 - First pointer contact on the steering zone starts the run.
 - Drag left/right to steer; release to stop lateral input. The hero continues forward automatically.
-- Crossing the +5, ×2, and −3 gates updates the supporting squad count.
+- Each gate row presents a left/right choice; steering across the bridge selects one effect in each row.
+- Crossing the +5, ×2, −3, +2, +10, or −1 gate updates the supporting squad count.
 - Gate effects are one-shot per attempt, only apply during Running, and re-arm when the session resets to Ready.
 - Pausing or reaching Won/Lost stops the hero through BridgeRunMotorBinding.
 - The lead hero remains the movement authority and stays visually distinct from the squad count.
