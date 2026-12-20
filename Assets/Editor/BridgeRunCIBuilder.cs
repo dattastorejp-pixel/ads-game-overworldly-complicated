@@ -30,7 +30,7 @@ namespace Overworldly.EditorTools
                 // The project is generated from the Universal 3D template, but this
                 // repository intentionally does not commit fabricated Unity project
                 // settings or package lock files.
-                BridgeRunPrototypeBuilder.Build();
+                BridgeRunPrototypeBuilder.BuildForAutomation();
 
                 if (!BridgeRunPrototypeValidator.ValidateForCI())
                     throw new InvalidOperationException("Bridge Run prototype scene validation reported one or more errors.");
