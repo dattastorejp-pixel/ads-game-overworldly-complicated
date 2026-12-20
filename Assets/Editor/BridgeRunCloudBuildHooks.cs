@@ -14,7 +14,7 @@ namespace Overworldly.EditorTools
     {
         public static void PreExport()
         {
-            BridgeRunPrototypeBuilder.Build();
+            BridgeRunPrototypeBuilder.BuildForAutomation();
 
             if (!BridgeRunPrototypeValidator.ValidateForCI())
                 throw new InvalidOperationException(
