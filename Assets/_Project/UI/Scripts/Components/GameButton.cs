@@ -44,6 +44,7 @@ namespace Overworldly.UI
         {
             if (button == null) button = GetComponent<Button>();
             button.onClick.AddListener(HandleClick);
+            ConfigureButtonFeedback();
             ApplyVisuals();
         }
 
@@ -80,6 +81,23 @@ namespace Overworldly.UI
         {
             state = value ? GameButtonState.Loading : GameButtonState.Normal;
             ApplyVisuals();
+        }
+
+        private void ConfigureButtonFeedback()
+        {
+            // The component owns the base colour; Button tinting adds lightweight hover/press feedback.
+            if (background != null && button.targetGraphic == null)
+                button.targetGraphic = background;
+
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
+            colors.pressedColor = new Color(0.88f, 0.88f, 0.88f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = Color.white;
+            colors.colorMultiplier = 1f;
+            button.colors = colors;
         }
 
         private void HandleClick()
