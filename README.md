@@ -9,6 +9,10 @@
 
 ---
 
+## Project defaults
+
+- [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md) — pinned Unity 6.7 LTS and Android prototype settings.
+
 ## Unity project bootstrap
 
 - **[UNITY_PROJECT_BOOTSTRAP.md](UNITY_PROJECT_BOOTSTRAP.md)** — create the Unity 6 URP Android project without guessing the Editor patch, install required packages, merge the existing source, and validate the first device build.
