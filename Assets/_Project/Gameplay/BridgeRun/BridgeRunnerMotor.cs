@@ -4,20 +4,27 @@ namespace Overworldly.Gameplay.BridgeRun
 {
     /// <summary>
     /// Minimal prototype motor: forward auto-run plus externally supplied horizontal steering.
-    /// Input, animation, combat, and camera presentation remain separate components.
+    /// Uses CharacterController.Move so gate triggers and bridge collisions are physics-aware.
     /// </summary>
+    [RequireComponent(typeof(CharacterController))]
     public sealed class BridgeRunnerMotor : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float forwardSpeed = 6f;
         [SerializeField, Min(0f)] private float laneHalfWidth = 3f;
         [SerializeField, Min(0f)] private float lateralSpeed = 8f;
-        [SerializeField] private bool moveOnStart = false;
+        [SerializeField] private bool moveOnStart;
 
+        private CharacterController characterController;
         private float steering;
         private bool isRunning;
 
         public float ForwardSpeed => forwardSpeed;
         public float Steering => steering;
+
+        private void Awake()
+        {
+            characterController = GetComponent<CharacterController>();
+        }
 
         private void Start()
         {
@@ -26,12 +33,14 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void Update()
         {
-            if (!isRunning)
+            if (!isRunning || characterController == null)
                 return;
 
+            Vector3 motion = Vector3.forward * forwardSpeed;
+            motion += Vector3.right * (steering * lateralSpeed);
+            characterController.Move(motion * Time.deltaTime);
+
             Vector3 position = transform.position;
-            position += Vector3.forward * (forwardSpeed * Time.deltaTime);
-            position += Vector3.right * (steering * lateralSpeed * Time.deltaTime);
             position.x = Mathf.Clamp(position.x, -laneHalfWidth, laneHalfWidth);
             transform.position = position;
         }
