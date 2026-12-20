@@ -50,8 +50,8 @@ The device models above define test classes, not a claim that those exact physic
 - First touch on the gameplay touch zone starts a Ready run.
 - Gate rows offer left/right lanes and apply +, ×, or − effects to supporting squad count.
 - Supporting squad count is clamped to 0–999 in the prototype; up to 18 visible followers are shown behind the hero from a fixed pool.
-- The hero auto-fires forward while the run is active.
-- Enemy waves spawn in lane-distributed groups; prototype projectiles damage one target each.
+- The hero auto-fires forward while the run is active; the final boss uses a two-phase projectile pattern and must be defeated before the clear trigger.
+- Enemy waves spawn in lane-distributed groups; prototype projectiles damage one target each. The hero starts with 100 health and fails the run at zero.
 - Finish and fail volumes end an attempt. Retry resets the temporary run state and re-arms triggers.
 - Prototype reward preview: 10 credits per enemy defeated plus 25 for a clear; 5 per defeat on failure. This is temporary tuning data, not persistent currency.
 
