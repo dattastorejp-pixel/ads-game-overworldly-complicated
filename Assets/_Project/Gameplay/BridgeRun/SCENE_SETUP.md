@@ -56,10 +56,10 @@ Prefab assets (not scene children):
 ## Build the temporary scene
 
 1. Create a new scene at `Assets/_Project/Scenes/BridgeRun_Prototype.unity`.
-2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, and tune its offset so the hero and upcoming gate remain readable.
-3. Create a long, narrow Cube for the bridge. Set its top surface at Y=0 and its length along positive Z.
+2. Add a directional light and a perspective camera. Attach `BridgeRunCameraFollow`, assign the hero as its target, use an offset near (0, 7, −10), and set look-ahead distance near 8 so the camera shows the bridge ahead.
+3. Create a long, narrow Cube for the bridge at position (0, −0.25, 40) with scale about (8, 0.5, 90). Its top surface is Y=0 and its length runs along positive Z.
 4. Create an empty `BridgeRun_Root` and add `BridgeRunSession`.
-5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off. Tune forward speed and lane width to the bridge dimensions.
+5. Add a Capsule hero at approximately (0, 1, 0). Add a CharacterController, `BridgeRunnerMotor`, and `BridgeRunMotorBinding`. Assign the session to the binding. Leave `moveOnStart` off; use laneHalfWidth near 3 and forwardSpeed near 6.
 6. Create GateDefinition assets through **Assets → Create → Overworldly → Bridge Run → Gate Definition**:
    - `Add +5`
    - `Subtract −3`
@@ -67,14 +67,14 @@ Prefab assets (not scene children):
    - `Add +2`
    - `Subtract −1`
    - `Add +10`
-7. Build three gate rows at increasing Z positions. Each row has a left and right trigger lane at approximately X = −1.5 and X = +1.5. Assign the row pairs as: Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Keep each trigger about 1.5–2 units wide so the hero can choose one lane without touching both. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
+7. Build three gate rows at Z = 12, 28, and 44. Each row has a left and right trigger lane at approximately X = −1.5 and X = +1.5. Assign the row pairs as: Row 1 (+5 / −3), Row 2 (×2 / +2), Row 3 (+10 / −1). Keep each trigger about 1.5–2 units wide so the hero can choose one lane without touching both. Add `GateTrigger`, assign its GateDefinition and the session, and ensure its collider is a trigger. The component configures a kinematic Rigidbody automatically.
 8. Create a simple enemy Capsule prefab with a CapsuleCollider and `BridgeEnemyHealth`. Set starting health to 3. Create a small Sphere projectile prefab with a trigger SphereCollider, kinematic Rigidbody, and `BridgeProjectile`.
 9. Add an empty `EnemyWaveSpawner` object with `BridgeEnemyWaveSpawner`. Assign the session, hero Transform, and enemy prefab. Start with three enemies and lane offsets −2, 0, +2.
-10. Add one or two wave marker volumes along the bridge after the first gate row. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Each marker spawns a group ahead of the hero.
+10. Add wave marker volumes at Z = 18 and Z = 38. Add `BridgeEnemyWaveTrigger` and assign the session and spawner. Set spawnDistance near 18 so each marker creates a group ahead of the hero without overlapping the next gate row.
 11. Add a child Transform named `Muzzle` just ahead of the hero capsule. Add `BridgeAutoWeapon` to the hero and assign the session, muzzle, and projectile prefab. Set fire interval near 0.45 seconds and projectile speed near 24.
 12. Add `BridgeRunPauseCommands` to the persistent scene root, assign the session, and wire PauseButton to `Pause()` and ResumeButton to `Resume()`.
 13. Add `BridgeRunReplayCommands` to the persistent scene root, assign the session, and wire the result-panel Retry button to `Replay()`.
-14. Add a finish-volume Cube at the end of the bridge with `BridgeRunOutcomeTrigger`, assign the session, and set Outcome to Clear. Optional hazard volumes can use the same component with Outcome set to Fail.
+14. Add a finish-volume Cube near Z = 76 with `BridgeRunOutcomeTrigger`, assign the session, and set Outcome to Clear. Optional hazard volumes can use the same component with Outcome set to Fail.
 15. Add a Screen Space - Overlay Canvas with a CanvasScaler and GraphicRaycaster. Use a landscape reference resolution of 1920 × 1080 for this temporary harness.
 16. Add a transparent Image named `TouchSteeringZone` over the lower gameplay area. Keep its Image enabled with alpha 0 and Raycast Target enabled. Add `BridgeRunTouchSteering` and assign the session and hero motor. Keep HUD and pause controls outside or above this raycast surface.
 17. Add one EventSystem and exactly one UI input module compatible with the project's Active Input Handling setting. Use InputSystemUIInputModule for the new Input System, or StandaloneInputModule when using the legacy backend/Both.
