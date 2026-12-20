@@ -3,7 +3,8 @@
   "rootNamespace": "Overworldly.UI",
   "references": [
     "Unity.TextMeshPro",
-    "Unity.UGUI"
+    "Unity.UGUI",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
