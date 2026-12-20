@@ -1,6 +1,6 @@
 # UI Playground — Unity Editor Setup
 
-This guide describes a small, repeatable validation scene. It is intentionally a presentation test bed, not a production game scene. The generator creates the scene and wires the sample navigation, modal, and buttons; it does not connect authoritative player state.
+This guide describes a small, repeatable validation scene. It is intentionally a presentation test bed, not a production game scene. The generator creates the scene and wires the sample navigation, modal, and buttons; it does not connect authoritative player state and deliberately does not add the scene to player Build Settings.
 
 ## Scene and hierarchy
 
