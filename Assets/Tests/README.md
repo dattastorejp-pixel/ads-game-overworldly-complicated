@@ -15,6 +15,7 @@ This assembly is intentionally small and tests deterministic rules without requi
 - `BridgeRunSessionTests`: initial state, valid/invalid phase transitions, gate application, clear/failure reward calculations, and replay reset.
 - `BridgeHeroHealthTests`: damage gating, zero-health failure, and health restoration on Retry.
 - `BridgeRunMotorTests`: boss-gated forward blocking preserves lateral steering and clears on replay reset.
-- `BridgeBossSpawnerTests`: boss spawning is phase-gated and single-instance; defeat registers once and replay resets encounter state.
+- `BridgeBossSpawnerTests`: boss spawning is phase-gated and single-instance; pause preserves the encounter, terminal failure despawns it, defeat registers once, and replay resets encounter state.
+- `BridgeRunTouchSteeringTests`: first pointer contact starts the run, drag steers within bounds, and pointer release or pause clears steering.
 
 These tests have been committed as source but have not been executed in Unity in this environment. Passing them is necessary but not sufficient for the full Bridge Run Playtest checklist.
