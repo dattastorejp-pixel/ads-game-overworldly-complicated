@@ -104,6 +104,7 @@ namespace Overworldly.EditorTools
             SetObject(actions, "settingsButton", hub.transform.Find("SettingsButton").GetComponent<GameButton>());
             SetObject(actions, "openConfirmationButton", hub.transform.Find("ResetPreviewButton").GetComponent<GameButton>());
             SetObject(actions, "backButton", character.transform.Find("BackButton").GetComponent<GameButton>());
+            SetObject(actions, "settingsBackButton", settings.transform.Find("BackButton").GetComponent<GameButton>());
             SetObject(actions, "sampleUpgradeButton", character.transform.Find("UpgradeButton").GetComponent<GameButton>());
             SetObject(actions, "sampleBuyButton", character.transform.Find("BuyButton").GetComponent<GameButton>());
 
@@ -194,6 +195,9 @@ namespace Overworldly.EditorTools
             badge.transform.SetParent(root, false);
             SetObject(badge, "label", CreateText("BadgeLabel", badge.transform, "EQUIPPED",
                 Vector2.zero, new Vector2(180f, 40f), 16f, TextAlignmentOptions.Center));
+            SetObject(badge, "background", badge.GetComponent<Image>());
+            SetAnchoredPosition(badge.GetComponent<RectTransform>(), new Vector2(650f, -160f));
+            badge.Present("EQUIPPED", StateBadgeType.Equipped);
             CreateText("DataNotice", root, "SAMPLE VALUES ONLY — NO CHARACTER DATA IS CONNECTED",
                 new Vector2(0f, -320f), new Vector2(1100f, 40f), 17f, TextAlignmentOptions.Center);
         }
