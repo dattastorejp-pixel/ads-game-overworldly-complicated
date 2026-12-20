@@ -72,13 +72,14 @@ Do not deactivate the objects hosting either coordinator or the confirmation con
 
 ## Shared control prefab checks
 
-Create one base button prefab with:
-- A uGUI `Button` and target `Image`.
-- A TMP label.
-- An optional loading indicator.
-- `GameButton` with all references assigned.
+The generator creates these assets under `Assets/_Project/UI/Prefabs/`:
 
-Create Buy, Upgrade, Back, and confirmation action variants by composing the existing wrapper components around the shared base. Avoid copying button state or click logic into variants.
+- `GameButton_Base.prefab`
+- `BuyButton.prefab`
+- `UpgradeButton.prefab`
+- `BackButton.prefab`
+
+The three action prefabs are variants of the shared base and compose the existing wrapper components around the same `GameButton` interaction logic. Inspect their serialized references after generation. Keep purchases, upgrades, and navigation commands in presenters/use cases rather than the prefabs.
 
 Use a minimum interactive target of 48 × 48 dp where practical. Give destructive actions a distinct style and require a consequence dialog for irreversible or high-impact operations.
 
