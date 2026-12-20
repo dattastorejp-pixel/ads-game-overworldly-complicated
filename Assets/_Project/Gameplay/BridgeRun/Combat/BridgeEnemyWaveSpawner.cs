@@ -27,6 +27,8 @@ namespace Overworldly.Gameplay.BridgeRun
         {
             if (session != null)
                 session.PhaseChanged.RemoveListener(HandlePhaseChanged);
+
+            ClearWave();
         }
 
         public bool SpawnWave()
