@@ -16,6 +16,7 @@ namespace Overworldly.UI
         [SerializeField] private GameButton characterButton;
         [SerializeField] private GameButton settingsButton;
         [SerializeField] private GameButton backButton;
+        [SerializeField] private GameButton settingsBackButton;
         [SerializeField] private GameButton openConfirmationButton;
         [SerializeField] private GameButton sampleUpgradeButton;
         [SerializeField] private GameButton sampleBuyButton;
@@ -25,6 +26,7 @@ namespace Overworldly.UI
             if (characterButton != null) characterButton.Clicked.AddListener(ShowCharacter);
             if (settingsButton != null) settingsButton.Clicked.AddListener(ShowSettings);
             if (backButton != null) backButton.Clicked.AddListener(GoBack);
+            if (settingsBackButton != null) settingsBackButton.Clicked.AddListener(GoBack);
             if (openConfirmationButton != null) openConfirmationButton.Clicked.AddListener(OpenConfirmation);
             if (sampleUpgradeButton != null) sampleUpgradeButton.Clicked.AddListener(PreviewUpgrade);
             if (sampleBuyButton != null) sampleBuyButton.Clicked.AddListener(PreviewPurchase);
@@ -41,6 +43,7 @@ namespace Overworldly.UI
             if (characterButton != null) characterButton.Clicked.RemoveListener(ShowCharacter);
             if (settingsButton != null) settingsButton.Clicked.RemoveListener(ShowSettings);
             if (backButton != null) backButton.Clicked.RemoveListener(GoBack);
+            if (settingsBackButton != null) settingsBackButton.Clicked.RemoveListener(GoBack);
             if (openConfirmationButton != null) openConfirmationButton.Clicked.RemoveListener(OpenConfirmation);
             if (sampleUpgradeButton != null) sampleUpgradeButton.Clicked.RemoveListener(PreviewUpgrade);
             if (sampleBuyButton != null) sampleBuyButton.Clicked.RemoveListener(PreviewPurchase);
