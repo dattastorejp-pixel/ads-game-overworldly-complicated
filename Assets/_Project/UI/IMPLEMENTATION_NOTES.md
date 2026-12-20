@@ -35,7 +35,7 @@ This folder contains reusable Unity 6 runtime UI source components. The code is 
 
 These components are presentation only. A screen presenter supplies formatted labels, costs, affordability, unlock state, and processing state. The presenter/use case owns all purchase, upgrade, navigation, and save operations. Never let a button directly change currency, inventory, stats, equipment, or progression.
 
-The confirmation dialog only reports the player's choice through UnityEvents. The caller binds the confirmed event to a validated use case. For high-impact actions, show the exact cost and loss/consequence before opening the dialog.
+The confirmation dialog only reports the player's choice through UnityEvents. Assign its ModalCoordinator and modal panel so Confirm/Cancel close the top stack entry before invoking their events; this prevents a hidden panel from remaining as a stale modal entry. The caller binds the confirmed event to a validated use case. For high-impact actions, show the exact cost and loss/consequence before opening the dialog.
 
 The navigator manages preloaded screen roots; it is not an asynchronous scene loader. Modal entries close in last-in, first-out order. The object hosting either coordinator must not be deactivated while it owns active entries.
 
