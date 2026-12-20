@@ -150,7 +150,7 @@ namespace Overworldly.EditorTools
                     }
                 }
 
-                if (TMP_Settings.defaultFontAsset == null)
+                if (TMP_Settings.instance == null || TMP_Settings.defaultFontAsset == null)
                 {
                     Debug.LogError("TextMeshPro default font is missing. Import TMP Essential Resources.");
                     errors++;
