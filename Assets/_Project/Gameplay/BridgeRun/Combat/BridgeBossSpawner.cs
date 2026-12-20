@@ -37,7 +37,8 @@ namespace Overworldly.Gameplay.BridgeRun
         public bool SpawnBoss()
         {
             if (session == null || session.Phase != RunPhase.Running ||
-                hero == null || bossPrefab == null || projectilePrefab == null || activeBoss != null)
+                hero == null || bossPrefab == null || projectilePrefab == null ||
+                activeBoss != null || BossDefeated)
                 return false;
 
             Vector3 position = hero.position + hero.forward * spawnDistance + Vector3.up * spawnHeight;
@@ -49,6 +50,9 @@ namespace Overworldly.Gameplay.BridgeRun
 
         private void HandleBossDefeated()
         {
+            if (BossDefeated)
+                return;
+
             BossDefeated = true;
             if (session != null)
                 session.RegisterEnemyDefeat();
