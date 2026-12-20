@@ -11,6 +11,7 @@ namespace Overworldly.Gameplay.BridgeRun
 
         public int CurrentHealth { get; private set; }
         public bool IsAlive => CurrentHealth > 0;
+        public UnityEvent Died => onDied;
 
         private void Awake()
         {
