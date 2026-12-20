@@ -3,12 +3,16 @@ using UnityEngine;
 
 namespace Overworldly.Gameplay.BridgeRun
 {
-    /// <summary>Read-only HUD binding for the current run phase and supporting squad count.</summary>
+    /// <summary>Read-only HUD and result binding for the current bridge attempt.</summary>
     public sealed class BridgeRunHudPresenter : MonoBehaviour
     {
         [SerializeField] private BridgeRunSession session;
         [SerializeField] private TMP_Text squadCountLabel;
         [SerializeField] private TMP_Text phaseLabel;
+        [SerializeField] private TMP_Text killsLabel;
+        [SerializeField] private TMP_Text rewardLabel;
+        [SerializeField] private TMP_Text resultTitleLabel;
+        [SerializeField] private GameObject resultPanel;
 
         private void OnEnable()
         {
@@ -17,8 +21,13 @@ namespace Overworldly.Gameplay.BridgeRun
 
             session.SquadCountChanged.AddListener(UpdateSquadCount);
             session.PhaseChanged.AddListener(UpdatePhase);
+            session.EnemyDefeated.AddListener(UpdateKills);
+            session.RewardCreditsChanged.AddListener(UpdateReward);
+
             UpdateSquadCount(session.SquadCount);
             UpdatePhase(session.Phase);
+            UpdateKills(session.EnemiesDefeated);
+            UpdateReward(session.RewardCredits);
         }
 
         private void OnDisable()
@@ -28,6 +37,8 @@ namespace Overworldly.Gameplay.BridgeRun
 
             session.SquadCountChanged.RemoveListener(UpdateSquadCount);
             session.PhaseChanged.RemoveListener(UpdatePhase);
+            session.EnemyDefeated.RemoveListener(UpdateKills);
+            session.RewardCreditsChanged.RemoveListener(UpdateReward);
         }
 
         private void UpdateSquadCount(int count)
@@ -36,20 +47,39 @@ namespace Overworldly.Gameplay.BridgeRun
                 squadCountLabel.text = $"SQUAD  {count:000}";
         }
 
+        private void UpdateKills(int count)
+        {
+            if (killsLabel != null)
+                killsLabel.text = $"DEFEATED  {count:00}";
+        }
+
+        private void UpdateReward(int credits)
+        {
+            if (rewardLabel != null)
+                rewardLabel.text = $"CREDITS  +{credits:000}";
+        }
+
         private void UpdatePhase(RunPhase phase)
         {
-            if (phaseLabel == null)
-                return;
-
-            phaseLabel.text = phase switch
+            if (phaseLabel != null)
             {
-                RunPhase.Ready => "READY",
-                RunPhase.Running => "RUNNING",
-                RunPhase.Paused => "PAUSED",
-                RunPhase.Won => "CLEARED",
-                RunPhase.Lost => "FAILED",
-                _ => phase.ToString().ToUpperInvariant()
-            };
+                phaseLabel.text = phase switch
+                {
+                    RunPhase.Ready => "READY",
+                    RunPhase.Running => "RUNNING",
+                    RunPhase.Paused => "PAUSED",
+                    RunPhase.Won => "CLEARED",
+                    RunPhase.Lost => "FAILED",
+                    _ => phase.ToString().ToUpperInvariant()
+                };
+            }
+
+            bool isTerminal = phase == RunPhase.Won || phase == RunPhase.Lost;
+            if (resultPanel != null)
+                resultPanel.SetActive(isTerminal);
+
+            if (resultTitleLabel != null && isTerminal)
+                resultTitleLabel.text = phase == RunPhase.Won ? "RUN CLEARED" : "RUN FAILED";
         }
     }
 }
