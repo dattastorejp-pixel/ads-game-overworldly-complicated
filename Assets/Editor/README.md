@@ -10,6 +10,6 @@ After the Unity 6.7 project is opened and the runtime assemblies compile:
 4. Open `Assets/_Project/Scenes/BridgeRun_Prototype.unity` and enter Play Mode.
 5. Test mouse drag in Editor, then touch drag and sustained performance on Android.
 
-The generator is intentionally destructive only to the open scene: it creates/replaces the named prototype scene in a fresh empty scene. Existing named gate assets and prefabs are reused rather than overwritten. It is an Editor utility, not a runtime dependency.
+The generator is intentionally destructive only to the open scene: it creates/replaces the named prototype scene in a fresh empty scene. Existing gate assets are reset to the prototype's default values; existing enemy/projectile prefabs are reused unchanged. It is an Editor utility, not a runtime dependency.
 
 The generator has not yet been run in Unity Editor in this environment. Treat its first execution as an integration test; inspect the Console and validate all references before committing the generated scene and prefabs.
