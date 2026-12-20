@@ -89,7 +89,7 @@ Prefab assets (not scene children):
 - Projectiles damage one enemy each; defeated enemies add to the run kill count.
 - The BossMarker spawns a large boss ahead of the hero. It fires a single projectile volley, then a three-shot fan pattern after dropping below half health. Steer to dodge.
 - Boss projectiles reduce hero health. At zero health the attempt transitions to Lost.
-- The finish marker only clears the run after the boss has been defeated.
+- The finish marker only clears the run after the boss has been defeated. If the hero reaches it early, forward movement is held at the line while steering and combat remain active; boss defeat then completes the run.
 - The result panel shows kills and prototype credits (10 per defeat plus 25 for a clear; 5 per defeat on failure). These are temporary run results, not persistent currency.
 - Retry resets hero health, squad count, run stats, spawned enemies/boss/projectiles, and re-arms all gate/wave/boss/finish triggers.
 - Pause/resume freezes hero movement, player/enemy/boss fire, and all projectiles. Triggers remain safe to resume if the hero is overlapping them.
