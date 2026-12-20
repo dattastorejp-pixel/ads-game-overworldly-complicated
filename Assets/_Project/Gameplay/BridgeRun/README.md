@@ -12,6 +12,7 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - `BridgeRunMotorBinding`: starts/stops the motor from the run lifecycle.
 - `BridgeRunTouchSteering`: first touch starts the run; horizontal drag steers the hero.
 - `BridgeRunHudPresenter`: read-only phase and squad-count HUD binding.
+- `BridgeRunCameraFollow`: lightweight camera follow without a Cinemachine dependency.
 - `GateTrigger`: applies one gate when the lead hero crosses its trigger; configures a kinematic trigger Rigidbody.
 
 ## Prototype integration
@@ -31,9 +32,18 @@ This folder is the first small runtime gameplay slice for the advertised bridge 
 - Gate arithmetic affects supporting squad count only in this first slice.
 - Squad count is clamped to 0–999 to protect performance and readability.
 - A run begins in Ready and only accepts gates while Running.
-- A gate trigger is consumed once after a successful application.
+- A gate trigger is consumed once per attempt after a successful application and re-arms when the session returns to Ready.
 - Won/Lost are terminal for the attempt. ResetForNextRun returns to Ready and restores the prototype starting squad count.
 - This session does not award currencies, write saves, calculate damage, spawn enemies, or implement boss logic. Those belong to the owning gameplay/progression services and later slices.
+
+## Quick rule checks
+
+- Starting squad 3 with Add 5 produces 8.
+- Starting squad 3 with Multiply 2 produces 6.
+- Starting squad 3 with Subtract 5 produces 0 (never a negative count).
+- Any result above 999 clamps to 999; large multiplication must not overflow.
+- Gates reject input while Ready, Paused, Won, or Lost.
+- A consumed gate remains inactive for that attempt and re-arms after ResetForNextRun.
 
 ## Validation still required
 
