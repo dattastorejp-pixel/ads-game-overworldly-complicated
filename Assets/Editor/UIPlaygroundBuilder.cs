@@ -24,6 +24,7 @@ namespace Overworldly.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
+            BridgeRunPrototypeBuilder.EnsureTmpEssentialResources();
             EnsureFolder("Assets/_Project/Scenes");
             EnsureFolder(PrefabFolder);
             BuildSharedButtonPrefabs();
@@ -110,8 +111,8 @@ namespace Overworldly.EditorTools
             SetObject(actions, "sampleBuyButton", character.transform.Find("BuyButton").GetComponent<GameButton>());
             SetObject(actions, "runPreviewButton", hub.transform.Find("RunPreviewButton").GetComponent<GameButton>());
 
-            if (TMP_Settings.defaultFontAsset == null)
-                Debug.LogWarning("TextMeshPro default font is missing. Verify uGUI is resolved and its bundled TMP resources are available before validating the UI Playground.");
+            if (BridgeRunPrototypeBuilder.GetDefaultFontAsset() == null)
+                Debug.LogWarning("TextMeshPro default font is missing. Verify that TMP Essential Resources are imported.");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -359,7 +360,8 @@ namespace Overworldly.EditorTools
             text.fontSize = 21f;
             text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;
-            if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = BridgeRunPrototypeBuilder.GetDefaultFontAsset();
+            if (defaultFont != null) text.font = defaultFont;
 
             GameButton gameButton = go.AddComponent<GameButton>();
             SetObject(gameButton, "button", button);
@@ -385,7 +387,8 @@ namespace Overworldly.EditorTools
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = new Color(0.88f, 0.94f, 1f);
-            if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = BridgeRunPrototypeBuilder.GetDefaultFontAsset();
+            if (defaultFont != null) text.font = defaultFont;
             return text;
         }
 
