@@ -34,8 +34,10 @@ namespace Overworldly.UI
 
         private GameButtonStyle style;
         private GameButtonState state = GameButtonState.Normal;
+        private GameButtonState stateBeforeLoading = GameButtonState.Normal;
 
         public bool IsInteractable => button != null && button.interactable;
+        public GameButtonState State => state;
         public UnityEvent Clicked => onClicked;
 
         private void Reset() => button = GetComponent<Button>();
@@ -43,6 +45,13 @@ namespace Overworldly.UI
         private void Awake()
         {
             if (button == null) button = GetComponent<Button>();
+            if (button == null)
+            {
+                Debug.LogError("GameButton requires a uGUI Button component.", this);
+                enabled = false;
+                return;
+            }
+
             button.onClick.AddListener(HandleClick);
             ConfigureButtonFeedback();
             ApplyVisuals();
@@ -66,20 +75,37 @@ namespace Overworldly.UI
 
         public void SetState(GameButtonState value)
         {
+            if (value == GameButtonState.Loading)
+            {
+                SetLoading(true);
+                return;
+            }
+
             state = value;
+            if (stateBeforeLoading == GameButtonState.Loading)
+                stateBeforeLoading = value;
             ApplyVisuals();
         }
 
         public void SetInteractable(bool value)
         {
-            if (value && state == GameButtonState.Disabled) state = GameButtonState.Normal;
-            if (!value) state = GameButtonState.Disabled;
-            ApplyVisuals();
+            SetState(value ? GameButtonState.Normal : GameButtonState.Disabled);
         }
 
         public void SetLoading(bool value)
         {
-            state = value ? GameButtonState.Loading : GameButtonState.Normal;
+            if (value)
+            {
+                if (state != GameButtonState.Loading)
+                    stateBeforeLoading = state;
+
+                state = GameButtonState.Loading;
+            }
+            else if (state == GameButtonState.Loading)
+            {
+                state = stateBeforeLoading;
+            }
+
             ApplyVisuals();
         }
 
